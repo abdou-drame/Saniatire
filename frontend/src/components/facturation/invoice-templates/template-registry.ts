@@ -1,4 +1,4 @@
-import type { AuthenticatedUser, Invoice, Structure } from '@/types/api';
+import type { Invoice, Structure } from '@/types/api';
 import { isMed24Structure } from './med24-config';
 import { generateMed24Html } from './med24-html';
 
@@ -34,7 +34,7 @@ export function findTemplate(structure: Structure): InvoiceTemplate | null {
 export function printInvoice(
   invoice: Invoice,
   structure: Structure,
-  user: AuthenticatedUser,
+  printedBy: string,
 ): boolean {
   const template = findTemplate(structure);
   if (!template) return false;
@@ -42,7 +42,7 @@ export function printInvoice(
   const html = template.generate({
     invoice,
     structure,
-    printedBy: `${user.first_name} ${user.last_name}`,
+    printedBy,
   });
 
   const win = window.open('', '_blank', 'width=900,height=1200');

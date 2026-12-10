@@ -39,7 +39,7 @@ const CATEGORIE_LABELS: Record<string, string> = {
 };
 
 export function generateMed24Html(data: InvoicePrintData): string {
-  const { invoice, structure, printedBy } = data;
+  const { invoice, structure } = data;
 
   const name    = structure.trade_name || structure.legal_name;
   const phone   = structure.phone ?? '';
