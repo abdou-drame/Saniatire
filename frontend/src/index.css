@@ -42,6 +42,46 @@
   --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.4), 0 1px 3px 0 rgb(0 0 0 / 0.2);
 }
 
+/* ─── Light mode overrides ─────────────────────────────────────────────────── */
+html.light {
+  color-scheme: light;
+
+  /* Surfaces */
+  --color-bg: #f4f6fa;
+  --color-surface: #ffffff;
+  --color-surface-hover: #edf0f7;
+  --color-border: #dde1ec;
+  --color-border-strong: #b8bfd0;
+
+  /* Text */
+  --color-text: #111827;
+  --color-text-muted: #4b5563;
+  --color-text-subtle: #9ca3af;
+
+  /* Accent — blue */
+  --color-accent: #2a5fd9;
+  --color-accent-light: #3d7eff;
+  --color-accent-dark: #1a46b0;
+
+  /* Accent — violet */
+  --color-accent2: #6b4fd1;
+  --color-accent2-light: #8b6cf0;
+  --color-accent2-dark: #4f39a3;
+
+  /* Accent — turquoise */
+  --color-accent3: #0f9a8a;
+  --color-accent3-light: #1fc2ae;
+  --color-accent3-dark: #0a7266;
+
+  /* Status */
+  --color-success: #16a34a;
+  --color-warning: #d97706;
+  --color-danger: #dc2626;
+
+  /* Shadows */
+  --shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.08), 0 1px 2px -1px rgb(0 0 0 / 0.06);
+}
+
 @layer base {
   * {
     border-color: var(--color-border);

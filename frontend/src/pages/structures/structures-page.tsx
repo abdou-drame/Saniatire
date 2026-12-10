@@ -1,5 +1,5 @@
-import { BedDouble, Building2, Pencil, Plus, Trash2 } from "lucide-react";
-import { useEffect, useState, type FormEvent, type MouseEvent } from "react";
+import { BedDouble, Building2, ImagePlus, Pencil, Plus, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,7 +13,7 @@ import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/loading-state";
 import { useAuth } from "@/hooks/use-auth";
 import { useDeleteSite, useSites } from "@/hooks/use-sites";
-import { useStructure, useUpdateStructure } from "@/hooks/use-structure";
+import { useStructure, useUpdateStructure, useUploadStructureLogo } from "@/hooks/use-structure";
 import { useWardsWithBeds } from "@/hooks/use-hospitalizations";
 import { apiErrorMessage } from "@/lib/api-error";
 import { SiteFormDialog } from "@/pages/structures/site-form-dialog";
@@ -178,6 +178,99 @@ function StructureForm({ structure, canEdit }: { structure: Structure; canEdit: 
         </div>
       )}
     </form>
+  );
+}
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL?.replace(/\/api$/, "") ?? (import.meta.env.PROD ? "https://api.salihahealth.com" : "http://127.0.0.1:8000");
+
+function logoUrl(path: string | null | undefined): string | null {
+  if (!path) return null;
+  if (path.startsWith("http")) return path;
+  return `${API_BASE}/storage/${path}`;
+}
+
+function LogoSection({ structure, canEdit }: { structure: Structure; canEdit: boolean }) {
+  const uploadLogo = useUploadStructureLogo();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploadSuccess, setUploadSuccess] = useState(false);
+
+  const currentUrl = logoUrl(structure.logo_path);
+
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPreview(URL.createObjectURL(file));
+    setUploadError(null);
+    setUploadSuccess(false);
+    uploadLogo.mutate(file, {
+      onSuccess: () => {
+        setUploadSuccess(true);
+        setPreview(null);
+      },
+      onError: (err) => setUploadError(apiErrorMessage(err)),
+    });
+    // reset input so same file can be re-selected
+    e.target.value = "";
+  }
+
+  const displayUrl = preview ?? currentUrl;
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Logo / Filigrane factures</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <p className="text-sm text-text-muted">
+          Ce logo s'affichera en en-tête et en filigrane sur vos factures imprimées. Format recommandé : PNG transparent, carré.
+        </p>
+
+        <div className="flex items-center gap-6">
+          {displayUrl ? (
+            <img
+              src={displayUrl}
+              alt="Logo structure"
+              className="h-24 w-24 rounded-md border border-border object-contain bg-surface-hover p-1"
+            />
+          ) : (
+            <div className="flex h-24 w-24 items-center justify-center rounded-md border border-dashed border-border bg-surface-hover text-text-subtle">
+              <ImagePlus size={28} />
+            </div>
+          )}
+
+          <div className="space-y-2">
+            {canEdit && (
+              <>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                  className="hidden"
+                  onChange={handleFileChange}
+                />
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => fileRef.current?.click()}
+                  disabled={uploadLogo.isPending}
+                >
+                  <ImagePlus size={14} />
+                  {uploadLogo.isPending ? "Envoi en cours…" : currentUrl ? "Changer le logo" : "Ajouter un logo"}
+                </Button>
+              </>
+            )}
+            {uploadSuccess && (
+              <p className="text-xs text-success">Logo mis à jour.</p>
+            )}
+            {uploadError && (
+              <p className="text-xs text-danger">{uploadError}</p>
+            )}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -408,6 +501,9 @@ export function StructuresPage() {
         </CardContent>
       </Card>
 
+      {structureQuery.data && (
+        <LogoSection structure={structureQuery.data} canEdit={canEditStructure} />
+      )}
       {hasPermission("sites.view") && <SitesSection canManage={canManageSites} />}
       {hasModule("hospitalisation") && hasPermission("hospitalisation.view") && <WardsSection canManage={canManageWards} />}
     </div>

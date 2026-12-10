@@ -1,0 +1,312 @@
+import { montantEnLettresFCFA } from '@/lib/number-to-words-fr';
+import type { InvoicePrintData } from './template-registry';
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL?.replace(/\/api$/, '')
+  ?? (import.meta.env.PROD ? 'https://api.salihahealth.com' : 'http://127.0.0.1:8000');
+
+function resolveLogoUrl(path: string | null | undefined): string | null {
+  if (!path) return null;
+  if (path.startsWith('http')) return path;
+  return `${API_BASE}/storage/${path}`;
+}
+
+function esc(v: unknown): string {
+  return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function fmt(n: number | string | null | undefined): string {
+  return Number(n ?? 0).toLocaleString('fr-FR');
+}
+
+function fmtDate(iso: string | null | undefined): string {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return isNaN(d.getTime()) ? iso : d.toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+}
+
+const MODE_LABELS: Record<string, string> = {
+  especes: 'Cash', carte: 'Carte bancaire', virement: 'Virement', mobile_money: 'Mobile Money',
+};
+const STATUT_LABELS: Record<string, string> = {
+  brouillon: 'Brouillon', emise: 'Émise', payee: 'Payé', partiellement_payee: 'Part. payée', annulee: 'Annulée',
+};
+const ITEM_STATUT_LABELS: Record<string, string> = {
+  brouillon: 'En attente', emise: 'Émis', payee: 'Payé', partiellement_payee: 'Part. payé', annulee: 'Annulé',
+};
+const CATEGORIE_LABELS: Record<string, string> = {
+  consultation: 'Consultation', laboratoire: 'Laboratoire', imagerie: 'Imagerie',
+  pharmacie: 'Pharmacie', hospitalisation: 'Hospitalisation', acte: 'Actes médicaux', soins: 'Soins infirmiers',
+};
+
+export function generateMed24Html(data: InvoicePrintData): string {
+  const { invoice, structure, printedBy } = data;
+
+  const name    = structure.trade_name || structure.legal_name;
+  const phone   = structure.phone ?? '';
+  const email   = structure.email ?? '';
+  const taxNum  = structure.tax_number ?? structure.registration_number ?? '';
+  const currency = structure.currency ?? 'FCFA';
+  const logo    = resolveLogoUrl(structure.logo_path);
+
+  const totalPaid    = (invoice.payments ?? []).reduce((s, p) => s + Number(p.montant), 0);
+  const resteAPayer  = Math.max(0, Number(invoice.montant_total) - totalPaid);
+  const partAss      = Number(invoice.montant_part_assurance ?? 0);
+  const partPat      = Number(invoice.montant_part_patient ?? 0);
+  const montantTotal = Number(invoice.montant_total ?? 0);
+
+  const statutLabel     = STATUT_LABELS[invoice.statut] ?? invoice.statut;
+  const itemStatutLabel = ITEM_STATUT_LABELS[invoice.statut] ?? invoice.statut;
+  const modePaiement    = invoice.payments?.[0]?.mode_paiement
+    ? (MODE_LABELS[invoice.payments[0].mode_paiement] ?? invoice.payments[0].mode_paiement)
+    : '—';
+
+  const categories = [...new Set((invoice.items ?? []).map(i => i.categorie).filter(Boolean))];
+  const service = categories.map(c => CATEGORIE_LABELS[c!] ?? c).join(', ') || '—';
+
+  const patientName = invoice.patient
+    ? `${invoice.patient.first_name} ${invoice.patient.last_name}`.toUpperCase()
+    : '—';
+
+  const itemRows = (invoice.items ?? []).map(item => `
+    <tr>
+      <td style="padding:5px 8px;border:1px solid #bbb;text-align:center;">${esc(itemStatutLabel)}</td>
+      <td style="padding:5px 8px;border:1px solid #bbb;text-align:center;">${esc(item.quantite)}</td>
+      <td style="padding:5px 8px;border:1px solid #bbb;">${esc(item.libelle)}</td>
+      <td style="padding:5px 8px;border:1px solid #bbb;text-align:right;">${fmt(item.prix_unitaire)}</td>
+      <td style="padding:5px 8px;border:1px solid #bbb;text-align:right;">${fmt(item.montant_total)}</td>
+    </tr>`).join('');
+
+  const footer = [name, email && `email: ${email}`, phone && `Contact: ${phone}`].filter(Boolean).join(' ; ');
+
+  return `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Facture ${esc(invoice.numero)}</title>
+  <style>
+    @page { size: A4 portrait; margin: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, Helvetica, sans-serif; font-size: 11px; color: #111; background: #fff; }
+
+    /* ═══════════════════════════════════════════
+       FILIGRANE — couvre tout le corps (core)
+    ═══════════════════════════════════════════ */
+    .wm {
+      position: fixed;
+      /* Centré verticalement sur la zone core (~40–90% de la page) */
+      top: 42%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 75%;          /* large */
+      opacity: 0.07;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .wm img { width: 100%; display: block; }
+
+    /* ═══════════════════════════════════════════
+       MISE EN PAGE GÉNÉRALE
+    ═══════════════════════════════════════════ */
+    .page {
+      position: relative;
+      z-index: 1;
+      width: 210mm;
+      min-height: 297mm;
+      display: flex;
+      flex-direction: column;
+      padding: 12mm 15mm 24mm;
+    }
+
+    /* ───── HEADER ───── */
+    .header {
+      padding-bottom: 12px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .header-logo { width: 84px; min-width: 84px; height: 84px; object-fit: contain; }
+    .header-logo-ph { width: 84px; min-width: 84px; }
+    .header-info { flex: 1; text-align: center; }
+    .header-name { font-size: 22px; font-weight: 900; line-height: 1.1; margin-bottom: 5px; }
+    .header-coords { font-size: 10.5px; line-height: 1.9; }
+    .header-date { font-size: 10.5px; white-space: nowrap; padding-top: 2px; text-align: right; }
+
+    /* ───── META ───── */
+    .meta { font-size: 10.5px; margin: 7px 0; }
+
+    /* ───── NUMÉRO FACTURE ───── */
+    .inv-num {
+      text-align: center;
+      font-size: 15px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      margin: 28mm 0 16px;
+    }
+
+    /* ───── BLOC PATIENT (3 colonnes, sans bordure) ───── */
+    .patient {
+      display: flex;
+      margin-bottom: 14px;
+      font-size: 10.5px;
+    }
+    .p-col { }
+    .p-lbl { font-weight: bold; color: #333; }
+    .p-val { font-size: 11.5px; font-weight: bold; margin-bottom: 5px; }
+
+    /* ───── CORE : espace avant le tableau ───── */
+    .core { flex: 1; }
+
+    /* ───── TABLEAU ───── */
+    table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+    thead th {
+      background: #1a1a1a; color: #fff;
+      padding: 6px 7px; border: 1px solid #111;
+      text-align: center; font-weight: bold;
+    }
+    thead th.left { text-align: left; }
+    tbody tr:nth-child(even) { background: #f3f3f3; }
+
+    .sum-lbl {
+      text-align: right; font-weight: bold;
+      padding: 5px 10px 5px 8px;
+      border: 1px solid #bbb;
+    }
+    .sum-val {
+      text-align: right; padding: 5px 8px;
+      border: 1px solid #bbb;
+    }
+
+    /* ───── MONTANT EN LETTRES ───── */
+    .amount-words { font-size: 10.5px; font-style: italic; margin: 11px 0 22px; }
+    .amount-words strong { font-style: normal; }
+
+    /* ───── SIGNATURES ───── */
+    .sigs { display: flex; justify-content: space-between; margin-top: 8px; }
+    .sig { font-size: 10.5px; }
+    .sig p { font-weight: bold; margin-bottom: 38px; }
+    .sig-line { width: 150px; border-top: 1px solid #333; }
+
+    /* ───── FOOTER ───── */
+    .footer {
+      position: fixed; bottom: 10mm; left: 15mm; right: 15mm;
+      text-align: center; font-size: 9.5px; color: #555;
+      border-top: 1px solid #ccc; padding-top: 4px;
+    }
+
+    @media print {
+      .footer { position: fixed; }
+      .wm     { position: fixed; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ FILIGRANE ═══ -->
+  ${logo
+    ? `<div class="wm"><img src="${logo}" alt="" onerror="this.parentNode.style.display='none'"/></div>`
+    : `<!-- pas de logo -->` }
+
+  <div class="page">
+
+    <!-- ════════════ HEADER ════════════ -->
+    <div class="header">
+      ${logo
+        ? `<img class="header-logo" src="${logo}" alt="" onerror="this.style.display='none'"/>`
+        : `<div class="header-logo-ph"></div>`}
+      <div class="header-info">
+        <div class="header-name">${esc(name)}</div>
+        <div class="header-coords">
+          ${phone ? `Tél : ${esc(phone)}<br/>` : ''}
+          ${email ? `EMAIL : ${esc(email)}<br/>` : ''}
+          ${taxNum ? `N°contribuable : ${esc(taxNum)}` : ''}
+        </div>
+      </div>
+      <div class="header-date">
+        Date : ${fmtDate(invoice.date_emission)}
+      </div>
+    </div>
+
+    <!-- ════════════ NUMÉRO FACTURE ════════════ -->
+    <div class="inv-num">FACTURE : ${esc(invoice.numero)}</div>
+
+    <!-- ════════════ BLOC PATIENT ════════════ -->
+    <div class="patient">
+      <!-- Col 1 : Nom + Service -->
+      <div class="p-col" style="flex:2.2;">
+        <div class="p-lbl">Nom et prénom :</div>
+        <div class="p-val">${esc(patientName)}</div>
+        <div class="p-lbl">Service :</div>
+        <div>${esc(service)}</div>
+      </div>
+      <!-- Col 2 : Type -->
+      <div class="p-col" style="flex:1.3;">
+        <div class="p-lbl">Type de facture :</div>
+        <div class="p-val">Soins</div>
+      </div>
+      <!-- Col 3 : Mode + Statut -->
+      <div class="p-col" style="flex:1.5; text-align:right;">
+        <div class="p-lbl">Moyen de paiement :</div>
+        <div class="p-val">${esc(modePaiement)}</div>
+        <div class="p-lbl">Statut facture :</div>
+        <div>${esc(statutLabel)}</div>
+      </div>
+    </div>
+
+    <!-- ════════════ CORE : TABLEAU ════════════ -->
+    <div class="core">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:11%">Statut</th>
+            <th style="width:7%">Qte</th>
+            <th class="left" style="width:46%">Désignation</th>
+            <th style="width:18%">P.U<br/>(${esc(currency)})</th>
+            <th style="width:18%">P.TOTAL<br/>(${esc(currency)})</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${itemRows}
+
+          <tr>
+            <td colspan="3" class="sum-lbl">Totaux</td>
+            <td class="sum-val">${fmt(partAss)}</td>
+            <td class="sum-val">${fmt(resteAPayer)}</td>
+          </tr>
+          <tr>
+            <td colspan="4" class="sum-lbl">Ticket modérateur</td>
+            <td class="sum-val">${partAss > 0 ? fmt(partPat) : ''}</td>
+          </tr>
+          <tr>
+            <td colspan="4" class="sum-lbl">Montant Payé</td>
+            <td class="sum-val" style="font-weight:bold;">${fmt(totalPaid > 0 ? totalPaid : montantTotal)}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Montant en lettres -->
+      <div class="amount-words">
+        Arrêtée la présente facture à la somme de :
+        <strong>${esc(montantEnLettresFCFA(montantTotal))}</strong>
+      </div>
+
+      <!-- Signatures -->
+      <div class="sigs">
+        <div class="sig">
+          <p>Signature Caisse</p>
+          <div class="sig-line"></div>
+        </div>
+        <div class="sig" style="text-align:right;">
+          <p>Signature patient</p>
+          <div class="sig-line" style="margin-left:auto;"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /page -->
+
+  <!-- ════════════ FOOTER ════════════ -->
+  <div class="footer">${esc(footer)}</div>
+
+</body>
+</html>`;
+}

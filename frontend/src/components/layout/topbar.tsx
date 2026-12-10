@@ -1,5 +1,6 @@
-import { Bell, LogOut, Menu, Search, User as UserIcon } from "lucide-react";
+import { Bell, LogOut, Menu, Moon, Search, Sun, User as UserIcon } from "lucide-react";
 import { useState, type ReactNode, type Ref } from "react";
+import { useTheme } from "@/hooks/use-theme";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -50,6 +51,7 @@ export function Topbar({
 }: TopbarProps) {
   const [isFocused, setIsFocused] = useState(false);
   const dropdownVisible = isFocused && isSearchOpen;
+  const { theme, toggleTheme } = useTheme();
 
   return (
     <header className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border bg-bg px-3 sm:gap-4 sm:px-6">
@@ -127,6 +129,15 @@ export function Topbar({
       </div>
 
       <div className="flex shrink-0 items-center gap-1 sm:gap-3">
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={theme === "dark" ? "Passer en mode clair" : "Passer en mode sombre"}
+          className="rounded-md p-2 text-text-muted hover:bg-surface-hover hover:text-text"
+        >
+          {theme === "dark" ? <Sun size={18} strokeWidth={2} /> : <Moon size={18} strokeWidth={2} />}
+        </button>
+
         <button
           className="relative rounded-md p-2 text-text-muted hover:bg-surface-hover hover:text-text"
           aria-label="Notifications"

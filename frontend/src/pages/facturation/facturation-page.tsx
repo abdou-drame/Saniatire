@@ -1,4 +1,5 @@
 import { FileText, LoaderCircle, Receipt } from "lucide-react";
+import { InvoicePrintButton } from "@/components/facturation/invoice-print-button";
 import { useState } from "react";
 import { CreateInvoiceDialog } from "@/components/facturation/create-invoice-dialog";
 import { CreateQuoteDialog } from "@/components/facturation/create-quote-dialog";
@@ -295,6 +296,7 @@ function InvoiceDetail({ invoiceId, onClose }: { invoiceId: number; onClose: () 
             Annuler
           </Button>
         )}
+        <InvoicePrintButton invoice={invoice} />
       </div>
 
       {actionError && (

@@ -3,6 +3,24 @@ import { useAuth } from "@/hooks/use-auth";
 import { api } from "@/lib/api";
 import type { Structure } from "@/types/api";
 
+export function useUploadStructureLogo() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (file: File) => {
+      const form = new FormData();
+      form.append("logo", file);
+      const { data } = await api.post<{ data: Structure }>(
+        `/structures/${user!.structure_id}/logo`,
+        form,
+        { headers: { "Content-Type": "multipart/form-data" } },
+      );
+      return data.data;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["structure"] }),
+  });
+}
+
 /**
  * StructureController::index ne renvoie que la structure de l'appelant, mais
  * show/update exigent l'id en route — on utilise donc user.structure_id ici,

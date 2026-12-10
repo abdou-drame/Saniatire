@@ -20,11 +20,13 @@ return [
 
     'allowed_methods' => ['*'],
 
-    // PRODUCTION : remplacez [mondomaine] par votre vrai domaine.
-    // Ne jamais utiliser ['*'] pour un backend médical — trop permissif.
-    'allowed_origins' => [
-        env('FRONTEND_URL', 'https://app.[mondomaine]'),
-    ],
+    // PRODUCTION : définir FRONTEND_URL dans .env (ex: https://app.mondomaine.com).
+    // En local, localhost:5173 et :5174 sont toujours autorisés.
+    'allowed_origins' => array_values(array_unique(array_filter([
+        env('FRONTEND_URL'),
+        env('APP_ENV') === 'local' ? 'http://localhost:5173' : null,
+        env('APP_ENV') === 'local' ? 'http://localhost:5174' : null,
+    ]))),
 
     'allowed_origins_patterns' => [],
 

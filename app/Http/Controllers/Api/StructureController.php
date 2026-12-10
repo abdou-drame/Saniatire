@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Unlike Site/User/Patient, Structure has no structure_id column — it IS
@@ -27,7 +28,7 @@ class StructureController extends Controller implements HasMiddleware
     {
         return [
             new Middleware('permission:structures.view', only: ['index', 'show']),
-            new Middleware('permission:structures.update', only: ['update']),
+            new Middleware('permission:structures.update', only: ['update', 'uploadLogo']),
             new Middleware('permission:structures.delete', only: ['destroy']),
             new Middleware('permission:referrals.create', only: ['directory']),
         ];
@@ -80,6 +81,25 @@ class StructureController extends Controller implements HasMiddleware
         $this->authorizeOwnStructure($request, $structure);
 
         $structure->update($request->validated());
+
+        return new StructureResource($structure);
+    }
+
+    public function uploadLogo(Request $request, Structure $structure): StructureResource
+    {
+        $this->authorizeOwnStructure($request, $structure);
+
+        $request->validate([
+            'logo' => ['required', 'image', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
+        ]);
+
+        // Supprimer l'ancien logo s'il existe dans public storage
+        if ($structure->logo_path && str_starts_with($structure->logo_path, 'logos/')) {
+            Storage::disk('public')->delete($structure->logo_path);
+        }
+
+        $path = $request->file('logo')->store('logos', 'public');
+        $structure->update(['logo_path' => $path]);
 
         return new StructureResource($structure);
     }

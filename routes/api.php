@@ -274,6 +274,7 @@ Route::middleware(['auth:sanctum', 'tenant', 'two_factor', 'password_change', 's
     // une structure, voir bloc /platform/* ci-dessus. Faille fermée :
     // aucun rôle de structure ne doit pouvoir créer une structure.
     Route::apiResource('structures', StructureController::class)->except(['store']);
+    Route::post('/structures/{structure}/logo', [StructureController::class, 'uploadLogo']);
     Route::apiResource('sites', SiteController::class);
     // Doit être déclarée avant apiResource('users', ...) : sinon la route
     // show ({user}) intercepterait /users/roles en tentant de résoudre un
