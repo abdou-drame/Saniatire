@@ -23,11 +23,20 @@ const TEMPLATES: InvoiceTemplate[] = [
   },
 ];
 
-export function findTemplate(structure: Structure): InvoiceTemplate | null {
+// Template par défaut : toute structure qui n'a pas de template spécifique
+// utilise le même générateur (il est déjà générique — logo, nom, coords
+// viennent tous du profil de la structure).
+const DEFAULT_TEMPLATE: InvoiceTemplate = {
+  id: 'generic',
+  matches: () => true,
+  generate: generateMed24Html,
+};
+
+export function findTemplate(structure: Structure): InvoiceTemplate {
   return (
     TEMPLATES.find((t) =>
       t.matches(structure.code, structure.trade_name, structure.legal_name),
-    ) ?? null
+    ) ?? DEFAULT_TEMPLATE
   );
 }
 
