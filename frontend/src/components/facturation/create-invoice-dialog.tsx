@@ -1,5 +1,6 @@
 import { CheckCircle2, LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { PatientPicker } from "@/components/clinical/patient-picker";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,8 +15,50 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { useBillableItems, useCreateInvoice } from "@/hooks/use-invoices";
 import { useSites } from "@/hooks/use-sites";
+import { api } from "@/lib/api";
 import { apiErrorMessage } from "@/lib/api-error";
-import type { Patient } from "@/types/api";
+import type { Patient, PatientInsuranceCoverage, Paginated } from "@/types/api";
+
+function usePatientCoverages(patientId: number | undefined) {
+  return useQuery({
+    queryKey: ["patient-coverages", patientId],
+    queryFn: async () => {
+      const { data } = await api.get<Paginated<PatientInsuranceCoverage>>(
+        "/patient-insurance-coverages",
+        { params: { patient_id: patientId } },
+      );
+      return data.data;
+    },
+    enabled: Boolean(patientId),
+  });
+}
+
+/** Retourne un avertissement si une couverture active est expirée ou expire dans ≤ 30 jours. */
+function coverageWarning(coverages: PatientInsuranceCoverage[]): { level: "danger" | "warning"; message: string } | null {
+  const today = new Date();
+  const in30 = new Date(today);
+  in30.setDate(today.getDate() + 30);
+
+  const active = coverages.filter((c) => c.actif);
+  if (active.length === 0) return null;
+
+  const expired = active.filter((c) => c.date_fin && new Date(c.date_fin) < today);
+  if (expired.length > 0) {
+    const names = expired.map((c) => c.convention?.provider_nom ?? c.convention?.nom ?? "Assurance").join(", ");
+    return { level: "danger", message: `Couverture expirée (${names}) — les prestations pourraient ne pas être prises en charge.` };
+  }
+
+  const expiringSoon = active.filter((c) => c.date_fin && new Date(c.date_fin) <= in30);
+  if (expiringSoon.length > 0) {
+    const names = expiringSoon.map((c) => {
+      const dateLabel = c.date_fin ? new Date(c.date_fin).toLocaleDateString("fr-FR") : "";
+      return `${c.convention?.provider_nom ?? c.convention?.nom ?? "Assurance"} (expire le ${dateLabel})`;
+    }).join(", ");
+    return { level: "warning", message: `Couverture bientôt expirée : ${names}` };
+  }
+
+  return null;
+}
 
 export interface CreateInvoiceDialogProps {
   open: boolean;
@@ -43,7 +86,10 @@ export function CreateInvoiceDialog({ open, onOpenChange }: CreateInvoiceDialogP
   const sitesQuery = useSites();
   const billableItemsQuery = useBillableItems({ patient_id: patient?.id, statut: "a_facturer" });
   const unpricedItemsQuery = useBillableItems({ patient_id: patient?.id, statut: "a_tarifer" });
+  const coveragesQuery = usePatientCoverages(patient?.id);
   const createInvoice = useCreateInvoice();
+
+  const covWarning = coveragesQuery.data ? coverageWarning(coveragesQuery.data) : null;
 
   useEffect(() => {
     if (!open) {
@@ -109,6 +155,16 @@ export function CreateInvoiceDialog({ open, onOpenChange }: CreateInvoiceDialogP
               <Label>Patient</Label>
               <PatientPicker value={patient} onChange={setPatient} />
             </div>
+
+            {covWarning && (
+              <p className={`rounded-md border px-3 py-2 text-xs ${
+                covWarning.level === "danger"
+                  ? "border-danger/30 bg-danger/10 text-danger"
+                  : "border-warning/30 bg-warning/10 text-warning"
+              }`}>
+                {covWarning.message}
+              </p>
+            )}
 
             {patient && (
               <div className="space-y-2">
