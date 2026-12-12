@@ -490,6 +490,8 @@ export interface Invoice {
   site?: { id: number; name: string } | null;
   items?: InvoiceItem[];
   payments?: Payment[];
+  /** Présent uniquement quand payments sont chargés — solde calculé par le serveur. */
+  solde?: number;
   created_at: string;
   updated_at: string;
 }

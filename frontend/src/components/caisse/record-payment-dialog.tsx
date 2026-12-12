@@ -62,7 +62,9 @@ function usePatientPayableInvoices(patientId: number | undefined) {
   return useQuery({
     queryKey: ["caisse", "patient-invoices", patientId],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<Invoice>>("/invoices", { params: { patient_id: patientId } });
+      const { data } = await api.get<Paginated<Invoice>>("/invoices", {
+        params: { patient_id: patientId, with_payments: 1 },
+      });
       return data.data.filter((invoice) => invoice.statut !== "payee" && invoice.statut !== "annulee");
     },
     enabled: Boolean(patientId),
@@ -118,6 +120,9 @@ export function RecordPaymentDialog({ open, onOpenChange, presetInvoiceId }: Rec
   useEffect(() => {
     if (selectedInvoice) {
       setSiteId((prev) => prev ?? selectedInvoice.site_id);
+      // Pré-remplit avec le solde restant (s'il est chargé), sinon le total.
+      const solde = selectedInvoice.solde ?? Number(selectedInvoice.montant_total);
+      setMontant(String(solde > 0 ? solde : Number(selectedInvoice.montant_total)));
     }
   }, [selectedInvoice]);
 
@@ -243,23 +248,34 @@ export function RecordPaymentDialog({ open, onOpenChange, presetInvoiceId }: Rec
 
               {invoice && (
                 <>
-                  <div className="flex items-center justify-between gap-3 rounded-md border border-border bg-surface-hover/50 px-3 py-2">
-                    <div>
-                      <p className="text-sm text-text">{invoice.numero}</p>
-                      <p className="font-tabular text-xs text-text-muted">
-                        Montant total : {Number(invoice.montant_total).toLocaleString("fr-FR")}
-                      </p>
+                  <div className="rounded-md border border-border bg-surface-hover/50 px-3 py-2 space-y-1">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-sm text-text font-medium">{invoice.numero}</p>
+                      <div className="flex items-center gap-2">
+                        <Badge status={INVOICE_STATUS_BADGE[invoice.statut]}>
+                          {INVOICE_STATUS_LABEL[invoice.statut]}
+                        </Badge>
+                        {!presetInvoiceId && (
+                          <Button variant="ghost" size="sm" onClick={() => setSelectedInvoice(null)}>
+                            Changer
+                          </Button>
+                        )}
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Badge status={INVOICE_STATUS_BADGE[invoice.statut]}>
-                        {INVOICE_STATUS_LABEL[invoice.statut]}
-                      </Badge>
-                      {!presetInvoiceId && (
-                        <Button variant="ghost" size="sm" onClick={() => setSelectedInvoice(null)}>
-                          Changer
-                        </Button>
+                    <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-text-muted font-tabular">
+                      <span>Total : {Number(invoice.montant_total).toLocaleString("fr-FR")} FCFA</span>
+                      {invoice.solde !== undefined && invoice.solde < Number(invoice.montant_total) && (
+                        <span className="text-warning font-medium">
+                          Solde restant : {invoice.solde.toLocaleString("fr-FR")} FCFA
+                        </span>
                       )}
                     </div>
+                    {Number(invoice.montant_part_assurance) > 0 && (
+                      <div className="flex flex-wrap gap-x-4 text-xs text-text-muted font-tabular">
+                        <span>Patient : {Number(invoice.montant_part_patient).toLocaleString("fr-FR")} FCFA</span>
+                        <span>Assurance : {Number(invoice.montant_part_assurance).toLocaleString("fr-FR")} FCFA</span>
+                      </div>
+                    )}
                   </div>
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
