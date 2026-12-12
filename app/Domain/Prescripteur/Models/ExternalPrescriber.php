@@ -23,6 +23,8 @@ class ExternalPrescriber extends Authenticatable
         'structure_id',
         'nom',
         'specialite',
+        'numero_ordre',
+        'etablissement',
         'email',
         'telephone',
         'statut',

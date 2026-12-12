@@ -673,6 +673,8 @@ export interface PrescriberUser {
   structure_id: number;
   nom: string;
   specialite: string | null;
+  numero_ordre: string | null;
+  etablissement: string | null;
   email: string;
   telephone: string | null;
   statut: "actif" | "inactif";

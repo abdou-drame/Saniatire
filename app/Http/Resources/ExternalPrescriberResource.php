@@ -29,6 +29,8 @@ class ExternalPrescriberResource extends JsonResource
             'structure_id' => $this->structure_id,
             'nom' => $this->nom,
             'specialite' => $this->specialite,
+            'numero_ordre' => $this->numero_ordre,
+            'etablissement' => $this->etablissement,
             'email' => $this->email,
             'telephone' => $this->telephone,
             'statut' => $this->statut,

@@ -23,6 +23,8 @@ class ExternalPrescriberRequest extends FormRequest
                 $sometimesOnUpdate, 'email', 'max:255',
                 Rule::unique('external_prescribers', 'email')->ignore($this->route('externalPrescriber')),
             ],
+            'numero_ordre' => ['nullable', 'string', 'max:100'],
+            'etablissement' => ['nullable', 'string', 'max:255'],
             'telephone' => ['nullable', 'string', 'max:50'],
             'statut' => ['sometimes', Rule::in(['actif', 'inactif'])],
         ];

@@ -37,6 +37,8 @@ export function ExternalPrescriberFormDialog({ open, onOpenChange, prescriber = 
 
   const [nom, setNom] = useState("");
   const [specialite, setSpecialite] = useState("");
+  const [numeroOrdre, setNumeroOrdre] = useState("");
+  const [etablissement, setEtablissement] = useState("");
   const [email, setEmail] = useState("");
   const [telephone, setTelephone] = useState("");
   const [statut, setStatut] = useState<"actif" | "inactif">("actif");
@@ -50,12 +52,16 @@ export function ExternalPrescriberFormDialog({ open, onOpenChange, prescriber = 
     if (prescriber) {
       setNom(prescriber.nom);
       setSpecialite(prescriber.specialite ?? "");
+      setNumeroOrdre(prescriber.numero_ordre ?? "");
+      setEtablissement(prescriber.etablissement ?? "");
       setEmail(prescriber.email);
       setTelephone(prescriber.telephone ?? "");
       setStatut(prescriber.statut);
     } else {
       setNom("");
       setSpecialite("");
+      setNumeroOrdre("");
+      setEtablissement("");
       setEmail("");
       setTelephone("");
       setStatut("actif");
@@ -79,6 +85,8 @@ export function ExternalPrescriberFormDialog({ open, onOpenChange, prescriber = 
     const payload = {
       nom: nom.trim(),
       specialite: specialite.trim() || undefined,
+      numero_ordre: numeroOrdre.trim() || undefined,
+      etablissement: etablissement.trim() || undefined,
       email: email.trim(),
       telephone: telephone.trim() || undefined,
       statut,
@@ -137,6 +145,25 @@ export function ExternalPrescriberFormDialog({ open, onOpenChange, prescriber = 
                 <option value="actif">Actif</option>
                 <option value="inactif">Inactif</option>
               </Select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <Label>N° Ordre / Habilitation</Label>
+              <Input
+                value={numeroOrdre}
+                onChange={(e) => setNumeroOrdre(e.target.value)}
+                placeholder="N° au tableau de l'ordre"
+              />
+            </div>
+            <div>
+              <Label>Établissement</Label>
+              <Input
+                value={etablissement}
+                onChange={(e) => setEtablissement(e.target.value)}
+                placeholder="Structure d'exercice"
+              />
             </div>
           </div>
 

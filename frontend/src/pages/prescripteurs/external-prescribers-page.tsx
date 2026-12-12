@@ -64,6 +64,16 @@ export function ExternalPrescribersPage() {
       ),
     },
     { key: "specialite", header: "Spécialité", render: (row) => row.specialite ?? "—" },
+    {
+      key: "habilitation",
+      header: "N° Ordre / Établissement",
+      render: (row) => row.numero_ordre || row.etablissement
+        ? <div>
+            {row.numero_ordre && <p className="text-xs font-medium text-text">{row.numero_ordre}</p>}
+            {row.etablissement && <p className="text-xs text-text-muted">{row.etablissement}</p>}
+          </div>
+        : <span className="text-text-muted">—</span>,
+    },
     { key: "telephone", header: "Téléphone", render: (row) => row.telephone ?? "—" },
     {
       key: "statut",
