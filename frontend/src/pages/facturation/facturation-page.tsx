@@ -240,7 +240,8 @@ function InvoiceDetail({ invoiceId, onClose }: { invoiceId: number; onClose: () 
   // plus être annulée, et seule une facture "brouillon" peut être émise. On
   // ne masque jamais l'action d'encaissement d'un paiement même sur une
   // facture brouillon — cela relève de l'écran Caisse, pas de cet écran.
-  const canStillCancel = invoice.statut !== "payee" && invoice.statut !== "annulee";
+  const canStillCancel = invoice.statut !== "annulee";
+  const willGenerateAvoir = invoice.statut === "payee" || invoice.statut === "partiellement_payee";
 
   return (
     <div className="space-y-4 rounded-md border border-border p-4">
@@ -293,8 +294,13 @@ function InvoiceDetail({ invoiceId, onClose }: { invoiceId: number; onClose: () 
         {canStillCancel && canCancel && (
           <Button size="sm" variant="danger" onClick={handleCancel} disabled={cancelInvoice.isPending}>
             {cancelInvoice.isPending && <LoaderCircle size={14} className="animate-spin" />}
-            Annuler
+            {willGenerateAvoir ? "Annuler avec avoir" : "Annuler"}
           </Button>
+        )}
+        {willGenerateAvoir && canCancel && (
+          <p className="w-full text-xs text-text-muted">
+            L'annulation d'une facture déjà payée génère automatiquement des remboursements (avoirs) pour chaque paiement enregistré.
+          </p>
         )}
         <InvoicePrintButton invoice={invoice} />
       </div>

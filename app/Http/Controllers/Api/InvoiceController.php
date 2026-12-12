@@ -29,8 +29,13 @@ class InvoiceController extends Controller implements HasMiddleware
 
     public function index(Request $request): JsonResponse
     {
+        $eagerLoad = ['patient:id,first_name,last_name,patient_number', 'site:id,name', 'insuranceConvention:id,nom'];
+        if ($request->boolean('with_payments')) {
+            $eagerLoad[] = 'payments';
+        }
+
         $query = Invoice::query()
-            ->with(['patient:id,first_name,last_name,patient_number', 'site:id,name', 'insuranceConvention:id,nom'])
+            ->with($eagerLoad)
             ->orderByDesc('id');
 
         if ($request->filled('patient_id')) {
@@ -148,14 +153,34 @@ class InvoiceController extends Controller implements HasMiddleware
     /**
      * Libère les BillableItem consommés (redeviennent "a_facturer") afin
      * qu'une nouvelle facture puisse les reprendre.
+     * Pour les factures payées ou partiellement payées, un paiement de
+     * remboursement négatif est créé automatiquement pour chaque paiement
+     * existant (avoir automatique).
      */
-    public function cancel(Invoice $invoice): InvoiceResource
+    public function cancel(Invoice $invoice, \Illuminate\Http\Request $request): InvoiceResource
     {
-        abort_if(in_array($invoice->statut, ['payee', 'annulee'], true), 422, 'Cette facture ne peut plus être annulée.');
+        abort_if($invoice->statut === 'annulee', 422, 'Cette facture est déjà annulée.');
 
-        DB::transaction(function () use ($invoice) {
+        DB::transaction(function () use ($invoice, $request) {
             $billableItemIds = $invoice->items()->whereNotNull('billable_item_id')->pluck('billable_item_id');
             BillableItem::whereIn('id', $billableItemIds)->update(['statut' => 'a_facturer']);
+
+            // Générer des remboursements pour les paiements existants (avoir)
+            $payments = $invoice->payments()->where('type', 'encaissement')->get();
+            foreach ($payments as $payment) {
+                \App\Domain\Caisse\Models\Payment::create([
+                    'site_id' => $payment->site_id,
+                    'invoice_id' => $invoice->id,
+                    'type' => 'remboursement',
+                    'refund_of_payment_id' => $payment->id,
+                    'cash_session_id' => $payment->cash_session_id,
+                    'caissier_id' => $request->user()->id,
+                    'mode_paiement' => $payment->mode_paiement,
+                    'montant' => -(float) $payment->montant,
+                    'paid_at' => now(),
+                ]);
+            }
+
             $invoice->update(['statut' => 'annulee']);
         });
 
