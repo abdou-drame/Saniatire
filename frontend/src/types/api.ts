@@ -1557,6 +1557,18 @@ export interface NotificationTemplate {
   updated_at: string;
 }
 
+export type NotificationLogStatut = "envoye" | "echoue";
+
+export interface NotificationLog {
+  id: number;
+  type_evenement: string;
+  canal: NotificationCanal;
+  sujet_final: string | null;
+  statut: NotificationLogStatut;
+  envoye_at: string | null;
+  created_at: string;
+}
+
 /**
  * Compte de l'administrateur de plateforme (guard `platform`) — distinct de
  * AuthenticatedUser/UserAccount (guard `sanctum`), pas de structure_id, pas

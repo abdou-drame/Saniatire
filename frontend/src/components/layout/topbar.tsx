@@ -1,4 +1,4 @@
-import { Bell, LogOut, Menu, Moon, Search, Sun, User as UserIcon } from "lucide-react";
+import { Bell, CheckCircle2, LogOut, Menu, Moon, Search, Sun, User as UserIcon, XCircle } from "lucide-react";
 import { useState, type ReactNode, type Ref } from "react";
 import { useTheme } from "@/hooks/use-theme";
 import {
@@ -9,11 +9,39 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { Patient } from "@/types/api";
+import { useMyNotifications } from "@/hooks/use-my-notifications";
+import { formatDateTime } from "@/lib/datetime";
+import type { NotificationLog, Patient } from "@/types/api";
+
+const CANAL_LABEL: Record<string, string> = {
+  email: "Email",
+  sms: "SMS",
+  whatsapp: "WhatsApp",
+  push: "Push",
+};
+
+function NotificationItem({ log }: { log: NotificationLog }) {
+  return (
+    <div className="flex items-start gap-2 px-3 py-2.5 text-sm">
+      {log.statut === "envoye" ? (
+        <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-success" />
+      ) : (
+        <XCircle size={14} className="mt-0.5 shrink-0 text-danger" />
+      )}
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-medium text-text">{log.sujet_final ?? log.type_evenement}</p>
+        <p className="text-xs text-text-subtle">
+          {CANAL_LABEL[log.canal] ?? log.canal} · {log.envoye_at ? formatDateTime(log.envoye_at) : "—"}
+        </p>
+      </div>
+    </div>
+  );
+}
 
 export interface TopbarProps {
   title: string;
   breadcrumb?: ReactNode;
+  /** @deprecated — le compte est maintenant auto-calculé via useMyNotifications */
   notificationCount?: number;
   userName?: string;
   userRole?: string;
@@ -52,6 +80,9 @@ export function Topbar({
   const [isFocused, setIsFocused] = useState(false);
   const dropdownVisible = isFocused && isSearchOpen;
   const { theme, toggleTheme } = useTheme();
+  const notifQuery = useMyNotifications();
+  const notifications = notifQuery.data ?? [];
+  const unreadCount = notifications.length;
 
   return (
     <header className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border bg-bg px-3 sm:gap-4 sm:px-6">
@@ -138,17 +169,35 @@ export function Topbar({
           {theme === "dark" ? <Sun size={18} strokeWidth={2} /> : <Moon size={18} strokeWidth={2} />}
         </button>
 
-        <button
-          className="relative rounded-md p-2 text-text-muted hover:bg-surface-hover hover:text-text"
-          aria-label="Notifications"
-        >
-          <Bell size={18} strokeWidth={2} />
-          {notificationCount > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-semibold text-white">
-              {notificationCount > 9 ? "9+" : notificationCount}
-            </span>
-          )}
-        </button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              aria-label="Notifications"
+              className="relative rounded-md p-2 text-text-muted hover:bg-surface-hover hover:text-text"
+            >
+              <Bell size={18} strokeWidth={2} />
+              {unreadCount > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-semibold text-white">
+                  {unreadCount > 9 ? "9+" : unreadCount}
+                </span>
+              )}
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent className="w-80">
+            <DropdownMenuLabel>Mes notifications récentes</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            {notifQuery.isLoading && (
+              <p className="px-3 py-2.5 text-xs text-text-subtle">Chargement…</p>
+            )}
+            {!notifQuery.isLoading && notifications.length === 0 && (
+              <p className="px-3 py-2.5 text-xs text-text-subtle">Aucune notification récente.</p>
+            )}
+            {notifications.map((log) => (
+              <NotificationItem key={log.id} log={log} />
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

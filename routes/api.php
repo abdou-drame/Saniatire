@@ -47,6 +47,7 @@ use App\Http\Controllers\Api\LeaveRequestController;
 use App\Http\Controllers\Api\LoincCodeController;
 use App\Http\Controllers\Api\MaternityRecordController;
 use App\Http\Controllers\Api\MentalHealthRecordController;
+use App\Http\Controllers\Api\NotificationLogController;
 use App\Http\Controllers\Api\NotificationPreferenceController;
 use App\Http\Controllers\Api\NotificationTemplateController;
 use App\Http\Controllers\Api\OccupationalHealthRecordController;
@@ -534,6 +535,8 @@ Route::middleware(['auth:sanctum', 'tenant', 'two_factor', 'password_change', 's
     // --- Étape 7a : notifications multicanal ---
 
     Route::apiResource('notification-templates', NotificationTemplateController::class);
+
+    Route::get('/my-notifications', [NotificationLogController::class, 'index']);
 
     Route::get('/notification-preferences', [NotificationPreferenceController::class, 'show']);
     Route::put('/notification-preferences', [NotificationPreferenceController::class, 'update']);
