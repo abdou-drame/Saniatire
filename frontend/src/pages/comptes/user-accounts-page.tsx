@@ -1,4 +1,4 @@
-import { Lock, Plus, Users } from "lucide-react";
+import { Lock, Plus, PowerOff, Users } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,8 @@ import { Select } from "@/components/ui/select";
 import { UserAccountFormDialog } from "@/components/comptes/user-account-form-dialog";
 import { EmployeeProfileFormDialog } from "@/components/personnel/employee-profile-form-dialog";
 import { useAuth } from "@/hooks/use-auth";
-import { useUpdateTwoFactorRequirement, useUserAccounts, useUserRoles } from "@/hooks/use-user-accounts";
+import { useUpdateTwoFactorRequirement, useUpdateUserAccount, useUserAccounts, useUserRoles } from "@/hooks/use-user-accounts";
+import { useSites } from "@/hooks/use-sites";
 import { roleLabel } from "@/config/role-labels";
 import { apiErrorMessage } from "@/lib/api-error";
 import { formatDateTime } from "@/lib/datetime";
@@ -33,14 +34,18 @@ export function UserAccountsPage() {
   const canUpdate = hasPermission("users.update");
   const isAdmin = hasRole("administrateur");
   const twoFactorMutation = useUpdateTwoFactorRequirement();
+  const toggleActiveMutation = useUpdateUserAccount();
   const [twoFactorError, setTwoFactorError] = useState<string | null>(null);
+  const [toggleActiveError, setToggleActiveError] = useState<string | null>(null);
 
   const accountsQuery = useUserAccounts();
   const rolesQuery = useUserRoles();
+  const sitesQuery = useSites();
 
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState<"" | "actif" | "inactif">("");
+  const [siteFilter, setSiteFilter] = useState<number | "">("");
   const [formOpen, setFormOpen] = useState(false);
   const [editingAccount, setEditingAccount] = useState<UserAccount | null>(null);
   const [rhDialogUserId, setRhDialogUserId] = useState<number | null>(null);
@@ -62,11 +67,12 @@ export function UserAccountsPage() {
       if (roleFilter && !account.roles.includes(roleFilter)) return false;
       if (statusFilter === "actif" && !account.is_active) return false;
       if (statusFilter === "inactif" && account.is_active) return false;
+      if (siteFilter && !account.sites.some((s) => s.id === siteFilter)) return false;
       if (!term) return true;
       const haystack = `${account.first_name} ${account.last_name} ${account.email}`.toLowerCase();
       return haystack.includes(term);
     });
-  }, [accountsQuery.data, search, roleFilter, statusFilter]);
+  }, [accountsQuery.data, search, roleFilter, statusFilter, siteFilter]);
 
   const columns: DataTableColumn<UserAccount>[] = [
     {
@@ -103,7 +109,28 @@ export function UserAccountsPage() {
       key: "status",
       header: "Statut",
       render: (row) => (
-        <Badge status={row.is_active ? "success" : "neutral"}>{row.is_active ? "Actif" : "Inactif"}</Badge>
+        <div className="flex items-center gap-2">
+          <Badge status={row.is_active ? "success" : "neutral"}>{row.is_active ? "Actif" : "Inactif"}</Badge>
+          {canUpdate && (
+            <Button
+              size="sm"
+              variant="ghost"
+              title={row.is_active ? "Désactiver immédiatement" : "Réactiver"}
+              disabled={toggleActiveMutation.isPending}
+              onClick={(e) => {
+                e.stopPropagation();
+                setToggleActiveError(null);
+                toggleActiveMutation.mutate(
+                  { id: row.id, is_active: !row.is_active },
+                  { onError: (err) => setToggleActiveError(apiErrorMessage(err)) },
+                );
+              }}
+            >
+              <PowerOff size={13} />
+              {row.is_active ? "Désactiver" : "Activer"}
+            </Button>
+          )}
+        </div>
       ),
     },
     {
@@ -171,7 +198,7 @@ export function UserAccountsPage() {
           )}
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <Label>Recherche</Label>
               <Input
@@ -192,6 +219,19 @@ export function UserAccountsPage() {
               </Select>
             </div>
             <div>
+              <Label>Site</Label>
+              <Select
+                value={siteFilter}
+                onChange={(e) => setSiteFilter(e.target.value === "" ? "" : Number(e.target.value))}
+                disabled={sitesQuery.isLoading}
+              >
+                <option value="">Tous les sites</option>
+                {(sitesQuery.data ?? []).map((s) => (
+                  <option key={s.id} value={s.id}>{s.name}</option>
+                ))}
+              </Select>
+            </div>
+            <div>
               <Label>Statut</Label>
               <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as "" | "actif" | "inactif")}>
                 <option value="">Tous</option>
@@ -200,6 +240,10 @@ export function UserAccountsPage() {
               </Select>
             </div>
           </div>
+
+          {toggleActiveError && (
+            <p className="rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">{toggleActiveError}</p>
+          )}
 
           {twoFactorError && (
             <p className="rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">{twoFactorError}</p>
