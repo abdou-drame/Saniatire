@@ -299,6 +299,7 @@ export type TimelineEventType =
   | "lab_order"
   | "imaging_order"
   | "hospitalization"
+  | "invoice"
   | "surgical_procedure";
 
 export interface TimelineEvent {
@@ -318,13 +319,18 @@ export interface BalanceAgeeLigne {
   insurance_convention_id: number | null;
   insurance_provider_label: string | null;
   date_emission: string;
+  date_echeance: string | null;
   anciennete_jours: number;
   solde: number;
+  solde_patient: number;
+  solde_assurance: number;
   bucket: CreancesBucket;
 }
 
 export interface BalanceAgee {
   buckets: Record<CreancesBucket, number>;
+  buckets_patient: Record<CreancesBucket, number>;
+  buckets_assurance: Record<CreancesBucket, number>;
   lignes: BalanceAgeeLigne[];
 }
 

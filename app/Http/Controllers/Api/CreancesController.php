@@ -37,7 +37,9 @@ class CreancesController extends Controller implements HasMiddleware
             $query->where('insurance_convention_id', $request->integer('insurance_convention_id'));
         }
 
-        $buckets = ['0-30' => 0.0, '31-60' => 0.0, '61-90' => 0.0, '90+' => 0.0];
+        $buckets          = ['0-30' => 0.0, '31-60' => 0.0, '61-90' => 0.0, '90+' => 0.0];
+        $buckets_patient  = ['0-30' => 0.0, '31-60' => 0.0, '61-90' => 0.0, '90+' => 0.0];
+        $buckets_assurance = ['0-30' => 0.0, '31-60' => 0.0, '61-90' => 0.0, '90+' => 0.0];
         $lignes = [];
 
         foreach ($query->get() as $invoice) {
@@ -58,25 +60,44 @@ class CreancesController extends Controller implements HasMiddleware
                 default => '90+',
             };
 
-            $buckets[$bucket] = round($buckets[$bucket] + $solde, 2);
+            // Proportional split: payments reduce each part in proportion.
+            $total = (float) $invoice->montant_total;
+            if ($total > 0) {
+                $ratio_patient   = (float) $invoice->montant_part_patient   / $total;
+                $ratio_assurance = (float) $invoice->montant_part_assurance / $total;
+            } else {
+                $ratio_patient   = 1.0;
+                $ratio_assurance = 0.0;
+            }
+            $solde_patient   = round($solde * $ratio_patient,   2);
+            $solde_assurance = round($solde * $ratio_assurance, 2);
+
+            $buckets[$bucket]           = round($buckets[$bucket]           + $solde,           2);
+            $buckets_patient[$bucket]   = round($buckets_patient[$bucket]   + $solde_patient,   2);
+            $buckets_assurance[$bucket] = round($buckets_assurance[$bucket] + $solde_assurance, 2);
 
             $lignes[] = [
-                'invoice_id' => $invoice->id,
-                'numero' => $invoice->numero,
-                'patient_id' => $invoice->patient_id,
-                'patient_label' => $invoice->patient ? trim("{$invoice->patient->first_name} {$invoice->patient->last_name}") : null,
+                'invoice_id'              => $invoice->id,
+                'numero'                  => $invoice->numero,
+                'patient_id'              => $invoice->patient_id,
+                'patient_label'           => $invoice->patient ? trim("{$invoice->patient->first_name} {$invoice->patient->last_name}") : null,
                 'insurance_convention_id' => $invoice->insurance_convention_id,
                 'insurance_provider_label' => $invoice->insuranceConvention?->provider?->nom,
-                'date_emission' => $invoice->date_emission,
-                'anciennete_jours' => $anciennete,
-                'solde' => $solde,
-                'bucket' => $bucket,
+                'date_emission'           => $invoice->date_emission,
+                'date_echeance'           => $invoice->date_echeance,
+                'anciennete_jours'        => $anciennete,
+                'solde'                   => $solde,
+                'solde_patient'           => $solde_patient,
+                'solde_assurance'         => $solde_assurance,
+                'bucket'                  => $bucket,
             ];
         }
 
         return response()->json([
-            'buckets' => $buckets,
-            'lignes' => $lignes,
+            'buckets'           => $buckets,
+            'buckets_patient'   => $buckets_patient,
+            'buckets_assurance' => $buckets_assurance,
+            'lignes'            => $lignes,
         ]);
     }
 }

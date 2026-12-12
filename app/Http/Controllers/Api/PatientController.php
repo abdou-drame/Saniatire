@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Domain\BlocOperatoire\Models\SurgicalProcedure;
+use App\Domain\Facturation\Models\Invoice;
 use App\Domain\Hospitalisation\Models\Hospitalization;
 use App\Domain\Imagerie\Models\ImagingOrder;
 use App\Domain\Laboratoire\Models\LabOrder;
@@ -191,11 +192,30 @@ class PatientController extends Controller implements HasMiddleware
                 'data' => new SurgicalProcedureResource($procedure),
             ]);
 
+        $invoices = Invoice::where('patient_id', $patient->id)
+            ->whereIn('statut', ['emise', 'partiellement_payee', 'payee'])
+            ->get()
+            ->map(fn (Invoice $invoice) => [
+                'type' => 'invoice',
+                'date' => $invoice->date_emission,
+                'summary' => "Facture {$invoice->numero}",
+                'data' => [
+                    'id'                    => $invoice->id,
+                    'numero'                => $invoice->numero,
+                    'statut'                => $invoice->statut,
+                    'montant_total'         => $invoice->montant_total,
+                    'montant_part_patient'  => $invoice->montant_part_patient,
+                    'montant_part_assurance' => $invoice->montant_part_assurance,
+                    'date_emission'         => $invoice->date_emission,
+                ],
+            ]);
+
         $timeline = $consultations->concat($activities)
             ->concat($labOrders)
             ->concat($imagingOrders)
             ->concat($hospitalizations)
             ->concat($surgicalProcedures)
+            ->concat($invoices)
             ->sortByDesc('date')
             ->values();
 

@@ -1,10 +1,21 @@
-import { BedDouble, FlaskConical, History, Scan, Stethoscope, Syringe } from "lucide-react";
+import { BedDouble, FlaskConical, History, Receipt, Scan, Stethoscope, Syringe } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatDate, formatDateTime } from "@/lib/datetime";
 import { specialtyUiMeta } from "@/lib/specialty-registry";
+import { INVOICE_STATUS_BADGE, INVOICE_STATUS_LABEL } from "@/pages/facturation/facturation-status";
 import { EXAM_TYPE_LABEL } from "@/pages/imagerie/imaging-status";
-import type { Consultation, Hospitalization, ImagingOrder, LabOrder, SurgicalProcedure, TimelineEvent } from "@/types/api";
+import type { Consultation, Hospitalization, ImagingOrder, InvoiceStatus, LabOrder, SurgicalProcedure, TimelineEvent } from "@/types/api";
+
+interface InvoiceTimelineData {
+  id: number;
+  numero: string;
+  statut: InvoiceStatus;
+  montant_total: number;
+  montant_part_patient: number;
+  montant_part_assurance: number;
+  date_emission: string;
+}
 
 export function PatientTimeline({ events }: { events: TimelineEvent[] }) {
   if (events.length === 0) {
@@ -25,6 +36,7 @@ export function PatientTimeline({ events }: { events: TimelineEvent[] }) {
         const imagingOrder = event.type === "imaging_order" ? (event.data as ImagingOrder) : null;
         const hospitalization = event.type === "hospitalization" ? (event.data as Hospitalization) : null;
         const surgicalProcedure = event.type === "surgical_procedure" ? (event.data as SurgicalProcedure) : null;
+        const invoice = event.type === "invoice" ? (event.data as InvoiceTimelineData) : null;
         const specialtyMeta = consultation ? specialtyUiMeta(consultation.specialty_type) : null;
         const SpecialtyIcon = specialtyMeta?.icon;
 
@@ -45,7 +57,9 @@ export function PatientTimeline({ events }: { events: TimelineEvent[] }) {
                             ? "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent2/15 text-accent2-light"
                             : event.type === "surgical_procedure"
                               ? "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent2/15 text-accent2-light"
-                              : "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-hover text-text-subtle"
+                              : event.type === "invoice"
+                                  ? "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-warning/15 text-warning"
+                                  : "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-hover text-text-subtle"
                 }
               >
                 {SpecialtyIcon ? (
@@ -60,6 +74,8 @@ export function PatientTimeline({ events }: { events: TimelineEvent[] }) {
                   <BedDouble size={14} />
                 ) : event.type === "surgical_procedure" ? (
                   <Syringe size={14} />
+                ) : event.type === "invoice" ? (
+                  <Receipt size={14} />
                 ) : (
                   <History size={14} />
                 )}
@@ -79,6 +95,7 @@ export function PatientTimeline({ events }: { events: TimelineEvent[] }) {
               {imagingOrder && <ImagingOrderEventDetails order={imagingOrder} />}
               {hospitalization && <HospitalizationEventDetails hospitalization={hospitalization} />}
               {surgicalProcedure && <SurgicalProcedureEventDetails procedure={surgicalProcedure} />}
+              {invoice && <InvoiceEventDetails invoice={invoice} />}
             </div>
           </li>
         );
@@ -153,6 +170,24 @@ function ImagingOrderEventDetails({ order }: { order: ImagingOrder }) {
           {report!.content}
         </p>
       ))}
+    </div>
+  );
+}
+
+function InvoiceEventDetails({ invoice }: { invoice: InvoiceTimelineData }) {
+  return (
+    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+      <Badge status={INVOICE_STATUS_BADGE[invoice.statut]} dot={false}>
+        {INVOICE_STATUS_LABEL[invoice.statut]}
+      </Badge>
+      <Badge status="neutral" dot={false}>
+        {Number(invoice.montant_total).toLocaleString("fr-FR")} FCFA
+      </Badge>
+      {invoice.montant_part_assurance > 0 && (
+        <Badge status="neutral" dot={false}>
+          Assurance : {Number(invoice.montant_part_assurance).toLocaleString("fr-FR")}
+        </Badge>
+      )}
     </div>
   );
 }

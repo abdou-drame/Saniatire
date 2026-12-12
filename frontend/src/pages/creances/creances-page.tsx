@@ -19,6 +19,8 @@ import type { BalanceAgeeLigne, CreancesBucket, Patient } from "@/types/api";
 
 const BUCKET_ORDER: CreancesBucket[] = ["0-30", "31-60", "61-90", "90+"];
 
+type DebtorView = "total" | "patient" | "assurance";
+
 /**
  * Écran Créances (balance âgée). Le backend (CreancesController::balanceAgee)
  * est seul décideur du contenu de `buckets` et `lignes` — cet écran ne fait
@@ -32,6 +34,7 @@ export function CreancesPage() {
 
   const [patient, setPatient] = useState<Patient | null>(null);
   const [conventionId, setConventionId] = useState<number | null>(null);
+  const [debtorView, setDebtorView] = useState<DebtorView>("total");
 
   const providersQuery = useInsuranceProviders();
 
@@ -50,6 +53,20 @@ export function CreancesPage() {
     insurance_convention_id: conventionId ?? undefined,
   });
 
+  const activeBuckets = balanceQuery.data
+    ? debtorView === "patient"
+      ? balanceQuery.data.buckets_patient
+      : debtorView === "assurance"
+        ? balanceQuery.data.buckets_assurance
+        : balanceQuery.data.buckets
+    : null;
+
+  function soldePour(row: BalanceAgeeLigne): number {
+    if (debtorView === "patient") return row.solde_patient;
+    if (debtorView === "assurance") return row.solde_assurance;
+    return row.solde;
+  }
+
   const columns: DataTableColumn<BalanceAgeeLigne>[] = [
     { key: "numero", header: "N° facture", accessor: (row) => row.numero, sortable: true },
     { key: "patient", header: "Patient", render: (row) => row.patient_label ?? "—" },
@@ -61,9 +78,17 @@ export function CreancesPage() {
     {
       key: "date_emission",
       hideBelow: "lg",
-      header: "Date d'émission",
+      header: "Émission",
       accessor: (row) => row.date_emission,
       render: (row) => formatDate(row.date_emission),
+      sortable: true,
+    },
+    {
+      key: "date_echeance",
+      hideBelow: "xl",
+      header: "Échéance",
+      accessor: (row) => row.date_echeance ?? "",
+      render: (row) => (row.date_echeance ? formatDate(row.date_echeance) : "—"),
       sortable: true,
     },
     {
@@ -74,16 +99,34 @@ export function CreancesPage() {
       sortable: true,
     },
     {
-      key: "solde",
-      header: "Solde",
+      key: "solde_patient",
+      hideBelow: "lg",
+      header: "Part patient",
       align: "right",
-      accessor: (row) => row.solde,
-      render: (row) => Number(row.solde).toLocaleString("fr-FR"),
+      accessor: (row) => row.solde_patient,
+      render: (row) => Number(row.solde_patient).toLocaleString("fr-FR"),
+      sortable: true,
+    },
+    {
+      key: "solde_assurance",
+      hideBelow: "lg",
+      header: "Part assurance",
+      align: "right",
+      accessor: (row) => row.solde_assurance,
+      render: (row) => Number(row.solde_assurance).toLocaleString("fr-FR"),
+      sortable: true,
+    },
+    {
+      key: "solde",
+      header: "Solde restant",
+      align: "right",
+      accessor: (row) => soldePour(row),
+      render: (row) => Number(soldePour(row)).toLocaleString("fr-FR"),
       sortable: true,
     },
     {
       key: "bucket",
-      header: "Bucket",
+      header: "Ancienneté",
       render: (row) => <Badge status={BUCKET_BADGE[row.bucket]}>{BUCKET_LABEL[row.bucket]}</Badge>,
     },
   ];
@@ -101,17 +144,37 @@ export function CreancesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-heading text-xl font-semibold text-text">Créances</h1>
-        <p className="mt-1 text-sm text-text-muted">
-          Balance âgée des factures non soldées, calculée par le serveur — ancienneté et soldes affichés tels quels.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-heading text-xl font-semibold text-text">Créances</h1>
+          <p className="mt-1 text-sm text-text-muted">
+            Balance âgée des factures non soldées, calculée par le serveur.
+          </p>
+        </div>
+        {/* Vue : Total / Patient seul / Assurance seule */}
+        <div className="flex gap-1 rounded-md border border-border p-1">
+          {(["total", "patient", "assurance"] as DebtorView[]).map((v) => (
+            <button
+              key={v}
+              onClick={() => setDebtorView(v)}
+              className={cn(
+                "rounded px-3 py-1 text-xs font-medium transition-colors",
+                debtorView === v
+                  ? "bg-accent text-white"
+                  : "text-text-muted hover:text-text",
+              )}
+            >
+              {v === "total" ? "Total" : v === "patient" ? "Dettes patients" : "Dettes assureurs"}
+            </button>
+          ))}
+        </div>
       </div>
 
       {balanceQuery.isError ? (
         <ErrorState message={apiErrorMessage(balanceQuery.error)} onRetry={() => balanceQuery.refetch()} />
       ) : (
         <>
+          {/* KPI buckets */}
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             {BUCKET_ORDER.map((bucket) => (
               <Card key={bucket} className="p-5">
@@ -120,15 +183,16 @@ export function CreancesPage() {
                 </span>
                 <div className="mt-3">
                   <span className={cn("font-heading font-tabular text-2xl font-semibold", BUCKET_COLOR_CLASS[bucket])}>
-                    {balanceQuery.isLoading || !balanceQuery.data
+                    {balanceQuery.isLoading || !activeBuckets
                       ? "—"
-                      : Number(balanceQuery.data.buckets[bucket]).toLocaleString("fr-FR")}
+                      : Number(activeBuckets[bucket]).toLocaleString("fr-FR")}
                   </span>
                 </div>
               </Card>
             ))}
           </div>
 
+          {/* Filtres */}
           <Card>
             <CardHeader>
               <CardTitle>Filtres</CardTitle>
@@ -158,6 +222,7 @@ export function CreancesPage() {
             </CardContent>
           </Card>
 
+          {/* Tableau */}
           <Card>
             <CardHeader>
               <CardTitle>Factures en souffrance</CardTitle>
