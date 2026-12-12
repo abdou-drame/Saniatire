@@ -10,6 +10,7 @@ export interface KpiCardProps {
   variationLabel?: string;
   icon?: LucideIcon;
   className?: string;
+  onClick?: () => void;
 }
 
 export function KpiCard({
@@ -20,11 +21,15 @@ export function KpiCard({
   variationLabel = "vs période précédente",
   icon: Icon,
   className,
+  onClick,
 }: KpiCardProps) {
   const isPositive = typeof variation === "number" && variation >= 0;
 
   return (
-    <Card className={cn("p-5", className)}>
+    <Card
+      className={cn("p-5", onClick && "cursor-pointer transition-colors hover:bg-surface-hover/60", className)}
+      onClick={onClick}
+    >
       <div className="flex items-start justify-between">
         <span className="text-xs font-medium uppercase tracking-wide text-text-subtle">
           {label}

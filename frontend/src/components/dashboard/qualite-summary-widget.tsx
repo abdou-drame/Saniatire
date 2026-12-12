@@ -7,13 +7,15 @@ import { KpiCard } from "@/components/ui/kpi-card";
 import { KpiRowSkeleton } from "@/components/ui/loading-state";
 import { useQualiteDashboard } from "@/hooks/use-dashboards";
 import { apiErrorMessage } from "@/lib/api-error";
-import { defaultDashboardRange } from "@/lib/date-range";
 import { formatNumber } from "@/lib/format";
 
-/** Résumé sur 30 jours glissants — le détail complet vit sur /qualite. */
-export function QualiteSummaryWidget() {
+export interface QualiteSummaryWidgetProps {
+  from: string;
+  to: string;
+}
+
+export function QualiteSummaryWidget({ from, to }: QualiteSummaryWidgetProps) {
   const navigate = useNavigate();
-  const { from, to } = defaultDashboardRange();
   const query = useQualiteDashboard({ from, to });
 
   const reclamationsOuvertes = query.data?.reclamations.par_statut.find((r) => r.statut === "ouverte")?.total ?? 0;
@@ -21,7 +23,7 @@ export function QualiteSummaryWidget() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Qualité — 30 derniers jours</CardTitle>
+        <CardTitle>Qualité</CardTitle>
         <Button variant="ghost" size="sm" onClick={() => navigate("/qualite")}>
           Détail
         </Button>
@@ -37,8 +39,14 @@ export function QualiteSummaryWidget() {
               label="Satisfaction moyenne"
               value={query.data?.score_moyen_satisfaction != null ? query.data.score_moyen_satisfaction.toFixed(1) : "—"}
               icon={Star}
+              onClick={() => navigate("/qualite")}
             />
-            <KpiCard label="Réclamations ouvertes" value={formatNumber(reclamationsOuvertes)} icon={MessageSquareWarning} />
+            <KpiCard
+              label="Réclamations ouvertes"
+              value={formatNumber(reclamationsOuvertes)}
+              icon={MessageSquareWarning}
+              onClick={() => navigate("/qualite")}
+            />
             <KpiCard
               label="Délai moyen de résolution"
               value={
@@ -47,6 +55,7 @@ export function QualiteSummaryWidget() {
                   : "—"
               }
               icon={Clock}
+              onClick={() => navigate("/qualite")}
             />
           </div>
         )}

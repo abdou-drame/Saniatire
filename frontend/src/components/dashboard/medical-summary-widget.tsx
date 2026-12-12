@@ -7,14 +7,17 @@ import { KpiCard } from "@/components/ui/kpi-card";
 import { KpiRowSkeleton } from "@/components/ui/loading-state";
 import { useMedicalDashboard } from "@/hooks/use-dashboards";
 import { apiErrorMessage } from "@/lib/api-error";
-import { defaultDashboardRange } from "@/lib/date-range";
 import { formatNumber, formatPercent } from "@/lib/format";
 
-/** Résumé sur 30 jours glissants — le détail complet vit sur /rapports. */
-export function MedicalSummaryWidget() {
+export interface MedicalSummaryWidgetProps {
+  from: string;
+  to: string;
+  siteId?: number | null;
+}
+
+export function MedicalSummaryWidget({ from, to, siteId }: MedicalSummaryWidgetProps) {
   const navigate = useNavigate();
-  const { from, to } = defaultDashboardRange();
-  const query = useMedicalDashboard({ from, to });
+  const query = useMedicalDashboard({ from, to, siteId });
 
   const occupationMoyenne = query.data?.occupation_lits.length
     ? query.data.occupation_lits.reduce((sum, w) => sum + w.occupancy_rate, 0) / query.data.occupation_lits.length
@@ -23,7 +26,7 @@ export function MedicalSummaryWidget() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Activité médicale — 30 derniers jours</CardTitle>
+        <CardTitle>Activité médicale</CardTitle>
         <Button variant="ghost" size="sm" onClick={() => navigate("/rapports")}>
           Rapport complet
         </Button>
@@ -35,7 +38,12 @@ export function MedicalSummaryWidget() {
           <KpiRowSkeleton count={3} />
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <KpiCard label="Consultations" value={formatNumber(query.data?.consultations.total ?? 0)} icon={Stethoscope} />
+            <KpiCard
+              label="Consultations"
+              value={formatNumber(query.data?.consultations.total ?? 0)}
+              icon={Stethoscope}
+              onClick={() => navigate("/consultations")}
+            />
             <KpiCard
               label="Attente moyenne"
               value={
@@ -44,8 +52,14 @@ export function MedicalSummaryWidget() {
                   : "—"
               }
               icon={Activity}
+              onClick={() => navigate("/rendez-vous")}
             />
-            <KpiCard label="Occupation lits moyenne" value={formatPercent(occupationMoyenne)} icon={Bed} />
+            <KpiCard
+              label="Occupation lits moyenne"
+              value={formatPercent(occupationMoyenne)}
+              icon={Bed}
+              onClick={() => navigate("/hospitalisation")}
+            />
           </div>
         )}
       </CardContent>

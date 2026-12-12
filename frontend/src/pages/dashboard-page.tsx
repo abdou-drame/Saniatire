@@ -1,4 +1,7 @@
+import { useState } from "react";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { CashSessionWidget } from "@/components/dashboard/cash-session-widget";
 import { ComplaintsWidget } from "@/components/dashboard/complaints-widget";
 import { DirectionSummaryWidget } from "@/components/dashboard/direction-summary-widget";
@@ -13,6 +16,8 @@ import { QueueWidget } from "@/components/dashboard/queue-widget";
 import { StockAlertsWidget } from "@/components/dashboard/stock-alerts-widget";
 import { TodayAppointmentsWidget } from "@/components/dashboard/today-appointments-widget";
 import { useAuth } from "@/hooks/use-auth";
+import { useSites } from "@/hooks/use-sites";
+import { defaultDashboardRange } from "@/lib/date-range";
 
 /**
  * Grille de widgets indépendants, chacun gardé par la permission backend
@@ -25,27 +30,59 @@ import { useAuth } from "@/hooks/use-auth";
  */
 export function DashboardPage() {
   const { user, hasPermission, hasModule } = useAuth();
+  const sitesQuery = useSites();
+  const defaults = defaultDashboardRange();
+  const [from, setFrom] = useState(defaults.from);
+  const [to, setTo] = useState(defaults.to);
+  const [siteId, setSiteId] = useState<number | null>(null);
 
   return (
     <div className="space-y-6">
       <Card className="glow-accent relative overflow-hidden p-6">
-        <div className="relative">
-          <p className="text-sm text-text-muted">Bienvenue,</p>
-          <h2 className="font-heading text-xl font-semibold text-text">
-            {user ? `${user.first_name} ${user.last_name}` : "Utilisateur"}
-          </h2>
-          <p className="mt-1 text-sm text-text-muted">
-            {user?.structure_name
-              ? `Voici un aperçu de l'activité de ${user.structure_name}.`
-              : "Voici un aperçu de l'activité de votre structure."}
-          </p>
+        <div className="relative flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-sm text-text-muted">Bienvenue,</p>
+            <h2 className="font-heading text-xl font-semibold text-text">
+              {user ? `${user.first_name} ${user.last_name}` : "Utilisateur"}
+            </h2>
+            <p className="mt-1 text-sm text-text-muted">
+              {user?.structure_name
+                ? `Voici un aperçu de l'activité de ${user.structure_name}.`
+                : "Voici un aperçu de l'activité de votre structure."}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-end gap-3">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-text-subtle">Du</label>
+              <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-36" />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-text-subtle">Au</label>
+              <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-36" />
+            </div>
+            {(sitesQuery.data?.length ?? 0) > 1 && (
+              <div>
+                <label className="mb-1 block text-xs font-medium text-text-subtle">Site</label>
+                <Select
+                  value={siteId ?? "all"}
+                  onChange={(e) => setSiteId(e.target.value === "all" ? null : Number(e.target.value))}
+                  className="w-44"
+                >
+                  <option value="all">Tous les sites</option>
+                  {(sitesQuery.data ?? []).map((site) => (
+                    <option key={site.id} value={site.id}>{site.name}</option>
+                  ))}
+                </Select>
+              </div>
+            )}
+          </div>
         </div>
       </Card>
 
-      {hasPermission("dashboards.direction") && <DirectionSummaryWidget />}
-      {hasPermission("dashboards.financier") && <FinancialSummaryWidget />}
-      {hasPermission("dashboards.medical") && <MedicalSummaryWidget />}
-      {hasPermission("dashboards.qualite") && <QualiteSummaryWidget />}
+      {hasPermission("dashboards.direction") && <DirectionSummaryWidget from={from} to={to} />}
+      {hasPermission("dashboards.financier") && <FinancialSummaryWidget from={from} to={to} siteId={siteId} />}
+      {hasPermission("dashboards.medical") && <MedicalSummaryWidget from={from} to={to} siteId={siteId} />}
+      {hasPermission("dashboards.qualite") && <QualiteSummaryWidget from={from} to={to} />}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {hasPermission("appointments.view") && <TodayAppointmentsWidget />}

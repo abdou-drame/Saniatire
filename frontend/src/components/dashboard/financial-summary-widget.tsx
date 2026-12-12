@@ -7,19 +7,22 @@ import { KpiCard } from "@/components/ui/kpi-card";
 import { KpiRowSkeleton } from "@/components/ui/loading-state";
 import { useFinancialDashboard } from "@/hooks/use-dashboards";
 import { apiErrorMessage } from "@/lib/api-error";
-import { defaultDashboardRange } from "@/lib/date-range";
 import { formatFcfa, formatRatioAsPercent } from "@/lib/format";
 
-/** Résumé sur 30 jours glissants — le détail complet vit sur /rapports. */
-export function FinancialSummaryWidget() {
+export interface FinancialSummaryWidgetProps {
+  from: string;
+  to: string;
+  siteId?: number | null;
+}
+
+export function FinancialSummaryWidget({ from, to, siteId }: FinancialSummaryWidgetProps) {
   const navigate = useNavigate();
-  const { from, to } = defaultDashboardRange();
-  const query = useFinancialDashboard({ from, to });
+  const query = useFinancialDashboard({ from, to, siteId });
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Finances — 30 derniers jours</CardTitle>
+        <CardTitle>Finances</CardTitle>
         <Button variant="ghost" size="sm" onClick={() => navigate("/rapports")}>
           Rapport complet
         </Button>
@@ -31,12 +34,23 @@ export function FinancialSummaryWidget() {
           <KpiRowSkeleton count={3} />
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <KpiCard label="Encaissements" value={formatFcfa(query.data?.encaissements_total ?? 0)} icon={PiggyBank} />
-            <KpiCard label="Taux de recouvrement" value={formatRatioAsPercent(query.data?.taux_recouvrement ?? null)} icon={TrendingUp} />
+            <KpiCard
+              label="Encaissements"
+              value={formatFcfa(query.data?.encaissements_total ?? 0)}
+              icon={PiggyBank}
+              onClick={() => navigate("/caisse")}
+            />
+            <KpiCard
+              label="Taux de recouvrement"
+              value={formatRatioAsPercent(query.data?.taux_recouvrement ?? null)}
+              icon={TrendingUp}
+              onClick={() => navigate("/creances")}
+            />
             <KpiCard
               label="Part patient facturée"
               value={formatFcfa(query.data?.repartition_assureur_patient.part_patient ?? 0)}
               icon={Receipt}
+              onClick={() => navigate("/facturation")}
             />
           </div>
         )}

@@ -7,19 +7,21 @@ import { KpiCard } from "@/components/ui/kpi-card";
 import { KpiRowSkeleton } from "@/components/ui/loading-state";
 import { useDirectionDashboard } from "@/hooks/use-dashboards";
 import { apiErrorMessage } from "@/lib/api-error";
-import { defaultDashboardRange } from "@/lib/date-range";
 import { formatFcfa, formatNumber, formatPercent } from "@/lib/format";
 
-/** Résumé sur 30 jours glissants — le détail complet, filtrable et exportable, vit sur /rapports. */
-export function DirectionSummaryWidget() {
+export interface DirectionSummaryWidgetProps {
+  from: string;
+  to: string;
+}
+
+export function DirectionSummaryWidget({ from, to }: DirectionSummaryWidgetProps) {
   const navigate = useNavigate();
-  const { from, to } = defaultDashboardRange();
   const query = useDirectionDashboard({ from, to });
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Direction — 30 derniers jours</CardTitle>
+        <CardTitle>Direction</CardTitle>
         <Button variant="ghost" size="sm" onClick={() => navigate("/rapports")}>
           Rapport complet
         </Button>
@@ -31,9 +33,24 @@ export function DirectionSummaryWidget() {
           <KpiRowSkeleton count={3} />
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <KpiCard label="Chiffre d'affaires encaissé" value={formatFcfa(query.data?.consolide.ca_total ?? 0)} icon={PiggyBank} />
-            <KpiCard label="Patients (période)" value={formatNumber(query.data?.consolide.nombre_patients ?? 0)} icon={Users} />
-            <KpiCard label="Taux d'occupation moyen" value={formatPercent(query.data?.consolide.taux_occupation_moyen ?? null)} icon={Building2} />
+            <KpiCard
+              label="Chiffre d'affaires encaissé"
+              value={formatFcfa(query.data?.consolide.ca_total ?? 0)}
+              icon={PiggyBank}
+              onClick={() => navigate("/rapports")}
+            />
+            <KpiCard
+              label="Patients (période)"
+              value={formatNumber(query.data?.consolide.nombre_patients ?? 0)}
+              icon={Users}
+              onClick={() => navigate("/patients")}
+            />
+            <KpiCard
+              label="Taux d'occupation moyen"
+              value={formatPercent(query.data?.consolide.taux_occupation_moyen ?? null)}
+              icon={Building2}
+              onClick={() => navigate("/hospitalisation")}
+            />
           </div>
         )}
       </CardContent>
