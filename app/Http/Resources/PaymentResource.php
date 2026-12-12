@@ -14,6 +14,8 @@ class PaymentResource extends JsonResource
             'structure_id' => $this->structure_id,
             'site_id' => $this->site_id,
             'invoice_id' => $this->invoice_id,
+            'type' => $this->type ?? 'encaissement',
+            'refund_of_payment_id' => $this->refund_of_payment_id,
             'cash_session_id' => $this->cash_session_id,
             'caissier_id' => $this->caissier_id,
             'mode_paiement' => $this->mode_paiement,

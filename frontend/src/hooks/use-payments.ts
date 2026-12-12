@@ -46,3 +46,14 @@ export function useCreatePayment() {
     onSuccess: invalidate,
   });
 }
+
+export function useRefundPayment() {
+  const invalidate = useInvalidatePayments();
+  return useMutation({
+    mutationFn: async ({ paymentId, montant }: { paymentId: number; montant?: number }) => {
+      const { data } = await api.post<{ data: Payment }>(`/payments/${paymentId}/refund`, { montant });
+      return data.data;
+    },
+    onSuccess: invalidate,
+  });
+}

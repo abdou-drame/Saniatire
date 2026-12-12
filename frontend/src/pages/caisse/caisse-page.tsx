@@ -1,4 +1,4 @@
-import { History, Receipt, Wallet } from "lucide-react";
+import { History, Receipt, RotateCcw, Wallet } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,7 @@ import { OpenSessionDialog } from "@/components/caisse/open-session-dialog";
 import { RecordPaymentDialog } from "@/components/caisse/record-payment-dialog";
 import { useAuth } from "@/hooks/use-auth";
 import { useCashSessions, useCurrentCashSession } from "@/hooks/use-cash-sessions";
-import { usePayments } from "@/hooks/use-payments";
+import { usePayments, useRefundPayment } from "@/hooks/use-payments";
 import { apiErrorMessage } from "@/lib/api-error";
 import { formatDateTime } from "@/lib/datetime";
 import { CASH_SESSION_STATUS_BADGE, CASH_SESSION_STATUS_LABEL, MODE_PAIEMENT_LABEL } from "@/pages/caisse/caisse-status";
@@ -34,6 +34,10 @@ export function CaissePage() {
   const canCreate = hasPermission("caisse.create");
   const canUpdate = hasPermission("caisse.update");
   const canEncaisser = hasPermission("caisse.encaisser");
+  const canRembourser = hasPermission("caisse.rembourser");
+
+  const refundMutation = useRefundPayment();
+  const [refundError, setRefundError] = useState<string | null>(null);
 
   const currentSessionQuery = useCurrentCashSession();
   const closedSessionsQuery = useCashSessions({ statut: "fermee" });
@@ -59,10 +63,38 @@ export function CaissePage() {
       key: "montant",
       header: "Montant",
       align: "right",
-      accessor: (row) => row.montant,
-      render: (row) => Number(row.montant).toLocaleString("fr-FR"),
+      accessor: (row) => Number(row.montant),
+      render: (row) => (
+        <span className={Number(row.montant) < 0 ? "text-danger" : ""}>
+          {Number(row.montant).toLocaleString("fr-FR")}
+          {row.type === "remboursement" && " (remb.)"}
+        </span>
+      ),
     },
     { key: "numero_recu", header: "N° reçu", render: (row) => row.numero_recu ?? "—" },
+    ...(canRembourser ? [{
+      key: "actions" as const,
+      header: "",
+      render: (row: Payment) => row.type === "encaissement" ? (
+        <Button
+          size="sm"
+          variant="ghost"
+          title="Rembourser ce paiement"
+          disabled={refundMutation.isPending}
+          onClick={(e) => {
+            e.stopPropagation();
+            setRefundError(null);
+            refundMutation.mutate(
+              { paymentId: row.id },
+              { onError: (err) => setRefundError(apiErrorMessage(err)) },
+            );
+          }}
+        >
+          <RotateCcw size={13} />
+          Rembourser
+        </Button>
+      ) : null,
+    }] : []),
   ];
 
   const closedSessionColumns: DataTableColumn<CashSession>[] = [
@@ -169,6 +201,10 @@ export function CaissePage() {
                   {CASH_SESSION_STATUS_LABEL[session.statut]}
                 </Badge>
               </div>
+
+              {refundError && (
+                <p className="rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">{refundError}</p>
+              )}
 
               <div>
                 <p className="mb-2 text-xs font-medium uppercase tracking-wide text-text-subtle">

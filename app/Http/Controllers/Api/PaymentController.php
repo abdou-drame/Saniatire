@@ -21,6 +21,7 @@ class PaymentController extends Controller implements HasMiddleware
         return [
             new Middleware('permission:caisse.view', only: ['index']),
             new Middleware('permission:caisse.encaisser', only: ['store']),
+            new Middleware('permission:caisse.rembourser', only: ['refund']),
         ];
     }
 
@@ -93,5 +94,46 @@ class PaymentController extends Controller implements HasMiddleware
         });
 
         return (new PaymentResource($payment))->response()->setStatusCode(201);
+    }
+
+    /**
+     * Crée un remboursement (montant négatif) pour annuler partiellement
+     * ou totalement un paiement existant. Remet la facture en
+     * "partiellement_payee" ou "emise" selon le solde résultant.
+     */
+    public function refund(Payment $payment, Request $request): JsonResponse
+    {
+        abort_if($payment->type === 'remboursement', 422, 'Impossible de rembourser un remboursement.');
+        abort_if($payment->invoice->statut === 'annulee', 422, 'La facture associée est annulée.');
+
+        $montant = (float) $request->input('montant', $payment->montant);
+
+        abort_if($montant <= 0 || $montant > (float) $payment->montant, 422, 'Montant de remboursement invalide.');
+
+        $refund = DB::transaction(function () use ($payment, $montant, $request) {
+            $invoice = Invoice::lockForUpdate()->findOrFail($payment->invoice_id);
+
+            $refund = Payment::create([
+                'site_id' => $payment->site_id,
+                'invoice_id' => $invoice->id,
+                'type' => 'remboursement',
+                'refund_of_payment_id' => $payment->id,
+                'cash_session_id' => $payment->cash_session_id,
+                'caissier_id' => $request->user()->id,
+                'mode_paiement' => $payment->mode_paiement,
+                'montant' => -$montant,
+                'paid_at' => now(),
+            ]);
+
+            $totalPaye = (float) $invoice->payments()->sum('montant');
+
+            $invoice->update([
+                'statut' => $totalPaye <= 0 ? 'emise' : 'partiellement_payee',
+            ]);
+
+            return $refund;
+        });
+
+        return (new PaymentResource($refund))->response()->setStatusCode(201);
     }
 }

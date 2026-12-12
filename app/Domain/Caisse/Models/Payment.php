@@ -22,6 +22,8 @@ class Payment extends Model
         'structure_id',
         'site_id',
         'invoice_id',
+        'type',
+        'refund_of_payment_id',
         'cash_session_id',
         'caissier_id',
         'mode_paiement',

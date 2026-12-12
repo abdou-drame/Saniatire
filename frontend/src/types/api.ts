@@ -459,6 +459,8 @@ export interface Payment {
   structure_id: number;
   site_id: number;
   invoice_id: number;
+  type: "encaissement" | "remboursement";
+  refund_of_payment_id: number | null;
   cash_session_id: number | null;
   caissier_id: number;
   caissier_label: string | null;

@@ -509,6 +509,7 @@ Route::middleware(['auth:sanctum', 'tenant', 'two_factor', 'password_change', 's
     Route::post('/cash-sessions/{cashSession}/close', [CashSessionController::class, 'close']);
 
     Route::apiResource('payments', PaymentController::class)->only(['index', 'store']);
+    Route::post('/payments/{payment}/refund', [PaymentController::class, 'refund']);
 
     Route::get('/creances/balance-agee', [CreancesController::class, 'balanceAgee'])->middleware('module:finance_avancee');
 
