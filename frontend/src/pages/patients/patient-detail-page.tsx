@@ -11,6 +11,7 @@ import {
   Receipt,
   Scan,
   Send,
+  Shield,
   Stethoscope,
   User,
 } from "lucide-react";
@@ -31,6 +32,16 @@ import { useInvoices } from "@/hooks/use-invoices";
 import { api } from "@/lib/api";
 import { apiErrorMessage } from "@/lib/api-error";
 import { age, formatDate } from "@/lib/datetime";
+
+function isMinor(birthDate: string): boolean {
+  const today = new Date();
+  const dob = new Date(birthDate);
+  const a = today.getFullYear() - dob.getFullYear() - (
+    today.getMonth() < dob.getMonth() ||
+    (today.getMonth() === dob.getMonth() && today.getDate() < dob.getDate()) ? 1 : 0
+  );
+  return a < 18;
+}
 import { cn } from "@/lib/utils";
 import { PatientHospitalizationPanel } from "@/pages/patients/patient-hospitalization-panel";
 import { PatientTimeline } from "@/pages/patients/patient-timeline";
@@ -154,6 +165,12 @@ export function PatientDetailPage() {
             </div>
             {/* Badges + actions */}
             <div className="flex flex-wrap items-center gap-2">
+              {isMinor(patient.birth_date) && (
+                <Badge status="warning" dot={false}>
+                  <Shield size={11} />
+                  Mineur
+                </Badge>
+              )}
               {patient.medical_info?.blood_group && (
                 <Badge status="accent" dot={false}>
                   <Droplet size={11} />
@@ -421,6 +438,31 @@ export function PatientDetailPage() {
               <InfoRow label="Lien" value={patient.emergency_contact_relationship} />
             </CardContent>
           </Card>
+
+          {/* Tuteur légal (mineur) */}
+          {(isMinor(patient.birth_date) || patient.legal_guardian_name) && (
+            <Card className="border-warning/30 bg-warning/5 md:col-span-2">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Shield size={15} className="text-warning" />
+                  Tuteur légal
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2.5 text-sm">
+                {patient.legal_guardian_name ? (
+                  <>
+                    <InfoRow label="Nom" value={patient.legal_guardian_name} />
+                    <InfoRow label="Téléphone" value={patient.legal_guardian_phone} />
+                    <InfoRow label="Lien" value={patient.legal_guardian_relationship} />
+                  </>
+                ) : (
+                  <p className="text-xs text-warning">
+                    Ce patient est mineur. Aucun tuteur légal n'a été renseigné — utilisez « Modifier » pour l'ajouter.
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          )}
 
           {/* Portail patient */}
           {hasPermission("patients.update") && (

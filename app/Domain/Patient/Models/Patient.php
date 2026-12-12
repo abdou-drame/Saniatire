@@ -41,6 +41,9 @@ class Patient extends Authenticatable
         'emergency_contact_name',
         'emergency_contact_phone',
         'emergency_contact_relationship',
+        'legal_guardian_name',
+        'legal_guardian_phone',
+        'legal_guardian_relationship',
         'photo_path',
         'id_document_path',
     ];

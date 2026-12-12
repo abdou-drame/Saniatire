@@ -34,6 +34,20 @@ interface FormState {
   emergency_contact_name: string;
   emergency_contact_phone: string;
   emergency_contact_relationship: string;
+  legal_guardian_name: string;
+  legal_guardian_phone: string;
+  legal_guardian_relationship: string;
+}
+
+function isMinor(birthDate: string): boolean {
+  if (!birthDate) return false;
+  const today = new Date();
+  const dob = new Date(birthDate);
+  const age = today.getFullYear() - dob.getFullYear() - (
+    today.getMonth() < dob.getMonth() ||
+    (today.getMonth() === dob.getMonth() && today.getDate() < dob.getDate()) ? 1 : 0
+  );
+  return age < 18;
 }
 
 // Same permissiveness as the backend's `email` validation rule — this is a
@@ -55,6 +69,9 @@ function toForm(patient: Patient): FormState {
     emergency_contact_name: patient.emergency_contact_name ?? "",
     emergency_contact_phone: patient.emergency_contact_phone ?? "",
     emergency_contact_relationship: patient.emergency_contact_relationship ?? "",
+    legal_guardian_name: patient.legal_guardian_name ?? "",
+    legal_guardian_phone: patient.legal_guardian_phone ?? "",
+    legal_guardian_relationship: patient.legal_guardian_relationship ?? "",
   };
 }
 
@@ -111,6 +128,9 @@ export function PatientEditDialog({ open, onOpenChange, patient }: PatientEditDi
         emergency_contact_name: form.emergency_contact_name.trim() || null,
         emergency_contact_phone: form.emergency_contact_phone.trim() || null,
         emergency_contact_relationship: form.emergency_contact_relationship.trim() || null,
+        legal_guardian_name: form.legal_guardian_name.trim() || null,
+        legal_guardian_phone: form.legal_guardian_phone.trim() || null,
+        legal_guardian_relationship: form.legal_guardian_relationship.trim() || null,
       });
       handleOpenChange(false);
     } catch (error) {
@@ -254,6 +274,38 @@ export function PatientEditDialog({ open, onOpenChange, patient }: PatientEditDi
               />
             </div>
           </div>
+
+          {isMinor(form.birth_date) && (
+            <div className="space-y-2.5 rounded-md border border-warning/30 bg-warning/5 p-3">
+              <p className="text-xs font-medium text-warning">Patient mineur — tuteur légal</p>
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <Label htmlFor="pe-lg-name">Tuteur — nom</Label>
+                  <Input
+                    id="pe-lg-name"
+                    value={form.legal_guardian_name}
+                    onChange={(e) => setForm((f) => ({ ...f, legal_guardian_name: e.target.value }))}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="pe-lg-phone">Tuteur — téléphone</Label>
+                  <Input
+                    id="pe-lg-phone"
+                    value={form.legal_guardian_phone}
+                    onChange={(e) => setForm((f) => ({ ...f, legal_guardian_phone: e.target.value }))}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="pe-lg-relationship">Tuteur — lien</Label>
+                  <Input
+                    id="pe-lg-relationship"
+                    value={form.legal_guardian_relationship}
+                    onChange={(e) => setForm((f) => ({ ...f, legal_guardian_relationship: e.target.value }))}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
 
           <DialogFooter>
             <Button type="button" variant="secondary" onClick={() => handleOpenChange(false)}>

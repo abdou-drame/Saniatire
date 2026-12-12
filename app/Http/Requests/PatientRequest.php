@@ -27,6 +27,9 @@ class PatientRequest extends FormRequest
             'emergency_contact_name' => ['nullable', 'string', 'max:255'],
             'emergency_contact_phone' => ['nullable', 'string', 'max:50'],
             'emergency_contact_relationship' => ['nullable', 'string', 'max:100'],
+            'legal_guardian_name' => ['nullable', 'string', 'max:255'],
+            'legal_guardian_phone' => ['nullable', 'string', 'max:50'],
+            'legal_guardian_relationship' => ['nullable', 'string', 'max:100'],
             'photo_path' => ['nullable', 'string', 'max:255'],
             'id_document_path' => ['nullable', 'string', 'max:255'],
         ];

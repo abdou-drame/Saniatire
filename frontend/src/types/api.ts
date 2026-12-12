@@ -193,6 +193,9 @@ export interface Patient {
   emergency_contact_name: string | null;
   emergency_contact_phone: string | null;
   emergency_contact_relationship: string | null;
+  legal_guardian_name: string | null;
+  legal_guardian_phone: string | null;
+  legal_guardian_relationship: string | null;
   medical_info?: PatientMedicalInfo | null;
   allergies?: PatientAllergy[];
   portal_activated_at: string | null;
@@ -414,6 +417,9 @@ export interface PatientUser {
   emergency_contact_name: string | null;
   emergency_contact_phone: string | null;
   emergency_contact_relationship: string | null;
+  legal_guardian_name: string | null;
+  legal_guardian_phone: string | null;
+  legal_guardian_relationship: string | null;
   photo_path: string | null;
   id_document_path: string | null;
   portal_activated_at: string | null;

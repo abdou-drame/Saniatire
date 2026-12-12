@@ -15,6 +15,9 @@ export interface CreatePatientInput {
   emergency_contact_name?: string;
   emergency_contact_phone?: string;
   emergency_contact_relationship?: string;
+  legal_guardian_name?: string;
+  legal_guardian_phone?: string;
+  legal_guardian_relationship?: string;
 }
 
 export interface CreatePatientResult {

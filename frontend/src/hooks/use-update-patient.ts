@@ -15,6 +15,9 @@ export interface UpdatePatientInput {
   emergency_contact_name?: string | null;
   emergency_contact_phone?: string | null;
   emergency_contact_relationship?: string | null;
+  legal_guardian_name?: string | null;
+  legal_guardian_phone?: string | null;
+  legal_guardian_relationship?: string | null;
 }
 
 export function useUpdatePatient(patientId: number) {
