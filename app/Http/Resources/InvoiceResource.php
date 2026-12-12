@@ -32,6 +32,7 @@ class InvoiceResource extends JsonResource
             'insurance_convention_label' => $this->whenLoaded('insuranceConvention', fn () => $this->insuranceConvention?->nom),
             'items' => InvoiceItemResource::collection($this->whenLoaded('items')),
             'payments' => PaymentResource::collection($this->whenLoaded('payments')),
+            'solde' => $this->whenLoaded('payments', fn () => $this->solde()),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];
