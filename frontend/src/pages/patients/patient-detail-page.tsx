@@ -1,8 +1,23 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, ArrowLeft, Droplet, FlaskConical, LoaderCircle, Pencil, Scan, Send, Stethoscope } from "lucide-react";
+import {
+  Activity,
+  AlertTriangle,
+  ArrowLeft,
+  Droplet,
+  FlaskConical,
+  LoaderCircle,
+  Pencil,
+  Phone,
+  Receipt,
+  Scan,
+  Send,
+  Stethoscope,
+  User,
+} from "lucide-react";
 import { useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { ConsultationForm } from "@/components/clinical/consultation-form";
+import { InvoicePrintButton } from "@/components/facturation/invoice-print-button";
 import { PatientEditDialog } from "@/pages/patients/patient-edit-dialog";
 import { PrescribeImagingOrderDialog } from "@/components/imagerie/prescribe-imaging-order-dialog";
 import { PrescribeLabOrderDialog } from "@/components/laboratoire/prescribe-lab-order-dialog";
@@ -12,14 +27,26 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/loading-state";
 import { useAuth } from "@/hooks/use-auth";
+import { useInvoices } from "@/hooks/use-invoices";
 import { api } from "@/lib/api";
 import { apiErrorMessage } from "@/lib/api-error";
-import { age } from "@/lib/datetime";
+import { age, formatDate } from "@/lib/datetime";
+import { cn } from "@/lib/utils";
 import { PatientHospitalizationPanel } from "@/pages/patients/patient-hospitalization-panel";
 import { PatientTimeline } from "@/pages/patients/patient-timeline";
 import { PatientVitalsPanel } from "@/pages/patients/patient-vitals-panel";
+import { INVOICE_STATUS_BADGE, INVOICE_STATUS_LABEL } from "@/pages/facturation/facturation-status";
 import { SPECIALTY_UI_REGISTRY } from "@/lib/specialty-registry";
 import type { Consultation, Paginated, Patient, QueueEntry, TimelineEvent } from "@/types/api";
+
+type Tab = "synthese" | "clinique" | "facturation" | "infos";
+
+const TABS: { id: Tab; label: string; Icon: React.ComponentType<{ size?: number }> }[] = [
+  { id: "synthese", label: "Synthèse", Icon: Activity },
+  { id: "clinique", label: "Clinique", Icon: Stethoscope },
+  { id: "facturation", label: "Facturation", Icon: Receipt },
+  { id: "infos", label: "Infos patient", Icon: User },
+];
 
 export function PatientDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -32,6 +59,7 @@ export function PatientDetailPage() {
   const [labDialogOpen, setLabDialogOpen] = useState(false);
   const [imagingDialogOpen, setImagingDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<Tab>("synthese");
 
   const queueEntry = (location.state as { queueEntry?: QueueEntry } | null)?.queueEntry ?? null;
 
@@ -64,6 +92,8 @@ export function PatientDetailPage() {
     enabled: Boolean(user) && hasRole("medecin") && Number.isFinite(patientId),
   });
 
+  const invoicesQuery = useInvoices({ patient_id: patientId });
+
   const sendActivation = useMutation({
     mutationFn: async () => {
       const { data } = await api.post<{ message: string }>(`/patients/${patientId}/portal/send-activation`);
@@ -77,12 +107,13 @@ export function PatientDetailPage() {
   }
 
   const visibleSpecialties = Object.values(SPECIALTY_UI_REGISTRY).filter(
-    // meta.type est aussi la clé du module premium de la spécialité.
     (meta) => hasModule(meta.type) && hasPermission(meta.viewPermission),
   );
 
+  const patient = patientQuery.data;
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <button
         onClick={() => navigate(-1)}
         className="flex items-center gap-1.5 text-xs text-text-muted hover:text-text"
@@ -91,6 +122,7 @@ export function PatientDetailPage() {
         Retour
       </button>
 
+      {/* ── Bandeau patient ── */}
       {patientQuery.isLoading && (
         <Card className="p-6">
           <Skeleton className="h-6 w-48" />
@@ -102,31 +134,41 @@ export function PatientDetailPage() {
         <ErrorState message={apiErrorMessage(patientQuery.error)} onRetry={() => patientQuery.refetch()} />
       )}
 
-      {patientQuery.data && (
-        <Card className="p-6">
+      {patient && (
+        <Card className="p-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
+            {/* Identité */}
+            <div className="min-w-0">
               <h1 className="font-heading text-xl font-semibold text-text">
-                {patientQuery.data.first_name} {patientQuery.data.last_name}
+                {patient.first_name} {patient.last_name}
               </h1>
-              <p className="mt-1 font-tabular text-xs text-text-subtle">
-                {patientQuery.data.patient_number} · {patientQuery.data.sex === "M" ? "Homme" : "Femme"} ·{" "}
-                {age(patientQuery.data.birth_date)} ans
+              <p className="mt-0.5 font-tabular text-xs text-text-subtle">
+                {patient.patient_number} · {patient.sex === "M" ? "Homme" : "Femme"} · {age(patient.birth_date)} ans
               </p>
+              {patient.phone && (
+                <p className="mt-1 flex items-center gap-1 text-xs text-text-muted">
+                  <Phone size={11} />
+                  {patient.phone}
+                </p>
+              )}
             </div>
+            {/* Badges + actions */}
             <div className="flex flex-wrap items-center gap-2">
-              {patientQuery.data.medical_info?.blood_group && (
+              {patient.medical_info?.blood_group && (
                 <Badge status="accent" dot={false}>
                   <Droplet size={11} />
-                  {patientQuery.data.medical_info.blood_group}
+                  {patient.medical_info.blood_group}
                 </Badge>
               )}
-              {(patientQuery.data.allergies ?? []).map((allergy) => (
+              {(patient.allergies ?? []).map((allergy) => (
                 <Badge key={allergy.id} status="danger">
                   <AlertTriangle size={11} />
                   {allergy.allergen}
                 </Badge>
               ))}
+              <Badge status={patient.portal_activated_at ? "success" : "neutral"} dot={false}>
+                Portail {patient.portal_activated_at ? "actif" : "inactif"}
+              </Badge>
               {hasPermission("patients.update") && (
                 <Button size="sm" variant="secondary" onClick={() => setEditDialogOpen(true)}>
                   <Pencil size={14} />
@@ -138,161 +180,302 @@ export function PatientDetailPage() {
         </Card>
       )}
 
-      {patientQuery.data && (
-        <PatientEditDialog open={editDialogOpen} onOpenChange={setEditDialogOpen} patient={patientQuery.data} />
+      {patient && (
+        <PatientEditDialog open={editDialogOpen} onOpenChange={setEditDialogOpen} patient={patient} />
       )}
 
-      {patientQuery.data && hasPermission("patients.update") && (
-        <Card className="p-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-medium uppercase tracking-wide text-text-subtle">Portail patient</span>
-              <Badge status={patientQuery.data.portal_activated_at ? "success" : "neutral"} dot={false}>
-                {patientQuery.data.portal_activated_at ? "Activé" : "Non activé"}
-              </Badge>
-            </div>
-            {!patientQuery.data.portal_activated_at && (
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => sendActivation.mutate()}
-                disabled={sendActivation.isPending}
-              >
-                {sendActivation.isPending ? (
-                  <LoaderCircle size={14} className="animate-spin" />
-                ) : (
-                  <Send size={14} />
-                )}
-                {sendActivation.isSuccess ? "Lien envoyé" : "Envoyer le lien d'activation"}
-              </Button>
-            )}
-          </div>
-          {sendActivation.isError && (
-            <p className="mt-2 rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
-              {apiErrorMessage(sendActivation.error)}
-            </p>
-          )}
-        </Card>
-      )}
-
-      {patientQuery.data && visibleSpecialties.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {visibleSpecialties.map((meta) => {
-            const Icon = meta.icon;
-            return (
-              <Button
-                key={meta.type}
-                variant="secondary"
-                size="sm"
-                onClick={() => navigate(meta.route(patientId))}
-              >
-                <Icon size={14} />
-                {meta.label}
-              </Button>
-            );
-          })}
+      {/* ── Navigation par onglets ── */}
+      {patient && (
+        <div className="flex gap-1 border-b border-border">
+          {TABS.map(({ id: tabId, label, Icon }) => (
+            <button
+              key={tabId}
+              onClick={() => setActiveTab(tabId)}
+              className={cn(
+                "flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors",
+                activeTab === tabId
+                  ? "border-accent text-accent"
+                  : "border-transparent text-text-muted hover:text-text",
+              )}
+            >
+              <Icon size={14} />
+              {label}
+            </button>
+          ))}
         </div>
       )}
 
-      {patientQuery.data && (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <Card className="lg:col-span-2">
-            <CardHeader>
-              <CardTitle>Dossier — historique</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {timelineQuery.isLoading && (
-                <div className="space-y-3">
-                  <Skeleton className="h-10 w-full" />
-                  <Skeleton className="h-10 w-full" />
-                  <Skeleton className="h-10 w-full" />
-                </div>
-              )}
-              {timelineQuery.isError && (
-                <ErrorState
-                  message={apiErrorMessage(timelineQuery.error)}
-                  onRetry={() => timelineQuery.refetch()}
-                />
-              )}
-              {timelineQuery.data && <PatientTimeline events={timelineQuery.data} />}
-            </CardContent>
-          </Card>
-
-          {timelineQuery.data && <PatientVitalsPanel events={timelineQuery.data} />}
-        </div>
-      )}
-
-      {patientQuery.data && hasModule("hospitalisation") && <PatientHospitalizationPanel patientId={patientId} />}
-
-      {patientQuery.data && hasRole("medecin") && (
+      {/* ── Onglet : Synthèse ── */}
+      {patient && activeTab === "synthese" && (
         <div className="space-y-4">
-          {(hasModule("laboratoire") || hasModule("imagerie")) && (
-            <div className="flex flex-wrap justify-end gap-2">
-              {hasModule("laboratoire") && (
-                <Button variant="secondary" size="sm" onClick={() => setLabDialogOpen(true)}>
-                  <FlaskConical size={14} />
-                  Prescrire une analyse
-                </Button>
-              )}
-              {hasModule("imagerie") && (
-                <Button variant="secondary" size="sm" onClick={() => setImagingDialogOpen(true)}>
-                  <Scan size={14} />
-                  Prescrire un examen d'imagerie
-                </Button>
-              )}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <Card className="lg:col-span-2">
+              <CardHeader>
+                <CardTitle>Chronologie médicale</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {timelineQuery.isLoading && (
+                  <div className="space-y-3">
+                    <Skeleton className="h-10 w-full" />
+                    <Skeleton className="h-10 w-full" />
+                    <Skeleton className="h-10 w-full" />
+                  </div>
+                )}
+                {timelineQuery.isError && (
+                  <ErrorState
+                    message={apiErrorMessage(timelineQuery.error)}
+                    onRetry={() => timelineQuery.refetch()}
+                  />
+                )}
+                {timelineQuery.data && <PatientTimeline events={timelineQuery.data} />}
+              </CardContent>
+            </Card>
+
+            {timelineQuery.data && <PatientVitalsPanel events={timelineQuery.data} />}
+          </div>
+
+          {hasModule("hospitalisation") && <PatientHospitalizationPanel patientId={patientId} />}
+        </div>
+      )}
+
+      {/* ── Onglet : Clinique ── */}
+      {patient && activeTab === "clinique" && (
+        <div className="space-y-4">
+          {visibleSpecialties.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {visibleSpecialties.map((meta) => {
+                const Icon = meta.icon;
+                return (
+                  <Button
+                    key={meta.type}
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => navigate(meta.route(patientId))}
+                  >
+                    <Icon size={14} />
+                    {meta.label}
+                  </Button>
+                );
+              })}
             </div>
           )}
-          {openConsultationQuery.data ? (
-            <ConsultationForm
-              patientId={patientId}
-              practitionerId={user!.id}
-              siteId={openConsultationQuery.data.site_id}
-              queueEntryId={queueEntry?.status === "en_consultation" ? null : (queueEntry?.id ?? null)}
-              existingConsultation={openConsultationQuery.data}
-            />
-          ) : starting ? (
-            <ConsultationForm
-              patientId={patientId}
-              practitionerId={user!.id}
-              siteId={queueEntry?.site_id ?? null}
-              queueEntryId={queueEntry?.id ?? null}
-            />
-          ) : (
-            <Card className="p-5">
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <p className="text-sm font-medium text-text">Nouvelle consultation</p>
-                  <p className="text-xs text-text-muted">
-                    Démarrer une consultation pour ce patient.
-                  </p>
+
+          {hasRole("medecin") && (
+            <>
+              {(hasModule("laboratoire") || hasModule("imagerie")) && (
+                <div className="flex flex-wrap justify-end gap-2">
+                  {hasModule("laboratoire") && (
+                    <Button variant="secondary" size="sm" onClick={() => setLabDialogOpen(true)}>
+                      <FlaskConical size={14} />
+                      Prescrire une analyse
+                    </Button>
+                  )}
+                  {hasModule("imagerie") && (
+                    <Button variant="secondary" size="sm" onClick={() => setImagingDialogOpen(true)}>
+                      <Scan size={14} />
+                      Prescrire un examen d'imagerie
+                    </Button>
+                  )}
                 </div>
-                <Button onClick={() => setStarting(true)}>
-                  <Stethoscope size={15} />
-                  Démarrer la consultation
-                </Button>
+              )}
+
+              {openConsultationQuery.data ? (
+                <ConsultationForm
+                  patientId={patientId}
+                  practitionerId={user!.id}
+                  siteId={openConsultationQuery.data.site_id}
+                  queueEntryId={queueEntry?.status === "en_consultation" ? null : (queueEntry?.id ?? null)}
+                  existingConsultation={openConsultationQuery.data}
+                />
+              ) : starting ? (
+                <ConsultationForm
+                  patientId={patientId}
+                  practitionerId={user!.id}
+                  siteId={queueEntry?.site_id ?? null}
+                  queueEntryId={queueEntry?.id ?? null}
+                />
+              ) : (
+                <Card className="p-5">
+                  <div className="flex items-center justify-between gap-4">
+                    <div>
+                      <p className="text-sm font-medium text-text">Nouvelle consultation</p>
+                      <p className="text-xs text-text-muted">Démarrer une consultation pour ce patient.</p>
+                    </div>
+                    <Button onClick={() => setStarting(true)}>
+                      <Stethoscope size={15} />
+                      Démarrer la consultation
+                    </Button>
+                  </div>
+                </Card>
+              )}
+
+              <PrescribeLabOrderDialog
+                open={labDialogOpen}
+                onOpenChange={setLabDialogOpen}
+                patientId={patientId}
+                fixedSiteId={openConsultationQuery.data?.site_id ?? queueEntry?.site_id ?? undefined}
+                practitionerId={user!.id}
+                consultationId={null}
+                onCreated={() => queryClient.invalidateQueries({ queryKey: ["patients", patientId, "timeline"] })}
+              />
+              <PrescribeImagingOrderDialog
+                open={imagingDialogOpen}
+                onOpenChange={setImagingDialogOpen}
+                patientId={patientId}
+                fixedSiteId={openConsultationQuery.data?.site_id ?? queueEntry?.site_id ?? undefined}
+                practitionerId={user!.id}
+                consultationId={null}
+                onCreated={() => queryClient.invalidateQueries({ queryKey: ["patients", patientId, "timeline"] })}
+              />
+            </>
+          )}
+
+          {!hasRole("medecin") && visibleSpecialties.length === 0 && (
+            <Card className="p-8 text-center">
+              <p className="text-sm text-text-muted">Aucune action clinique disponible pour votre rôle.</p>
+            </Card>
+          )}
+        </div>
+      )}
+
+      {/* ── Onglet : Facturation ── */}
+      {patient && activeTab === "facturation" && (
+        <div className="space-y-3">
+          {invoicesQuery.isLoading && (
+            <div className="space-y-2">
+              <Skeleton className="h-12 w-full" />
+              <Skeleton className="h-12 w-full" />
+              <Skeleton className="h-12 w-full" />
+            </div>
+          )}
+          {invoicesQuery.isError && (
+            <ErrorState
+              message={apiErrorMessage(invoicesQuery.error)}
+              onRetry={() => invoicesQuery.refetch()}
+            />
+          )}
+          {invoicesQuery.data && invoicesQuery.data.data.length === 0 && (
+            <Card className="p-8 text-center">
+              <Receipt size={32} className="mx-auto mb-3 text-text-subtle" />
+              <p className="text-sm text-text-muted">Aucune facture pour ce patient.</p>
+            </Card>
+          )}
+          {invoicesQuery.data && invoicesQuery.data.data.length > 0 && (
+            <Card>
+              <div className="divide-y divide-border">
+                {invoicesQuery.data.data.map((invoice) => (
+                  <div
+                    key={invoice.id}
+                    className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-tabular text-sm font-medium text-text">{invoice.numero}</p>
+                      <p className="mt-0.5 text-xs text-text-muted">
+                        {formatDate(invoice.date_emission)}
+                        {invoice.site && <> · {invoice.site.name}</>}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="font-tabular text-sm font-medium text-text">
+                        {invoice.montant_total.toLocaleString("fr-FR")} FCFA
+                      </span>
+                      <Badge status={INVOICE_STATUS_BADGE[invoice.statut]} dot={false}>
+                        {INVOICE_STATUS_LABEL[invoice.statut]}
+                      </Badge>
+                      <InvoicePrintButton invoice={invoice} />
+                    </div>
+                  </div>
+                ))}
               </div>
             </Card>
           )}
-          <PrescribeLabOrderDialog
-            open={labDialogOpen}
-            onOpenChange={setLabDialogOpen}
-            patientId={patientId}
-            fixedSiteId={openConsultationQuery.data?.site_id ?? queueEntry?.site_id ?? undefined}
-            practitionerId={user!.id}
-            consultationId={null}
-            onCreated={() => queryClient.invalidateQueries({ queryKey: ["patients", patientId, "timeline"] })}
-          />
-          <PrescribeImagingOrderDialog
-            open={imagingDialogOpen}
-            onOpenChange={setImagingDialogOpen}
-            patientId={patientId}
-            fixedSiteId={openConsultationQuery.data?.site_id ?? queueEntry?.site_id ?? undefined}
-            practitionerId={user!.id}
-            consultationId={null}
-            onCreated={() => queryClient.invalidateQueries({ queryKey: ["patients", patientId, "timeline"] })}
-          />
         </div>
       )}
+
+      {/* ── Onglet : Infos patient ── */}
+      {patient && activeTab === "infos" && (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {/* Contact */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Coordonnées</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2.5 text-sm">
+              <InfoRow label="Date de naissance" value={formatDate(patient.birth_date)} />
+              <InfoRow label="Téléphone" value={patient.phone} />
+              <InfoRow label="Email" value={patient.email} />
+              <InfoRow label="Adresse" value={patient.address} />
+              <InfoRow label="Profession" value={patient.profession} />
+              <InfoRow label="Nationalité" value={patient.nationality} />
+            </CardContent>
+          </Card>
+
+          {/* Contact d'urgence */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Contact d'urgence</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2.5 text-sm">
+              <InfoRow label="Nom" value={patient.emergency_contact_name} />
+              <InfoRow label="Téléphone" value={patient.emergency_contact_phone} />
+              <InfoRow label="Lien" value={patient.emergency_contact_relationship} />
+            </CardContent>
+          </Card>
+
+          {/* Portail patient */}
+          {hasPermission("patients.update") && (
+            <Card className="md:col-span-2">
+              <CardHeader>
+                <CardTitle>Portail patient</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <Badge status={patient.portal_activated_at ? "success" : "neutral"} dot={false}>
+                      {patient.portal_activated_at ? "Activé" : "Non activé"}
+                    </Badge>
+                    {patient.portal_activated_at && (
+                      <span className="text-xs text-text-muted">
+                        depuis le {formatDate(patient.portal_activated_at)}
+                      </span>
+                    )}
+                  </div>
+                  {!patient.portal_activated_at && (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => sendActivation.mutate()}
+                      disabled={sendActivation.isPending}
+                    >
+                      {sendActivation.isPending ? (
+                        <LoaderCircle size={14} className="animate-spin" />
+                      ) : (
+                        <Send size={14} />
+                      )}
+                      {sendActivation.isSuccess ? "Lien envoyé" : "Envoyer le lien d'activation"}
+                    </Button>
+                  )}
+                </div>
+                {sendActivation.isError && (
+                  <p className="mt-2 rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
+                    {apiErrorMessage(sendActivation.error)}
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function InfoRow({ label, value }: { label: string; value: string | null | undefined }) {
+  if (!value) return null;
+  return (
+    <div className="flex gap-2">
+      <span className="w-36 shrink-0 text-text-muted">{label}</span>
+      <span className="text-text">{value}</span>
     </div>
   );
 }
