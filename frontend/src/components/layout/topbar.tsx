@@ -23,7 +23,7 @@ const CANAL_LABEL: Record<string, string> = {
 function NotificationItem({ log }: { log: NotificationLog }) {
   return (
     <div className="flex items-start gap-2 px-3 py-2.5 text-sm">
-      {log.statut === "envoye" ? (
+      {log.statut === "envoyee" ? (
         <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-success" />
       ) : (
         <XCircle size={14} className="mt-0.5 shrink-0 text-danger" />

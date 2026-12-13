@@ -22,7 +22,7 @@ class NotificationLogController extends Controller
         $logs = Notification::query()
             ->where('notifiable_type', $user::class)
             ->where('notifiable_id', $user->id)
-            ->whereIn('statut', ['envoye', 'echoue'])
+            ->whereIn('statut', ['envoyee', 'echouee'])
             ->orderByDesc('envoye_at')
             ->orderByDesc('created_at')
             ->limit(50)

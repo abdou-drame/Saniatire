@@ -408,7 +408,98 @@ class Step5bFinanceTest extends TestCase
         $this->assertFalse($invoiceIds->contains($invPaid->id));
     }
 
-    // --- 6. Isolation multi-tenant sur les tables financieres ---
+    // --- 6. Remboursement (caissier.rembourser) ---
+
+    public function test_refund_creates_negative_payment_and_updates_invoice_status(): void
+    {
+        $cashSession = CashSession::factory()->for($this->structureA)->create([
+            'site_id'     => $this->siteA->id,
+            'caissier_id' => $this->caissierA->id,
+            'statut'      => 'ouverte',
+        ]);
+
+        $invoice = Invoice::factory()->for($this->structureA)->create([
+            'patient_id'   => $this->patientA->id,
+            'site_id'      => $this->siteA->id,
+            'montant_total' => 10000,
+            'statut'       => 'emise',
+        ]);
+
+        // Encaissement initial
+        $payment = $this->actingAs($this->caissierA)->postJson('/api/payments', [
+            'invoice_id'     => $invoice->id,
+            'site_id'        => $this->siteA->id,
+            'mode_paiement'  => 'especes',
+            'montant'        => 10000,
+            'cash_session_id' => $cashSession->id,
+        ])->assertCreated()->json('data');
+
+        $this->assertSame('payee', $invoice->fresh()->statut);
+
+        // Remboursement partiel
+        $this->actingAs($this->caissierA)->postJson("/api/payments/{$payment['id']}/refund", [
+            'montant' => 4000,
+        ])->assertCreated()->assertJsonPath('data.type', 'remboursement');
+
+        $invoice->refresh();
+        $this->assertSame('partiellement_payee', $invoice->statut);
+
+        // Un secrétaire (sans caisse.rembourser) ne peut pas rembourser
+        $secretaire = User::factory()->for($this->structureA)->create();
+        $secretaire->assignRole('secretaire');
+
+        $this->actingAs($secretaire)
+            ->postJson("/api/payments/{$payment['id']}/refund", ['montant' => 1000])
+            ->assertForbidden();
+    }
+
+    // --- 7. Avoir automatique a l'annulation d'une facture payee ---
+
+    public function test_cancelling_a_paid_invoice_generates_avoir_payments(): void
+    {
+        $cashSession = CashSession::factory()->for($this->structureA)->create([
+            'site_id'     => $this->siteA->id,
+            'caissier_id' => $this->caissierA->id,
+            'statut'      => 'ouverte',
+        ]);
+
+        $invoice = Invoice::factory()->for($this->structureA)->create([
+            'patient_id'    => $this->patientA->id,
+            'site_id'       => $this->siteA->id,
+            'montant_total' => 5000,
+            'statut'        => 'emise',
+        ]);
+
+        // Payer la facture
+        $this->actingAs($this->caissierA)->postJson('/api/payments', [
+            'invoice_id'      => $invoice->id,
+            'site_id'         => $this->siteA->id,
+            'mode_paiement'   => 'especes',
+            'montant'         => 5000,
+            'cash_session_id' => $cashSession->id,
+        ])->assertCreated();
+
+        $this->assertSame('payee', $invoice->fresh()->statut);
+
+        // Annulation : doit générer un avoir (paiement négatif)
+        $this->actingAs($this->comptableA)
+            ->postJson("/api/invoices/{$invoice->id}/cancel")
+            ->assertOk();
+
+        $invoice->refresh();
+        $this->assertSame('annulee', $invoice->statut);
+
+        // Un paiement de type remboursement avec montant négatif doit exister
+        $avoir = Payment::where('invoice_id', $invoice->id)
+            ->where('type', 'remboursement')
+            ->first();
+
+        $this->assertNotNull($avoir, 'Un avoir (paiement remboursement) doit être créé à l\'annulation');
+        $this->assertLessThan(0, $avoir->montant, 'Le montant de l\'avoir doit être négatif');
+        $this->assertEquals(-5000, $avoir->montant);
+    }
+
+    // --- 8. Isolation multi-tenant sur les tables financieres ---
 
     public function test_finance_records_are_invisible_to_another_structure(): void
     {

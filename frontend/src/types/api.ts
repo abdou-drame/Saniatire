@@ -1557,7 +1557,7 @@ export interface NotificationTemplate {
   updated_at: string;
 }
 
-export type NotificationLogStatut = "envoye" | "echoue";
+export type NotificationLogStatut = "envoyee" | "echouee";
 
 export interface NotificationLog {
   id: number;

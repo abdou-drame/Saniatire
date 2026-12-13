@@ -179,6 +179,7 @@ class RolePermissionSeeder extends Seeder
         'achats.approve',
         'biomedical.maintenance',
         'caisse.encaisser',
+        'caisse.rembourser',
         'facturation.creances',
         'conges.validate_all',
         'appointments.override_planning',
@@ -338,7 +339,7 @@ class RolePermissionSeeder extends Seeder
         'caissier' => [
             'patients.view', 'appointments.view', 'queue.view', 'sites.view',
             'facturation.view',
-            'caisse.view', 'caisse.create', 'caisse.update', 'caisse.encaisser',
+            'caisse.view', 'caisse.create', 'caisse.update', 'caisse.encaisser', 'caisse.rembourser',
         ],
         'comptable' => [
             'structures.view', 'sites.view', 'patients.view',
