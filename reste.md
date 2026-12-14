@@ -77,7 +77,21 @@
 | **Rôles soumis à la 2FA obligatoire** | Mécanisme technique en place | Confirmer la liste définitive des rôles concernés avec chaque structure cliente si elle diffère de la proposition par défaut. |
 | **Templates de notification** | Système de templates personnalisables en place | Rédiger/valider le contenu réel des messages (RDV, résultats, paiements...) dans la langue et le ton souhaités par chaque structure, au-delà des templates par défaut. |
 
-## 11. Conformité réglementaire (point à traiter séparément, non technique)
+## 11. Perspectives — fonctionnalités P0 à compléter (audit ATAABA, décembre 2026)
+
+Ces éléments ont été identifiés lors de l'audit global (SALIHA_Health_Audit_Global_Instructions_IT.docx) comme des P0 bloquants avant pilote réel. Ils ne sont pas des intégrations externes mais des fonctionnalités applicatives à coder.
+
+| # | Fonctionnalité | Priorité | Effort estimé | Description |
+|---|---|---|---|---|
+| P-01 | **MFA enforced côté serveur** | P0 | ~2 jours | La 2FA est déclarée disponible sur l'interface mais n'est pas obligatoire pour les comptes privilégiés. Il manque un middleware Laravel qui force la vérification TOTP pour les rôles admin, médecin-chef et finance, plus les endpoints `POST /2fa/enable`, `POST /2fa/verify`, `POST /2fa/disable` et la page frontend associée. |
+| P-02 | **Dossier patient 360°** | P0 | ~4-5 jours | Aucune vue transversale n'existe. Il faut un endpoint `GET /patients/{id}/overview` qui agrège consultations, labo, imagerie, hospit, factures et prescriptions, et une page frontend avec bandeau permanent (identité, alertes, tuteur si mineur) + 8 onglets (synthèse, consultations, labo, imagerie, hospit, facturation, prescriptions, documents) + timeline chronologique par événement. |
+| P-03 | **Sauvegardes automatiques** | P0 | ~2h de code | Ajouter `spatie/laravel-backup` + planification dans le scheduler. La configuration du stockage cloud (S3 ou Dokploy) est hors code mais la commande `php artisan backup:run` doit exister et être testée. Voir aussi point 8 ci-dessous. |
+| P-04 | **Pharmacie — liaison ordonnance ↔ dispensation** | P0 | ~1 jour | Le stock bouge mais la dispensation ne consomme pas les lignes d'ordonnance. Il manque le champ `prescription_line_id` sur le mouvement de stock et le contrôle "déjà dispensé" pour éviter la double déduction. |
+| P-05 | **Assurances / IPM — bordereaux et rejets** | P0 | ~1-2 jours | La couverture patient existe (taux, plafonds, exclusions) mais les bordereaux (liste des actes à soumettre à l'assureur en fin de période) et la gestion des rejets (motif, re-soumission, suivi) ne sont pas implémentés. |
+
+---
+
+## 12. Conformité réglementaire (point à traiter séparément, non technique)
 
 - Vérifier la conformité avec la réglementation sénégalaise/locale sur la protection des données de santé (ex. loi sur la protection des données personnelles), au-delà des mesures techniques déjà en place (chiffrement, audit, isolation).
 - Ce point dépasse le cadre du développement pur — une revue juridique/réglementaire est recommandée avant le lancement commercial, en particulier pour les données PMA et santé mentale.
