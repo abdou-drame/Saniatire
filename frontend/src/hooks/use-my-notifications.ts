@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { apiClient } from "@/lib/api-client";
+import { api } from "@/lib/api";
 import type { NotificationLog } from "@/types/api";
 
 async function fetchMyNotifications(): Promise<NotificationLog[]> {
-  const res = await apiClient.get<{ data: NotificationLog[] }>("/my-notifications");
+  const res = await api.get<{ data: NotificationLog[] }>("/my-notifications");
   return res.data.data;
 }
 
