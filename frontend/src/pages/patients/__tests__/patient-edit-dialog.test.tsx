@@ -28,6 +28,9 @@ const PATIENT: Patient = {
   emergency_contact_name: "Drame",
   emergency_contact_phone: "776543",
   emergency_contact_relationship: null,
+  legal_guardian_name: null,
+  legal_guardian_phone: null,
+  legal_guardian_relationship: null,
   portal_activated_at: null,
 };
 

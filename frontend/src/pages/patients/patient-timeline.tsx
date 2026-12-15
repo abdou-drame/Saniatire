@@ -36,7 +36,7 @@ export function PatientTimeline({ events }: { events: TimelineEvent[] }) {
         const imagingOrder = event.type === "imaging_order" ? (event.data as ImagingOrder) : null;
         const hospitalization = event.type === "hospitalization" ? (event.data as Hospitalization) : null;
         const surgicalProcedure = event.type === "surgical_procedure" ? (event.data as SurgicalProcedure) : null;
-        const invoice = event.type === "invoice" ? (event.data as InvoiceTimelineData) : null;
+        const invoice = event.type === "invoice" ? (event.data as unknown as InvoiceTimelineData) : null;
         const specialtyMeta = consultation ? specialtyUiMeta(consultation.specialty_type) : null;
         const SpecialtyIcon = specialtyMeta?.icon;
 

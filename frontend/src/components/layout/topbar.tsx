@@ -41,8 +41,6 @@ function NotificationItem({ log }: { log: NotificationLog }) {
 export interface TopbarProps {
   title: string;
   breadcrumb?: ReactNode;
-  /** @deprecated — le compte est maintenant auto-calculé via useMyNotifications */
-  notificationCount?: number;
   userName?: string;
   userRole?: string;
   onLogout?: () => void;
@@ -62,7 +60,6 @@ export interface TopbarProps {
 export function Topbar({
   title,
   breadcrumb,
-  notificationCount = 0,
   userName = "Utilisateur",
   userRole = "—",
   onLogout,
