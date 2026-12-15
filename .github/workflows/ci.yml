@@ -16,21 +16,6 @@ jobs:
       matrix:
         php: ["8.2"]
 
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_DB: saliha_test
-          POSTGRES_USER: saliha
-          POSTGRES_PASSWORD: secret
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
     steps:
       - uses: actions/checkout@v4
 
@@ -38,7 +23,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: pdo, pdo_pgsql, pdo_sqlite, sqlite3, mbstring, xml, bcmath
+          extensions: pdo, pdo_sqlite, sqlite3, mbstring, xml, bcmath
           coverage: none
 
       - name: Cache Composer dependencies
@@ -64,6 +49,10 @@ jobs:
           APP_ENV: testing
           DB_CONNECTION: sqlite
           DB_DATABASE: ":memory:"
+          SESSION_DRIVER: array
+          CACHE_STORE: array
+          QUEUE_CONNECTION: sync
+          MAIL_MAILER: array
 
   frontend:
     name: Frontend (TypeScript + Vitest)
@@ -80,11 +69,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install
 
       - name: TypeScript check
         run: npx tsc --noEmit
