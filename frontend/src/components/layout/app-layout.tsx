@@ -70,7 +70,6 @@ export function AppLayout() {
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar
           title={currentPageTitle(location.pathname)}
-          notificationCount={0}
           userName={user ? `${user.first_name} ${user.last_name}` : "Utilisateur"}
           userRole={roleLabel(user?.roles[0])}
           onLogout={handleLogout}
