@@ -1,4 +1,4 @@
-﻿import { BedDouble, Building2, Pencil, Plus, Trash2 } from "lucide-react";
+import { BedDouble, Building2, Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState, type FormEvent, type MouseEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,12 +23,12 @@ import type { Site, Structure, StructureType, Ward } from "@/types/api";
 
 const STRUCTURE_TYPE_LABEL: Record<StructureType, string> = {
   cabinet: "Cabinet",
-  centre_specialise: "Centre spÃ©cialisÃ©",
+  centre_specialise: "Centre spécialisé",
   laboratoire: "Laboratoire",
   imagerie: "Imagerie",
   clinique: "Clinique",
   polyclinique: "Polyclinique",
-  groupe_sante: "Groupe de santÃ©",
+  groupe_sante: "Groupe de santé",
 };
 
 const STRUCTURE_TYPE_VALUES: StructureType[] = [
@@ -109,7 +109,7 @@ function StructureForm({ structure, canEdit }: { structure: Structure; canEdit: 
       )}
       {submitSuccess && (
         <p className="rounded-md border border-success/30 bg-success/5 px-3 py-2 text-sm text-success">
-          Structure mise Ã  jour.
+          Structure mise à jour.
         </p>
       )}
 
@@ -161,7 +161,7 @@ function StructureForm({ structure, canEdit }: { structure: Structure; canEdit: 
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <Label htmlFor="structure-phone">TÃ©lÃ©phone</Label>
+          <Label htmlFor="structure-phone">Téléphone</Label>
           <Input id="structure-phone" value={phone} onChange={(e) => setPhone(e.target.value)} disabled={!canEdit} />
         </div>
         <div>
@@ -191,8 +191,8 @@ function SitesSection({ canManage }: { canManage: boolean }) {
 
   const columns: DataTableColumn<Site>[] = [
     { key: "name", header: "Nom", accessor: (row) => row.name },
-    { key: "city", header: "Ville", accessor: (row) => row.city ?? "â€”" },
-    { key: "phone", header: "TÃ©lÃ©phone", accessor: (row) => row.phone ?? "â€”" },
+    { key: "city", header: "Ville", accessor: (row) => row.city ?? "—" },
+    { key: "phone", header: "Téléphone", accessor: (row) => row.phone ?? "—" },
     {
       key: "is_active",
       header: "Statut",
@@ -271,7 +271,7 @@ function SitesSection({ canManage }: { canManage: boolean }) {
             data={sitesQuery.data ?? []}
             rowKey={(row) => row.id}
             isLoading={sitesQuery.isLoading}
-            emptyState={<EmptyState icon={Building2} title="Aucun site" description="CrÃ©ez le premier site de votre structure." />}
+            emptyState={<EmptyState icon={Building2} title="Aucun site" description="Créez le premier site de votre structure." />}
           />
         )}
 
@@ -284,7 +284,7 @@ function SitesSection({ canManage }: { canManage: boolean }) {
         open={Boolean(siteToDelete)}
         onOpenChange={(open) => !open && setSiteToDelete(null)}
         title="Supprimer ce site ?"
-        description={`Le site Â« ${siteToDelete?.name} Â» sera dÃ©finitivement supprimÃ©.`}
+        description={`Le site « ${siteToDelete?.name} » sera définitivement supprimé.`}
         confirmLabel="Supprimer"
         isPending={deleteSite.isPending}
         onConfirm={handleDelete}
@@ -300,7 +300,7 @@ function WardsSection({ canManage }: { canManage: boolean }) {
   const [editingWard, setEditingWard] = useState<Ward | null>(null);
   const [bedsWard, setBedsWard] = useState<Ward | null>(null);
 
-  const siteName = (siteId: number) => sitesQuery.data?.find((s) => s.id === siteId)?.name ?? "â€”";
+  const siteName = (siteId: number) => sitesQuery.data?.find((s) => s.id === siteId)?.name ?? "—";
 
   const columns: DataTableColumn<Ward>[] = [
     { key: "name", header: "Service", accessor: (row) => row.name },
@@ -371,7 +371,7 @@ function WardsSection({ canManage }: { canManage: boolean }) {
               <EmptyState
                 icon={BedDouble}
                 title="Aucun service"
-                description="CrÃ©ez le premier service d'hospitalisation de votre structure."
+                description="Créez le premier service d'hospitalisation de votre structure."
               />
             }
           />

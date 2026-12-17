@@ -1,4 +1,4 @@
-﻿import { ImagePlus } from "lucide-react";
+import { ImagePlus } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -53,7 +53,7 @@ function LogoSection({ structure, canEdit }: { structure: Structure; canEdit: bo
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm text-text-muted">
-          Ce logo s'affichera en en-tÃªte et en filigrane sur vos factures imprimÃ©es. Format recommandÃ© : PNG transparent, carrÃ©.
+          Ce logo s'affichera en en-tête et en filigrane sur vos factures imprimées. Format recommandé : PNG transparent, carré.
         </p>
 
         <div className="flex items-center gap-6">
@@ -86,12 +86,12 @@ function LogoSection({ structure, canEdit }: { structure: Structure; canEdit: bo
                   disabled={uploadLogo.isPending}
                 >
                   <ImagePlus size={14} />
-                  {uploadLogo.isPending ? "Envoi en coursâ€¦" : currentUrl ? "Changer le logo" : "Ajouter un logo"}
+                  {uploadLogo.isPending ? "Envoi en cours…" : currentUrl ? "Changer le logo" : "Ajouter un logo"}
                 </Button>
               </>
             )}
             {uploadSuccess && (
-              <p className="text-xs text-success">Logo mis Ã  jour.</p>
+              <p className="text-xs text-success">Logo mis à jour.</p>
             )}
             {uploadError && (
               <p className="text-xs text-danger">{uploadError}</p>
@@ -107,6 +107,7 @@ function ProfilForm({ structure, canEdit }: { structure: Structure; canEdit: boo
   const updateStructure = useUpdateStructure();
 
   const [registrationNumber, setRegistrationNumber] = useState(structure.registration_number ?? "");
+  const [ninea, setNinea] = useState(structure.tax_number ?? "");
   const [lineaire, setLineaire] = useState(structure.lineaire ?? "");
   const [phoneMobile, setPhoneMobile] = useState(structure.phone ?? "");
   const [phoneFixe, setPhoneFixe] = useState(structure.phone_fixe ?? "");
@@ -117,6 +118,7 @@ function ProfilForm({ structure, canEdit }: { structure: Structure; canEdit: boo
 
   useEffect(() => {
     setRegistrationNumber(structure.registration_number ?? "");
+    setNinea(structure.tax_number ?? "");
     setLineaire(structure.lineaire ?? "");
     setPhoneMobile(structure.phone ?? "");
     setPhoneFixe(structure.phone_fixe ?? "");
@@ -143,7 +145,7 @@ function ProfilForm({ structure, canEdit }: { structure: Structure; canEdit: boo
         email: email.trim() || null,
         registration_number: registrationNumber.trim() || null,
         lineaire: lineaire.trim() || null,
-        tax_number: structure.tax_number,
+        tax_number: ninea.trim() || null,
         is_active: structure.is_active,
       });
       setSubmitSuccess(true);
@@ -159,12 +161,12 @@ function ProfilForm({ structure, canEdit }: { structure: Structure; canEdit: boo
       )}
       {submitSuccess && (
         <p className="rounded-md border border-success/30 bg-success/5 px-3 py-2 text-sm text-success">
-          Profil mis Ã  jour.
+          Profil mis à jour.
         </p>
       )}
 
       <div>
-        <Label htmlFor="profil-registration">NumÃ©ro d'agrÃ©ment</Label>
+        <Label htmlFor="profil-registration">Numéro d'agrément</Label>
         <Input
           id="profil-registration"
           value={registrationNumber}
@@ -176,20 +178,32 @@ function ProfilForm({ structure, canEdit }: { structure: Structure; canEdit: boo
       </div>
 
       <div>
-        <Label htmlFor="profil-lineaire">Accroche / LinÃ©aire</Label>
+        <Label htmlFor="profil-ninea">NINEA</Label>
+        <Input
+          id="profil-ninea"
+          value={ninea}
+          onChange={(e) => setNinea(e.target.value)}
+          disabled={!canEdit}
+          placeholder="ex. 12345678901"
+        />
+        <p className="mt-1 text-xs text-text-muted">Numéro d’Identification National des Entreprises et Associations. S’affichera sur les factures.</p>
+      </div>
+
+      <div>
+        <Label htmlFor="profil-lineaire">Accroche / Linéaire</Label>
         <Input
           id="profil-lineaire"
           value={lineaire}
           onChange={(e) => setLineaire(e.target.value)}
           disabled={!canEdit}
-          placeholder="ex. Votre santÃ©, notre prioritÃ©"
+          placeholder="ex. Votre santé, notre priorité"
         />
-        <p className="mt-1 text-xs text-text-muted">Slogan ou accroche affichÃ© sous le nom sur les factures.</p>
+        <p className="mt-1 text-xs text-text-muted">Slogan ou accroche affiché sous le nom sur les factures.</p>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <Label htmlFor="profil-phone-mobile">TÃ©lÃ©phone mobile</Label>
+          <Label htmlFor="profil-phone-mobile">Téléphone mobile</Label>
           <Input
             id="profil-phone-mobile"
             value={phoneMobile}
@@ -199,7 +213,7 @@ function ProfilForm({ structure, canEdit }: { structure: Structure; canEdit: boo
           />
         </div>
         <div>
-          <Label htmlFor="profil-phone-fixe">TÃ©lÃ©phone fixe</Label>
+          <Label htmlFor="profil-phone-fixe">Téléphone fixe</Label>
           <Input
             id="profil-phone-fixe"
             value={phoneFixe}
@@ -262,7 +276,7 @@ export function StructureProfilPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>CoordonnÃ©es & identitÃ©</CardTitle>
+              <CardTitle>Coordonnées & identité</CardTitle>
             </CardHeader>
             <CardContent>
               <ProfilForm structure={structureQuery.data} canEdit={canEdit} />

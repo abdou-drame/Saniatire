@@ -1,4 +1,4 @@
-﻿import { Lock } from "lucide-react";
+import { Lock } from "lucide-react";
 import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { AppLayout } from "@/components/layout/app-layout";
 import { PatientProtectedRoute } from "@/components/portal/patient-protected-route";
@@ -104,8 +104,8 @@ function ReceptionRoute() {
       <div className="flex h-full items-center justify-center">
         <EmptyState
           icon={Lock}
-          title="AccÃ¨s non autorisÃ©"
-          description="Cet Ã©cran est rÃ©servÃ© au personnel d'accueil et de secrÃ©tariat."
+          title="Accès non autorisé"
+          description="Cet écran est réservé au personnel d'accueil et de secrétariat."
           className="w-full max-w-md py-24"
         />
       </div>
@@ -121,8 +121,8 @@ function LaboratoireRoute() {
       <div className="flex h-full items-center justify-center">
         <EmptyState
           icon={Lock}
-          title="AccÃ¨s non autorisÃ©"
-          description="Cet Ã©cran est rÃ©servÃ© au personnel habilitÃ© sur le module Laboratoire."
+          title="Accès non autorisé"
+          description="Cet écran est réservé au personnel habilité sur le module Laboratoire."
           className="w-full max-w-md py-24"
         />
       </div>
@@ -138,8 +138,8 @@ function ConsultationsRoute() {
       <div className="flex h-full items-center justify-center">
         <EmptyState
           icon={Lock}
-          title="AccÃ¨s non autorisÃ©"
-          description="Cet Ã©cran est rÃ©servÃ© au personnel habilitÃ© Ã  consulter les dossiers de consultation."
+          title="Accès non autorisé"
+          description="Cet écran est réservé au personnel habilité à consulter les dossiers de consultation."
           className="w-full max-w-md py-24"
         />
       </div>
@@ -155,8 +155,8 @@ function StructuresRoute() {
       <div className="flex h-full items-center justify-center">
         <EmptyState
           icon={Lock}
-          title="AccÃ¨s non autorisÃ©"
-          description="Cet Ã©cran est rÃ©servÃ© au personnel habilitÃ© Ã  gÃ©rer la structure et ses sites."
+          title="Accès non autorisé"
+          description="Cet écran est réservé au personnel habilité à gérer la structure et ses sites."
           className="w-full max-w-md py-24"
         />
       </div>
@@ -189,8 +189,8 @@ function ImagerieRoute() {
       <div className="flex h-full items-center justify-center">
         <EmptyState
           icon={Lock}
-          title="AccÃ¨s non autorisÃ©"
-          description="Cet Ã©cran est rÃ©servÃ© au personnel habilitÃ© sur le module Imagerie."
+          title="Accès non autorisé"
+          description="Cet écran est réservé au personnel habilité sur le module Imagerie."
           className="w-full max-w-md py-24"
         />
       </div>
@@ -206,8 +206,8 @@ function HospitalisationRoute() {
       <div className="flex h-full items-center justify-center">
         <EmptyState
           icon={Lock}
-          title="AccÃ¨s non autorisÃ©"
-          description="Cet Ã©cran est rÃ©servÃ© au personnel habilitÃ© sur le module Hospitalisation."
+          title="Accès non autorisé"
+          description="Cet écran est réservé au personnel habilité sur le module Hospitalisation."
           className="w-full max-w-md py-24"
         />
       </div>
@@ -223,8 +223,8 @@ function BlocOperatoireRoute() {
       <div className="flex h-full items-center justify-center">
         <EmptyState
           icon={Lock}
-          title="AccÃ¨s non autorisÃ©"
-          description="Cet Ã©cran est rÃ©servÃ© au personnel habilitÃ© sur le module Bloc opÃ©ratoire."
+          title="Accès non autorisé"
+          description="Cet écran est réservé au personnel habilité sur le module Bloc opératoire."
           className="w-full max-w-md py-24"
         />
       </div>
@@ -240,8 +240,8 @@ function PharmacieRoute() {
       <div className="flex h-full items-center justify-center">
         <EmptyState
           icon={Lock}
-          title="AccÃ¨s non autorisÃ©"
-          description="Cet Ã©cran est rÃ©servÃ© au personnel habilitÃ© sur le module Pharmacie/Stocks."
+          title="Accès non autorisé"
+          description="Cet écran est réservé au personnel habilité sur le module Pharmacie/Stocks."
           className="w-full max-w-md py-24"
         />
       </div>
@@ -257,8 +257,8 @@ function AchatsRoute() {
       <div className="flex h-full items-center justify-center">
         <EmptyState
           icon={Lock}
-          title="AccÃ¨s non autorisÃ©"
-          description="Cet Ã©cran est rÃ©servÃ© au personnel habilitÃ© sur le module Achats/Fournisseurs."
+          title="Accès non autorisé"
+          description="Cet écran est réservé au personnel habilité sur le module Achats/Fournisseurs."
           className="w-full max-w-md py-24"
         />
       </div>
@@ -274,8 +274,8 @@ function EquipementsRoute() {
       <div className="flex h-full items-center justify-center">
         <EmptyState
           icon={Lock}
-          title="AccÃ¨s non autorisÃ©"
-          description="Cet Ã©cran est rÃ©servÃ© au personnel habilitÃ© sur le module Ã‰quipements biomÃ©dicaux."
+          title="Accès non autorisé"
+          description="Cet écran est réservé au personnel habilité sur le module Équipements biomédicaux."
           className="w-full max-w-md py-24"
         />
       </div>
@@ -291,8 +291,8 @@ function FacturationRoute() {
       <div className="flex h-full items-center justify-center">
         <EmptyState
           icon={Lock}
-          title="AccÃ¨s non autorisÃ©"
-          description="Cet Ã©cran est rÃ©servÃ© au personnel habilitÃ© sur le module Facturation."
+          title="Accès non autorisé"
+          description="Cet écran est réservé au personnel habilité sur le module Facturation."
           className="w-full max-w-md py-24"
         />
       </div>
@@ -308,8 +308,8 @@ function CaisseRoute() {
       <div className="flex h-full items-center justify-center">
         <EmptyState
           icon={Lock}
-          title="AccÃ¨s non autorisÃ©"
-          description="Cet Ã©cran est rÃ©servÃ© au personnel habilitÃ© sur le module Caisse."
+          title="Accès non autorisé"
+          description="Cet écran est réservé au personnel habilité sur le module Caisse."
           className="w-full max-w-md py-24"
         />
       </div>
@@ -325,8 +325,8 @@ function AssurancesRoute() {
       <div className="flex h-full items-center justify-center">
         <EmptyState
           icon={Lock}
-          title="AccÃ¨s non autorisÃ©"
-          description="Cet Ã©cran est rÃ©servÃ© au personnel habilitÃ© sur le module Assurances/IPM."
+          title="Accès non autorisé"
+          description="Cet écran est réservé au personnel habilité sur le module Assurances/IPM."
           className="w-full max-w-md py-24"
         />
       </div>
@@ -342,8 +342,8 @@ function CreancesRoute() {
       <div className="flex h-full items-center justify-center">
         <EmptyState
           icon={Lock}
-          title="AccÃ¨s non autorisÃ©"
-          description="Cet Ã©cran est rÃ©servÃ© au personnel habilitÃ© sur le suivi des crÃ©ances."
+          title="Accès non autorisé"
+          description="Cet écran est réservé au personnel habilité sur le suivi des créances."
           className="w-full max-w-md py-24"
         />
       </div>
@@ -359,8 +359,8 @@ function DirectionRoute() {
       <div className="flex h-full items-center justify-center">
         <EmptyState
           icon={Lock}
-          title="AccÃ¨s non autorisÃ©"
-          description="Cet Ã©cran est rÃ©servÃ© aux rÃ´les de direction."
+          title="Accès non autorisé"
+          description="Cet écran est réservé aux rôles de direction."
           className="w-full max-w-md py-24"
         />
       </div>
@@ -374,16 +374,16 @@ export default function App() {
     <Routes>
       {/*
         Landing publique : hors de tout provider d'authentification, aucune
-        dÃ©pendance Ã  un guard â€” simple vitrine qui oriente vers les 4 portails.
+        dépendance à un guard — simple vitrine qui oriente vers les 4 portails.
       */}
       <Route path="/" element={<LandingPage />} />
 
       {/*
-        Branche professionnelle et branche patient sont sÅ“urs, jamais
-        imbriquÃ©es : AuthProvider (staff) et PatientAuthProvider (patient)
-        ne se retrouvent donc jamais dans le mÃªme sous-arbre React, ce qui
+        Branche professionnelle et branche patient sont sœurs, jamais
+        imbriquées : AuthProvider (staff) et PatientAuthProvider (patient)
+        ne se retrouvent donc jamais dans le même sous-arbre React, ce qui
         garantit qu'aucun composant ne peut accidentellement lire les deux
-        contextes d'authentification Ã  la fois.
+        contextes d'authentification à la fois.
       */}
       <Route element={<AuthProvider><Outlet /></AuthProvider>}>
         <Route path="/login" element={<LoginPage />} />
@@ -473,9 +473,9 @@ export default function App() {
       </Route>
 
       {/*
-        TroisiÃ¨me branche sÅ“ur, isolÃ©e au mÃªme titre que les deux
-        prÃ©cÃ©dentes : PrescriberAuthProvider (token/state prescripteur) ne
-        se retrouve jamais dans le mÃªme sous-arbre que AuthProvider ou
+        Troisième branche sœur, isolée au même titre que les deux
+        précédentes : PrescriberAuthProvider (token/state prescripteur) ne
+        se retrouve jamais dans le même sous-arbre que AuthProvider ou
         PatientAuthProvider.
       */}
       <Route path="/portail-prescripteur" element={<PrescriberAuthProvider><Outlet /></PrescriberAuthProvider>}>
@@ -500,10 +500,10 @@ export default function App() {
       </Route>
 
       {/*
-        QuatriÃ¨me branche sÅ“ur â€” administration plateforme, guard `platform`
+        Quatrième branche sœur — administration plateforme, guard `platform`
         distinct de sanctum/patient/prescripteur : PlatformAuthProvider ne
-        se retrouve jamais dans le mÃªme sous-arbre que les trois autres
-        providers, et rÃ©ciproquement aucune des trois autres branches ne
+        se retrouve jamais dans le même sous-arbre que les trois autres
+        providers, et réciproquement aucune des trois autres branches ne
         peut atteindre une route /platform.
       */}
       <Route path="/platform" element={<PlatformAuthProvider><Outlet /></PlatformAuthProvider>}>
@@ -531,6 +531,3 @@ export default function App() {
     </Routes>
   );
 }
-
-
-

@@ -1,4 +1,4 @@
-﻿import { montantEnLettresFCFA } from '@/lib/number-to-words-fr';
+import { montantEnLettresFCFA } from '@/lib/number-to-words-fr';
 import type { InvoicePrintData } from './template-registry';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL?.replace(/\/api$/, '')
@@ -19,7 +19,7 @@ function fmt(n: number | string | null | undefined): string {
 }
 
 function fmtDate(iso: string | null | undefined): string {
-  if (!iso) return 'â€”';
+  if (!iso) return '—';
   const d = new Date(iso);
   return isNaN(d.getTime()) ? iso : d.toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 }
@@ -28,14 +28,14 @@ const MODE_LABELS: Record<string, string> = {
   especes: 'Cash', carte: 'Carte bancaire', virement: 'Virement', mobile_money: 'Mobile Money',
 };
 const STATUT_LABELS: Record<string, string> = {
-  brouillon: 'Brouillon', emise: 'Ã‰mise', payee: 'PayÃ©', partiellement_payee: 'Part. payÃ©e', annulee: 'AnnulÃ©e',
+  brouillon: 'Brouillon', emise: 'Émise', payee: 'Payé', partiellement_payee: 'Part. payée', annulee: 'Annulée',
 };
 const ITEM_STATUT_LABELS: Record<string, string> = {
-  brouillon: 'En attente', emise: 'Ã‰mis', payee: 'PayÃ©', partiellement_payee: 'Part. payÃ©', annulee: 'AnnulÃ©',
+  brouillon: 'En attente', emise: 'Émis', payee: 'Payé', partiellement_payee: 'Part. payé', annulee: 'Annulé',
 };
 const CATEGORIE_LABELS: Record<string, string> = {
   consultation: 'Consultation', laboratoire: 'Laboratoire', imagerie: 'Imagerie',
-  pharmacie: 'Pharmacie', hospitalisation: 'Hospitalisation', acte: 'Actes mÃ©dicaux', soins: 'Soins infirmiers',
+  pharmacie: 'Pharmacie', hospitalisation: 'Hospitalisation', acte: 'Actes médicaux', soins: 'Soins infirmiers',
 };
 
 export function generateMed24Html(data: InvoicePrintData): string {
@@ -47,7 +47,8 @@ export function generateMed24Html(data: InvoicePrintData): string {
   const email      = structure.email ?? '';
   const lineaire   = structure.lineaire ?? '';
   const agrement   = structure.registration_number ?? '';
-  const taxNum     = structure.tax_number ?? agrement;
+  const ninea      = structure.tax_number ?? '';
+  const taxNum     = ninea || agrement;
   const currency   = structure.currency ?? 'FCFA';
   const logo       = resolveLogoUrl(structure.logo_path);
 
@@ -61,14 +62,14 @@ export function generateMed24Html(data: InvoicePrintData): string {
   const itemStatutLabel = ITEM_STATUT_LABELS[invoice.statut] ?? invoice.statut;
   const modePaiement    = invoice.payments?.[0]?.mode_paiement
     ? (MODE_LABELS[invoice.payments[0].mode_paiement] ?? invoice.payments[0].mode_paiement)
-    : 'â€”';
+    : '—';
 
   const categories = [...new Set((invoice.items ?? []).map(i => i.categorie).filter(Boolean))];
-  const service = categories.map(c => CATEGORIE_LABELS[c!] ?? c).join(', ') || 'â€”';
+  const service = categories.map(c => CATEGORIE_LABELS[c!] ?? c).join(', ') || '—';
 
   const patientName = invoice.patient
     ? `${invoice.patient.first_name} ${invoice.patient.last_name}`.toUpperCase()
-    : 'â€”';
+    : '—';
 
   const itemRows = (invoice.items ?? []).map(item => `
     <tr>
@@ -80,11 +81,12 @@ export function generateMed24Html(data: InvoicePrintData): string {
     </tr>`).join('');
 
   const footerParts = [
-    email && `Email : ${email}`,
-    phone && `Tél mobile : ${phone}`,
-    phoneFixe && `Tél fixe : ${phoneFixe}`,
-    agrement && `Agrément : ${agrement}`,
-  ].filter(Boolean).join(' &nbsp;|&nbsp; ');
+    email && `Email : ${email}`,
+    phone && `Tél mobile : ${phone}`,
+    phoneFixe && `Tél fixe : ${phoneFixe}`,
+    agrement && `Agrément : ${agrement}`,
+    ninea && `NINEA : ${ninea}`,
+  ].filter(Boolean).join('  |  ');
   const footer = `<strong>${esc(name)}</strong>${lineaire ? ` &mdash; <em>${esc(lineaire)}</em>` : ''}<br/>${footerParts}`;
 
   return `<!DOCTYPE html>
@@ -97,12 +99,12 @@ export function generateMed24Html(data: InvoicePrintData): string {
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: Arial, Helvetica, sans-serif; font-size: 11px; color: #111; background: #fff; }
 
-    /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-       FILIGRANE â€” couvre tout le corps (core)
-    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+    /* ═══════════════════════════════════════════
+       FILIGRANE — couvre tout le corps (core)
+    ═══════════════════════════════════════════ */
     .wm {
       position: fixed;
-      /* CentrÃ© verticalement sur la zone core (~40â€“90% de la page) */
+      /* Centré verticalement sur la zone core (~40–90% de la page) */
       top: 42%; left: 50%;
       transform: translate(-50%, -50%);
       width: 75%;          /* large */
@@ -112,9 +114,9 @@ export function generateMed24Html(data: InvoicePrintData): string {
     }
     .wm img { width: 100%; display: block; }
 
-    /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-       MISE EN PAGE GÃ‰NÃ‰RALE
-    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+    /* ═══════════════════════════════════════════
+       MISE EN PAGE GÉNÉRALE
+    ═══════════════════════════════════════════ */
     .page {
       position: relative;
       z-index: 1;
@@ -125,7 +127,7 @@ export function generateMed24Html(data: InvoicePrintData): string {
       padding: 12mm 15mm 24mm;
     }
 
-    /* â”€â”€â”€â”€â”€ HEADER â”€â”€â”€â”€â”€ */
+    /* ───── HEADER ───── */
     .header {
       padding-bottom: 12px;
       margin-bottom: 4px;
@@ -140,10 +142,10 @@ export function generateMed24Html(data: InvoicePrintData): string {
     .header-coords { font-size: 10.5px; line-height: 1.9; }
     .header-date { font-size: 10.5px; white-space: nowrap; padding-top: 2px; text-align: right; }
 
-    /* â”€â”€â”€â”€â”€ META â”€â”€â”€â”€â”€ */
+    /* ───── META ───── */
     .meta { font-size: 10.5px; margin: 7px 0; }
 
-    /* â”€â”€â”€â”€â”€ NUMÃ‰RO FACTURE â”€â”€â”€â”€â”€ */
+    /* ───── NUMÉRO FACTURE ───── */
     .inv-num {
       text-align: center;
       font-size: 15px;
@@ -152,7 +154,7 @@ export function generateMed24Html(data: InvoicePrintData): string {
       margin: 28mm 0 16px;
     }
 
-    /* â”€â”€â”€â”€â”€ BLOC PATIENT (3 colonnes, sans bordure) â”€â”€â”€â”€â”€ */
+    /* ───── BLOC PATIENT (3 colonnes, sans bordure) ───── */
     .patient {
       display: flex;
       margin-bottom: 14px;
@@ -162,10 +164,10 @@ export function generateMed24Html(data: InvoicePrintData): string {
     .p-lbl { font-weight: bold; color: #333; }
     .p-val { font-size: 11.5px; font-weight: bold; margin-bottom: 5px; }
 
-    /* â”€â”€â”€â”€â”€ CORE : espace avant le tableau â”€â”€â”€â”€â”€ */
+    /* ───── CORE : espace avant le tableau ───── */
     .core { flex: 1; }
 
-    /* â”€â”€â”€â”€â”€ TABLEAU â”€â”€â”€â”€â”€ */
+    /* ───── TABLEAU ───── */
     table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
     thead th {
       background: #1a1a1a; color: #fff;
@@ -185,17 +187,17 @@ export function generateMed24Html(data: InvoicePrintData): string {
       border: 1px solid #bbb;
     }
 
-    /* â”€â”€â”€â”€â”€ MONTANT EN LETTRES â”€â”€â”€â”€â”€ */
+    /* ───── MONTANT EN LETTRES ───── */
     .amount-words { font-size: 10.5px; font-style: italic; margin: 11px 0 22px; }
     .amount-words strong { font-style: normal; }
 
-    /* â”€â”€â”€â”€â”€ SIGNATURES â”€â”€â”€â”€â”€ */
+    /* ───── SIGNATURES ───── */
     .sigs { display: flex; justify-content: space-between; margin-top: 8px; }
     .sig { font-size: 10.5px; }
     .sig p { font-weight: bold; margin-bottom: 38px; }
     .sig-line { width: 150px; border-top: 1px solid #333; }
 
-    /* â”€â”€â”€â”€â”€ FOOTER â”€â”€â”€â”€â”€ */
+    /* ───── FOOTER ───── */
     .footer {
       position: fixed; bottom: 10mm; left: 15mm; right: 15mm;
       text-align: center; font-size: 9.5px; color: #555;
@@ -210,14 +212,14 @@ export function generateMed24Html(data: InvoicePrintData): string {
 </head>
 <body>
 
-  <!-- â•â•â• FILIGRANE â•â•â• -->
+  <!-- ═══ FILIGRANE ═══ -->
   ${logo
     ? `<div class="wm"><img src="${logo}" alt="" onerror="this.parentNode.style.display='none'"/></div>`
     : `<!-- pas de logo -->` }
 
   <div class="page">
 
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â• HEADER â•â•â•â•â•â•â•â•â•â•â•â• -->
+    <!-- ════════════ HEADER ════════════ -->
     <div class="header">
       ${logo
         ? `<img class="header-logo" src="${logo}" alt="" onerror="this.style.display='none'"/>`
@@ -225,9 +227,9 @@ export function generateMed24Html(data: InvoicePrintData): string {
       <div class="header-info">
         <div class="header-name">${esc(name)}</div>
         <div class="header-coords">
-          ${phone ? `TÃ©l : ${esc(phone)}<br/>` : ''}
+          ${phone ? `Tél : ${esc(phone)}<br/>` : ''}
           ${email ? `EMAIL : ${esc(email)}<br/>` : ''}
-          ${taxNum ? `NÂ°contribuable : ${esc(taxNum)}` : ''}
+          ${taxNum ? `N°contribuable : ${esc(taxNum)}` : ''}
         </div>
       </div>
       <div class="header-date">
@@ -235,14 +237,14 @@ export function generateMed24Html(data: InvoicePrintData): string {
       </div>
     </div>
 
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â• NUMÃ‰RO FACTURE â•â•â•â•â•â•â•â•â•â•â•â• -->
+    <!-- ════════════ NUMÉRO FACTURE ════════════ -->
     <div class="inv-num">FACTURE : ${esc(invoice.numero)}</div>
 
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â• BLOC PATIENT â•â•â•â•â•â•â•â•â•â•â•â• -->
+    <!-- ════════════ BLOC PATIENT ════════════ -->
     <div class="patient">
       <!-- Col 1 : Nom + Service -->
       <div class="p-col" style="flex:2.2;">
-        <div class="p-lbl">Nom et prÃ©nom :</div>
+        <div class="p-lbl">Nom et prénom :</div>
         <div class="p-val">${esc(patientName)}</div>
         <div class="p-lbl">Service :</div>
         <div>${esc(service)}</div>
@@ -261,14 +263,14 @@ export function generateMed24Html(data: InvoicePrintData): string {
       </div>
     </div>
 
-    <!-- â•â•â•â•â•â•â•â•â•â•â•â• CORE : TABLEAU â•â•â•â•â•â•â•â•â•â•â•â• -->
+    <!-- ════════════ CORE : TABLEAU ════════════ -->
     <div class="core">
       <table>
         <thead>
           <tr>
             <th style="width:11%">Statut</th>
             <th style="width:7%">Qte</th>
-            <th class="left" style="width:46%">DÃ©signation</th>
+            <th class="left" style="width:46%">Désignation</th>
             <th style="width:18%">P.U<br/>(${esc(currency)})</th>
             <th style="width:18%">P.TOTAL<br/>(${esc(currency)})</th>
           </tr>
@@ -282,11 +284,11 @@ export function generateMed24Html(data: InvoicePrintData): string {
             <td class="sum-val">${fmt(resteAPayer)}</td>
           </tr>
           <tr>
-            <td colspan="4" class="sum-lbl">Ticket modÃ©rateur</td>
+            <td colspan="4" class="sum-lbl">Ticket modérateur</td>
             <td class="sum-val">${partAss > 0 ? fmt(partPat) : ''}</td>
           </tr>
           <tr>
-            <td colspan="4" class="sum-lbl">Montant PayÃ©</td>
+            <td colspan="4" class="sum-lbl">Montant Payé</td>
             <td class="sum-val" style="font-weight:bold;">${fmt(totalPaid > 0 ? totalPaid : montantTotal)}</td>
           </tr>
         </tbody>
@@ -294,7 +296,7 @@ export function generateMed24Html(data: InvoicePrintData): string {
 
       <!-- Montant en lettres -->
       <div class="amount-words">
-        ArrÃªtÃ©e la prÃ©sente facture Ã  la somme de :
+        Arrêtée la présente facture à la somme de :
         <strong>${esc(montantEnLettresFCFA(montantTotal))}</strong>
       </div>
 
@@ -313,11 +315,9 @@ export function generateMed24Html(data: InvoicePrintData): string {
 
   </div><!-- /page -->
 
-  <!-- â•â•â•â•â•â•â•â•â•â•â•â• FOOTER â•â•â•â•â•â•â•â•â•â•â•â• -->
+  <!-- ════════════ FOOTER ════════════ -->
   <div class="footer">${footer}</div>
 
 </body>
 </html>`;
 }
-
-
