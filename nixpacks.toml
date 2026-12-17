@@ -35,4 +35,4 @@ cmds = [
 # Migrations appliquées à chaque démarrage, avant le serveur HTTP (voir
 # app/Console/Commands/DeployMigrateCommand.php) : si elles échouent, `&&`
 # empêche l'application de démarrer sur un schéma incomplet.
-cmd = "php artisan deploy:migrate && php artisan serve --host=0.0.0.0 --port=8080"
+cmd = "php artisan deploy:migrate && php artisan storage:link --force && php artisan serve --host=0.0.0.0 --port=8080"
