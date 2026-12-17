@@ -1,4 +1,5 @@
-import {
+﻿import {
+  BadgeInfo,
   BarChart3,
   BedDouble,
   Bell,
@@ -38,13 +39,13 @@ export const navigationSections: NavSection[] = [
       { label: "Tableau de bord", href: "/dashboard", icon: LayoutDashboard },
       { label: "Patients", href: "/patients", icon: Users },
       { label: "Rendez-vous", href: "/rendez-vous", icon: CalendarDays },
-      { label: "Téléconsultation", href: "/teleconsultations", icon: Video, modules: ["teleconsultation"] },
-      { label: "Référencement", href: "/referencement", icon: ArrowRightLeft, modules: ["referrals"] },
+      { label: "TÃ©lÃ©consultation", href: "/teleconsultations", icon: Video, modules: ["teleconsultation"] },
+      { label: "RÃ©fÃ©rencement", href: "/referencement", icon: ArrowRightLeft, modules: ["referrals"] },
       { label: "Consultations", href: "/consultations", icon: Stethoscope },
       { label: "Laboratoire", href: "/laboratoire", icon: FlaskConical, modules: ["laboratoire"] },
       { label: "Imagerie", href: "/imagerie", icon: Scan, modules: ["imagerie"] },
       { label: "Hospitalisation", href: "/hospitalisation", icon: BedDouble, modules: ["hospitalisation"] },
-      { label: "Bloc opératoire", href: "/bloc-operatoire", icon: Syringe, modules: ["bloc_operatoire"] },
+      { label: "Bloc opÃ©ratoire", href: "/bloc-operatoire", icon: Syringe, modules: ["bloc_operatoire"] },
     ],
   },
   {
@@ -52,7 +53,7 @@ export const navigationSections: NavSection[] = [
     items: [
       { label: "Pharmacie", href: "/pharmacie", icon: Pill, modules: ["stock"] },
       { label: "Achats", href: "/achats", icon: ShoppingCart, modules: ["achats"] },
-      { label: "Équipements biomédicaux", href: "/equipements", icon: Wrench, modules: ["biomedical"] },
+      { label: "Ã‰quipements biomÃ©dicaux", href: "/equipements", icon: Wrench, modules: ["biomedical"] },
     ],
   },
   {
@@ -61,15 +62,16 @@ export const navigationSections: NavSection[] = [
       { label: "Facturation", href: "/facturation", icon: Receipt },
       { label: "Caisse", href: "/caisse", icon: Wallet },
       { label: "Assurances / IPM", href: "/assurances", icon: Landmark, modules: ["finance_avancee"] },
-      { label: "Créances", href: "/creances", icon: TrendingDown, modules: ["finance_avancee"] },
+      { label: "CrÃ©ances", href: "/creances", icon: TrendingDown, modules: ["finance_avancee"] },
       { label: "Personnel", href: "/personnel", icon: UserCog, modules: ["rh"] },
       { label: "Comptes utilisateurs", href: "/comptes-utilisateurs", icon: KeyRound },
       { label: "Prescripteurs externes", href: "/prescripteurs-externes", icon: Stethoscope, modules: ["prescripteurs"] },
       { label: "Plannings", href: "/plannings", icon: CalendarClock, modules: ["rh"] },
-      { label: "Congés", href: "/conges", icon: CalendarOff, modules: ["rh"] },
+      { label: "CongÃ©s", href: "/conges", icon: CalendarOff, modules: ["rh"] },
       { label: "Gardes / astreintes", href: "/gardes-astreintes", icon: Siren, modules: ["rh"] },
-      { label: "Qualité & Réclamations", href: "/qualite", icon: ClipboardList, modules: ["qualite", "reclamations"] },
+      { label: "QualitÃ© & RÃ©clamations", href: "/qualite", icon: ClipboardList, modules: ["qualite", "reclamations"] },
       { label: "Structures & sites", href: "/structures", icon: Building2 },
+      { label: "Profil de la structure", href: "/profil", icon: BadgeInfo },
       { label: "Templates de notification", href: "/templates-notification", icon: Bell },
       { label: "Mon abonnement", href: "/mon-abonnement", icon: CreditCard, roles: ["administrateur", "direction"] },
     ],
@@ -79,7 +81,8 @@ export const navigationSections: NavSection[] = [
     items: [
       { label: "Rapports", href: "/rapports", icon: BarChart3 },
       { label: "Audit", href: "/audit", icon: ShieldCheck },
-      { label: "Paramètres", href: "/parametres", icon: Settings },
+      { label: "ParamÃ¨tres", href: "/parametres", icon: Settings },
     ],
   },
 ];
+

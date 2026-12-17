@@ -1,5 +1,4 @@
-﻿import { BedDouble, Building2, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+﻿import { BedDouble, Building2, Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState, type FormEvent, type MouseEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -387,7 +386,6 @@ function WardsSection({ canManage }: { canManage: boolean }) {
 
 export function StructuresPage() {
   const { hasPermission, hasModule } = useAuth();
-  const navigate = useNavigate();
   const structureQuery = useStructure();
   const canEditStructure = hasPermission("structures.update");
   const canManageSites = hasPermission("sites.create") || hasPermission("sites.update") || hasPermission("sites.delete");
@@ -396,12 +394,8 @@ export function StructuresPage() {
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader>
           <CardTitle>Structure</CardTitle>
-          <Button variant="secondary" size="sm" onClick={() => navigate("/structures/profil")}>
-            <ExternalLink size={14} />
-            Logo & Profil
-          </Button>
         </CardHeader>
         <CardContent>
           {structureQuery.isError ? (
@@ -419,6 +413,8 @@ export function StructuresPage() {
     </div>
   );
 }
+
+
 
 
 

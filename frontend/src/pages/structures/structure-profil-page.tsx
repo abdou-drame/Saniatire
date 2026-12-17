@@ -1,6 +1,5 @@
-import { ImagePlus, ArrowLeft } from "lucide-react";
+﻿import { ImagePlus } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorState } from "@/components/ui/error-state";
@@ -54,7 +53,7 @@ function LogoSection({ structure, canEdit }: { structure: Structure; canEdit: bo
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm text-text-muted">
-          Ce logo s'affichera en en-tête et en filigrane sur vos factures imprimées. Format recommandé : PNG transparent, carré.
+          Ce logo s'affichera en en-tÃªte et en filigrane sur vos factures imprimÃ©es. Format recommandÃ© : PNG transparent, carrÃ©.
         </p>
 
         <div className="flex items-center gap-6">
@@ -87,12 +86,12 @@ function LogoSection({ structure, canEdit }: { structure: Structure; canEdit: bo
                   disabled={uploadLogo.isPending}
                 >
                   <ImagePlus size={14} />
-                  {uploadLogo.isPending ? "Envoi en cours…" : currentUrl ? "Changer le logo" : "Ajouter un logo"}
+                  {uploadLogo.isPending ? "Envoi en coursâ€¦" : currentUrl ? "Changer le logo" : "Ajouter un logo"}
                 </Button>
               </>
             )}
             {uploadSuccess && (
-              <p className="text-xs text-success">Logo mis à jour.</p>
+              <p className="text-xs text-success">Logo mis Ã  jour.</p>
             )}
             {uploadError && (
               <p className="text-xs text-danger">{uploadError}</p>
@@ -160,12 +159,12 @@ function ProfilForm({ structure, canEdit }: { structure: Structure; canEdit: boo
       )}
       {submitSuccess && (
         <p className="rounded-md border border-success/30 bg-success/5 px-3 py-2 text-sm text-success">
-          Profil mis à jour.
+          Profil mis Ã  jour.
         </p>
       )}
 
       <div>
-        <Label htmlFor="profil-registration">Numéro d'agrément</Label>
+        <Label htmlFor="profil-registration">NumÃ©ro d'agrÃ©ment</Label>
         <Input
           id="profil-registration"
           value={registrationNumber}
@@ -177,20 +176,20 @@ function ProfilForm({ structure, canEdit }: { structure: Structure; canEdit: boo
       </div>
 
       <div>
-        <Label htmlFor="profil-lineaire">Accroche / Linéaire</Label>
+        <Label htmlFor="profil-lineaire">Accroche / LinÃ©aire</Label>
         <Input
           id="profil-lineaire"
           value={lineaire}
           onChange={(e) => setLineaire(e.target.value)}
           disabled={!canEdit}
-          placeholder="ex. Votre santé, notre priorité"
+          placeholder="ex. Votre santÃ©, notre prioritÃ©"
         />
-        <p className="mt-1 text-xs text-text-muted">Slogan ou accroche affiché sous le nom sur les factures.</p>
+        <p className="mt-1 text-xs text-text-muted">Slogan ou accroche affichÃ© sous le nom sur les factures.</p>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <Label htmlFor="profil-phone-mobile">Téléphone mobile</Label>
+          <Label htmlFor="profil-phone-mobile">TÃ©lÃ©phone mobile</Label>
           <Input
             id="profil-phone-mobile"
             value={phoneMobile}
@@ -200,7 +199,7 @@ function ProfilForm({ structure, canEdit }: { structure: Structure; canEdit: boo
           />
         </div>
         <div>
-          <Label htmlFor="profil-phone-fixe">Téléphone fixe</Label>
+          <Label htmlFor="profil-phone-fixe">TÃ©lÃ©phone fixe</Label>
           <Input
             id="profil-phone-fixe"
             value={phoneFixe}
@@ -243,19 +242,12 @@ function ProfilForm({ structure, canEdit }: { structure: Structure; canEdit: boo
 
 export function StructureProfilPage() {
   const { hasPermission } = useAuth();
-  const navigate = useNavigate();
   const structureQuery = useStructure();
   const canEdit = hasPermission("structures.update");
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <Button variant="ghost" size="sm" onClick={() => navigate("/structures")}>
-          <ArrowLeft size={16} />
-          Retour
-        </Button>
-        <h1 className="text-xl font-semibold">Profil de la structure</h1>
-      </div>
+      <h1 className="text-xl font-semibold">Profil de la structure</h1>
 
       {structureQuery.isError ? (
         <ErrorState message={apiErrorMessage(structureQuery.error)} onRetry={() => structureQuery.refetch()} />
@@ -270,7 +262,7 @@ export function StructureProfilPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Coordonnées & identité</CardTitle>
+              <CardTitle>CoordonnÃ©es & identitÃ©</CardTitle>
             </CardHeader>
             <CardContent>
               <ProfilForm structure={structureQuery.data} canEdit={canEdit} />
@@ -281,3 +273,4 @@ export function StructureProfilPage() {
     </div>
   );
 }
+

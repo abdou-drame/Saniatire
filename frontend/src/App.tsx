@@ -437,7 +437,7 @@ export default function App() {
           <Route path="/gardes-astreintes" element={<GardesAstreintesRoute />} />
           <Route path="/qualite" element={<QualiteRoute />} />
           <Route path="/structures" element={<StructuresRoute />} />
-          <Route path="/structures/profil" element={<StructureProfilRoute />} />
+          <Route path="/profil" element={<StructureProfilRoute />} />
           <Route path="/rapports" element={<DirectionRoute />} />
           <Route path="/audit" element={<AuditRoute />} />
           <Route path="/parametres" element={<SettingsPage />} />
@@ -531,5 +531,6 @@ export default function App() {
     </Routes>
   );
 }
+
 
 
