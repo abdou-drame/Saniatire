@@ -1,4 +1,4 @@
-export interface Paginated<T> {
+﻿export interface Paginated<T> {
   data: T[];
   meta: {
     current_page: number;
@@ -47,7 +47,7 @@ export interface AuthenticatedUser {
   sites: Site[];
   structure_name?: string | null;
   subscription?: SubscriptionStatus;
-  /** Clés des modules actifs de la structure, calculées par le backend (ModuleCatalog). */
+  /** ClÃ©s des modules actifs de la structure, calculÃ©es par le backend (ModuleCatalog). */
   modules?: string[];
 }
 
@@ -55,9 +55,9 @@ export type SubscriptionStateCode = "essai_ou_actif" | "en_grace" | "lecture_seu
 export type SubscriptionPeriodStatus = "essai" | "active" | "suspendue" | "resiliee";
 
 /**
- * État d'abonnement calculé par le backend (SubscriptionState) et exposé
+ * Ã‰tat d'abonnement calculÃ© par le backend (SubscriptionState) et exposÃ©
  * par /auth/me. Le frontend n'en recalcule rien : `alert` dit s'il faut
- * afficher la bannière à CET utilisateur, `message` en donne le texte.
+ * afficher la banniÃ¨re Ã  CET utilisateur, `message` en donne le texte.
  */
 export interface SubscriptionStatus {
   state: SubscriptionStateCode;
@@ -68,7 +68,7 @@ export interface SubscriptionStatus {
   status: SubscriptionPeriodStatus | null;
   ends_at: string | null;
   grace_ends_at: string | null;
-  /** Bouton « Payer maintenant » de la bannière : décidé par le backend (rôle, formule payable en ligne). */
+  /** Bouton Â« Payer maintenant Â» de la banniÃ¨re : dÃ©cidÃ© par le backend (rÃ´le, formule payable en ligne). */
   can_pay_online?: boolean;
 }
 
@@ -97,7 +97,7 @@ export interface Subscription {
 export type BillingPeriod = "monthly" | "annual";
 export type PaymentTransactionStatus = "en_attente" | "complete" | "echoue" | "annule";
 
-/** Session de paiement DexPay (PaymentTransactionResource) ; la période n'est créée que par le webhook. */
+/** Session de paiement DexPay (PaymentTransactionResource) ; la pÃ©riode n'est crÃ©Ã©e que par le webhook. */
 export interface PaymentTransaction {
   id: number;
   reference: string;
@@ -115,10 +115,10 @@ export interface PaymentTransaction {
 }
 
 /**
- * Forme complète de UserResource — utilisée par l'écran de gestion des
- * comptes (liste/édition), distincte de AuthenticatedUser (le compte
- * courant) et de StaffUser (répertoire minimal id/nom/rôles utilisé pour
- * résoudre des références ailleurs dans l'app).
+ * Forme complÃ¨te de UserResource â€” utilisÃ©e par l'Ã©cran de gestion des
+ * comptes (liste/Ã©dition), distincte de AuthenticatedUser (le compte
+ * courant) et de StaffUser (rÃ©pertoire minimal id/nom/rÃ´les utilisÃ© pour
+ * rÃ©soudre des rÃ©fÃ©rences ailleurs dans l'app).
  */
 export interface UserAccount {
   id: number;
@@ -281,7 +281,7 @@ export interface Appointment {
   reason: string | null;
   status: AppointmentStatus;
   is_recurring: boolean;
-  /** Salle vidéo de la téléconsultation liée (portail patient uniquement). */
+  /** Salle vidÃ©o de la tÃ©lÃ©consultation liÃ©e (portail patient uniquement). */
   lien_teleconsultation?: string | null;
   created_at: string;
   updated_at: string;
@@ -431,7 +431,7 @@ export interface PatientUser {
   portal_activated_at: string | null;
   created_at: string;
   updated_at: string;
-  /** Modules actifs de la structure, renvoyés à la connexion et par /me. */
+  /** Modules actifs de la structure, renvoyÃ©s Ã  la connexion et par /me. */
   modules?: string[];
 }
 
@@ -492,7 +492,7 @@ export interface Invoice {
   site?: { id: number; name: string } | null;
   items?: InvoiceItem[];
   payments?: Payment[];
-  /** Présent uniquement quand payments sont chargés — solde calculé par le serveur. */
+  /** PrÃ©sent uniquement quand payments sont chargÃ©s â€” solde calculÃ© par le serveur. */
   solde?: number;
   created_at: string;
   updated_at: string;
@@ -683,7 +683,7 @@ export interface PrescriberUser {
   portal_activated_at: string | null;
   created_at: string;
   updated_at: string;
-  /** Modules actifs de la structure, renvoyés à la connexion et par /me. */
+  /** Modules actifs de la structure, renvoyÃ©s Ã  la connexion et par /me. */
   modules?: string[];
 }
 
@@ -1507,12 +1507,12 @@ export interface StructureDirectoryEntry {
 }
 
 /**
- * `GET /audit-logs` renvoie chaque entrée déjà mappée via `->through()` dans
- * AuditLogController — pas une Resource. `properties` suit le comportement
- * par défaut de spatie/laravel-activitylog (`logOnlyDirty()->logFillable()`) :
- * seulement `{attributes}` à la création, `{attributes, old}` en modification.
- * Traité comme un objet libre, jamais une forme plus précise. `causer_id`
- * est `null` pour une action système (pas d'utilisateur authentifié).
+ * `GET /audit-logs` renvoie chaque entrÃ©e dÃ©jÃ  mappÃ©e via `->through()` dans
+ * AuditLogController â€” pas une Resource. `properties` suit le comportement
+ * par dÃ©faut de spatie/laravel-activitylog (`logOnlyDirty()->logFillable()`) :
+ * seulement `{attributes}` Ã  la crÃ©ation, `{attributes, old}` en modification.
+ * TraitÃ© comme un objet libre, jamais une forme plus prÃ©cise. `causer_id`
+ * est `null` pour une action systÃ¨me (pas d'utilisateur authentifiÃ©).
  */
 export interface AuditLogEntry {
   id: number;
@@ -1528,9 +1528,9 @@ export interface AuditLogEntry {
 }
 
 /**
- * Forme du paginator Laravel brut (`->paginate()` sérialisé sans Resource) —
+ * Forme du paginator Laravel brut (`->paginate()` sÃ©rialisÃ© sans Resource) â€”
  * volontairement distincte de `Paginated<T>` ci-dessus (forme `{data, meta,
- * links}` des endpoints ::collection classiques). Ne pas réutiliser
+ * links}` des endpoints ::collection classiques). Ne pas rÃ©utiliser
  * `Paginated<T>` ici : les deux formes JSON ne sont pas interchangeables.
  */
 export interface AuditLogPage {
@@ -1570,9 +1570,9 @@ export interface NotificationLog {
 }
 
 /**
- * Compte de l'administrateur de plateforme (guard `platform`) — distinct de
+ * Compte de l'administrateur de plateforme (guard `platform`) â€” distinct de
  * AuthenticatedUser/UserAccount (guard `sanctum`), pas de structure_id, pas
- * de rôles/permissions Spatie : un seul type d'acteur possible sur ce guard.
+ * de rÃ´les/permissions Spatie : un seul type d'acteur possible sur ce guard.
  */
 export interface PlatformAdmin {
   id: number;
@@ -1589,7 +1589,7 @@ export type StructureType =
   | "polyclinique"
   | "groupe_sante";
 
-/** Forme complète de StructureResource — gérée exclusivement par l'espace plateforme. */
+/** Forme complÃ¨te de StructureResource â€” gÃ©rÃ©e exclusivement par l'espace plateforme. */
 export interface Structure {
   id: number;
   code: string;
@@ -1601,24 +1601,26 @@ export interface Structure {
   city: string | null;
   country: string | null;
   phone: string | null;
+  phone_fixe: string | null;
   email: string | null;
   opening_hours: Record<string, unknown> | null;
   registration_number: string | null;
+  lineaire: string | null;
   tax_number: string | null;
   color_primary: string | null;
   color_secondary: string | null;
   currency: string | null;
   locale: string | null;
   is_active: boolean;
-  /** Renseigné quand la plateforme a archivé la structure (consultation seule). */
+  /** RenseignÃ© quand la plateforme a archivÃ© la structure (consultation seule). */
   archived_at?: string | null;
   created_at: string;
   updated_at: string;
 }
 
 /**
- * Entrée du catalogue renvoyé par la plateforme (ModuleCatalog) : socle
- * toujours actif et non désactivable, premium actif sauf coupure explicite.
+ * EntrÃ©e du catalogue renvoyÃ© par la plateforme (ModuleCatalog) : socle
+ * toujours actif et non dÃ©sactivable, premium actif sauf coupure explicite.
  */
 export interface StructureModule {
   module: string;
@@ -1630,10 +1632,10 @@ export interface StructureModule {
 }
 
 /**
- * Forme exacte de UserResource telle que renvoyée par
+ * Forme exacte de UserResource telle que renvoyÃ©e par
  * PlatformStructureController::store() : `roles`/`sites` proviennent de
- * relations non chargées (`whenLoaded`) et sont donc absentes du JSON — ne
- * pas réutiliser AuthenticatedUser ici, qui les déclare requises.
+ * relations non chargÃ©es (`whenLoaded`) et sont donc absentes du JSON â€” ne
+ * pas rÃ©utiliser AuthenticatedUser ici, qui les dÃ©clare requises.
  */
 export interface PlatformCreatedAdminAccount {
   id: number;
@@ -1655,9 +1657,9 @@ export interface PlatformCreatedAdminAccount {
 }
 
 /**
- * Réponse de POST /platform/structures : `admin_generated_password` n'existe
- * que dans cette réponse — aucun endpoint ne le restitue ensuite. Ne jamais
- * persister ce champ au-delà de l'état local du composant qui l'affiche.
+ * RÃ©ponse de POST /platform/structures : `admin_generated_password` n'existe
+ * que dans cette rÃ©ponse â€” aucun endpoint ne le restitue ensuite. Ne jamais
+ * persister ce champ au-delÃ  de l'Ã©tat local du composant qui l'affiche.
  */
 export interface CreateStructureResponse {
   structure: Structure;
@@ -1667,8 +1669,8 @@ export interface CreateStructureResponse {
 }
 
 /**
- * Compte du personnel d'une structure tel que géré par la plateforme
- * (administrateurs : création, désactivation, déblocage, réinitialisation).
+ * Compte du personnel d'une structure tel que gÃ©rÃ© par la plateforme
+ * (administrateurs : crÃ©ation, dÃ©sactivation, dÃ©blocage, rÃ©initialisation).
  */
 export interface PlatformStaffUser {
   id: number;
@@ -1685,8 +1687,8 @@ export interface PlatformStaffUser {
 }
 
 /**
- * Réponse de création / réinitialisation : `generated_password` n'existe que
- * dans cette réponse. Ne jamais le persister au-delà de l'état local du
+ * RÃ©ponse de crÃ©ation / rÃ©initialisation : `generated_password` n'existe que
+ * dans cette rÃ©ponse. Ne jamais le persister au-delÃ  de l'Ã©tat local du
  * composant qui l'affiche.
  */
 export interface PlatformStaffUserWithPassword {
@@ -1696,10 +1698,10 @@ export interface PlatformStaffUserWithPassword {
 }
 
 /**
- * `GET /platform/audit-logs` : même patron que AuditLogEntry/AuditLogPage
- * mais sans `log_name`/`event` (toujours 'administration_plateforme', déjà
- * filtré côté serveur) et avec `structure_id` (la structure concernée par
- * l'action, pas celle de l'acteur — PlatformAdmin n'en a pas).
+ * `GET /platform/audit-logs` : mÃªme patron que AuditLogEntry/AuditLogPage
+ * mais sans `log_name`/`event` (toujours 'administration_plateforme', dÃ©jÃ 
+ * filtrÃ© cÃ´tÃ© serveur) et avec `structure_id` (la structure concernÃ©e par
+ * l'action, pas celle de l'acteur â€” PlatformAdmin n'en a pas).
  */
 export interface PlatformAuditLogEntry {
   id: number;
@@ -1724,7 +1726,7 @@ export interface PlatformAuditLogPage {
 }
 
 /**
- * Livraison D — `GET /platform/structures/{id}/users` (paginator `{data, meta,
+ * Livraison D â€” `GET /platform/structures/{id}/users` (paginator `{data, meta,
  * links}`) : vue en lecture seule du personnel d'une structure. Les actions
  * restent sur la carte Administrateurs.
  */
@@ -1741,7 +1743,7 @@ export interface PlatformStructureUser {
 }
 
 /**
- * `GET /platform/structures/{id}/activity?days=N` : uniquement des compteurs —
+ * `GET /platform/structures/{id}/activity?days=N` : uniquement des compteurs â€”
  * jamais le contenu du journal d'audit de la structure.
  */
 export interface PlatformStructureActivity {
@@ -1764,7 +1766,7 @@ export interface PlatformStatsStructure {
   consultations_per_month: { month: string; count: number }[];
 }
 
-/** `GET /platform/stats` : `months` = 6 mois "YYYY-MM", du plus ancien au plus récent. */
+/** `GET /platform/stats` : `months` = 6 mois "YYYY-MM", du plus ancien au plus rÃ©cent. */
 export interface PlatformStats {
   months: string[];
   totals: {
@@ -1785,12 +1787,12 @@ export interface MySubscriptionPeriod {
   grace_ends_at: string;
 }
 
-/** Écran « Mon abonnement » (GET /subscription), réservé à l'administrateur et à la direction. */
+/** Ã‰cran Â« Mon abonnement Â» (GET /subscription), rÃ©servÃ© Ã  l'administrateur et Ã  la direction. */
 export interface MySubscription {
   state: SubscriptionStateCode;
   read_only: boolean;
   current: MySubscriptionPeriod | null;
-  /** Période déjà payée qui n'a pas encore commencé (paiement anticipé). */
+  /** PÃ©riode dÃ©jÃ  payÃ©e qui n'a pas encore commencÃ© (paiement anticipÃ©). */
   upcoming: MySubscriptionPeriod | null;
   renewal: {
     plan_name: string;
@@ -1804,3 +1806,4 @@ export interface MySubscription {
   unavailable_reason: string | null;
   payments: PaymentTransaction[];
 }
+

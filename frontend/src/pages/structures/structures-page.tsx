@@ -1,5 +1,6 @@
-import { BedDouble, Building2, ImagePlus, Pencil, Plus, Trash2 } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
+﻿import { BedDouble, Building2, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useEffect, useState, type FormEvent, type MouseEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,7 +14,7 @@ import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/loading-state";
 import { useAuth } from "@/hooks/use-auth";
 import { useDeleteSite, useSites } from "@/hooks/use-sites";
-import { useStructure, useUpdateStructure, useUploadStructureLogo } from "@/hooks/use-structure";
+import { useStructure, useUpdateStructure } from "@/hooks/use-structure";
 import { useWardsWithBeds } from "@/hooks/use-hospitalizations";
 import { apiErrorMessage } from "@/lib/api-error";
 import { SiteFormDialog } from "@/pages/structures/site-form-dialog";
@@ -23,12 +24,12 @@ import type { Site, Structure, StructureType, Ward } from "@/types/api";
 
 const STRUCTURE_TYPE_LABEL: Record<StructureType, string> = {
   cabinet: "Cabinet",
-  centre_specialise: "Centre spécialisé",
+  centre_specialise: "Centre spÃ©cialisÃ©",
   laboratoire: "Laboratoire",
   imagerie: "Imagerie",
   clinique: "Clinique",
   polyclinique: "Polyclinique",
-  groupe_sante: "Groupe de santé",
+  groupe_sante: "Groupe de santÃ©",
 };
 
 const STRUCTURE_TYPE_VALUES: StructureType[] = [
@@ -109,7 +110,7 @@ function StructureForm({ structure, canEdit }: { structure: Structure; canEdit: 
       )}
       {submitSuccess && (
         <p className="rounded-md border border-success/30 bg-success/5 px-3 py-2 text-sm text-success">
-          Structure mise à jour.
+          Structure mise Ã  jour.
         </p>
       )}
 
@@ -161,7 +162,7 @@ function StructureForm({ structure, canEdit }: { structure: Structure; canEdit: 
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <Label htmlFor="structure-phone">Téléphone</Label>
+          <Label htmlFor="structure-phone">TÃ©lÃ©phone</Label>
           <Input id="structure-phone" value={phone} onChange={(e) => setPhone(e.target.value)} disabled={!canEdit} />
         </div>
         <div>
@@ -181,99 +182,6 @@ function StructureForm({ structure, canEdit }: { structure: Structure; canEdit: 
   );
 }
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL?.replace(/\/api$/, "") ?? (import.meta.env.PROD ? "https://api.salihahealth.com" : "http://127.0.0.1:8000");
-
-function logoUrl(path: string | null | undefined): string | null {
-  if (!path) return null;
-  if (path.startsWith("http")) return path;
-  return `${API_BASE}/storage/${path}`;
-}
-
-function LogoSection({ structure, canEdit }: { structure: Structure; canEdit: boolean }) {
-  const uploadLogo = useUploadStructureLogo();
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [preview, setPreview] = useState<string | null>(null);
-  const [uploadError, setUploadError] = useState<string | null>(null);
-  const [uploadSuccess, setUploadSuccess] = useState(false);
-
-  const currentUrl = logoUrl(structure.logo_path);
-
-  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setPreview(URL.createObjectURL(file));
-    setUploadError(null);
-    setUploadSuccess(false);
-    uploadLogo.mutate(file, {
-      onSuccess: () => {
-        setUploadSuccess(true);
-        setPreview(null);
-      },
-      onError: (err) => setUploadError(apiErrorMessage(err)),
-    });
-    // reset input so same file can be re-selected
-    e.target.value = "";
-  }
-
-  const displayUrl = preview ?? currentUrl;
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Logo / Filigrane factures</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <p className="text-sm text-text-muted">
-          Ce logo s'affichera en en-tête et en filigrane sur vos factures imprimées. Format recommandé : PNG transparent, carré.
-        </p>
-
-        <div className="flex items-center gap-6">
-          {displayUrl ? (
-            <img
-              src={displayUrl}
-              alt="Logo structure"
-              className="h-24 w-24 rounded-md border border-border object-contain bg-surface-hover p-1"
-            />
-          ) : (
-            <div className="flex h-24 w-24 items-center justify-center rounded-md border border-dashed border-border bg-surface-hover text-text-subtle">
-              <ImagePlus size={28} />
-            </div>
-          )}
-
-          <div className="space-y-2">
-            {canEdit && (
-              <>
-                <input
-                  ref={fileRef}
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp,image/svg+xml"
-                  className="hidden"
-                  onChange={handleFileChange}
-                />
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => fileRef.current?.click()}
-                  disabled={uploadLogo.isPending}
-                >
-                  <ImagePlus size={14} />
-                  {uploadLogo.isPending ? "Envoi en cours…" : currentUrl ? "Changer le logo" : "Ajouter un logo"}
-                </Button>
-              </>
-            )}
-            {uploadSuccess && (
-              <p className="text-xs text-success">Logo mis à jour.</p>
-            )}
-            {uploadError && (
-              <p className="text-xs text-danger">{uploadError}</p>
-            )}
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
 function SitesSection({ canManage }: { canManage: boolean }) {
   const sitesQuery = useSites();
   const deleteSite = useDeleteSite();
@@ -284,8 +192,8 @@ function SitesSection({ canManage }: { canManage: boolean }) {
 
   const columns: DataTableColumn<Site>[] = [
     { key: "name", header: "Nom", accessor: (row) => row.name },
-    { key: "city", header: "Ville", accessor: (row) => row.city ?? "—" },
-    { key: "phone", header: "Téléphone", accessor: (row) => row.phone ?? "—" },
+    { key: "city", header: "Ville", accessor: (row) => row.city ?? "â€”" },
+    { key: "phone", header: "TÃ©lÃ©phone", accessor: (row) => row.phone ?? "â€”" },
     {
       key: "is_active",
       header: "Statut",
@@ -364,7 +272,7 @@ function SitesSection({ canManage }: { canManage: boolean }) {
             data={sitesQuery.data ?? []}
             rowKey={(row) => row.id}
             isLoading={sitesQuery.isLoading}
-            emptyState={<EmptyState icon={Building2} title="Aucun site" description="Créez le premier site de votre structure." />}
+            emptyState={<EmptyState icon={Building2} title="Aucun site" description="CrÃ©ez le premier site de votre structure." />}
           />
         )}
 
@@ -377,7 +285,7 @@ function SitesSection({ canManage }: { canManage: boolean }) {
         open={Boolean(siteToDelete)}
         onOpenChange={(open) => !open && setSiteToDelete(null)}
         title="Supprimer ce site ?"
-        description={`Le site « ${siteToDelete?.name} » sera définitivement supprimé.`}
+        description={`Le site Â« ${siteToDelete?.name} Â» sera dÃ©finitivement supprimÃ©.`}
         confirmLabel="Supprimer"
         isPending={deleteSite.isPending}
         onConfirm={handleDelete}
@@ -393,7 +301,7 @@ function WardsSection({ canManage }: { canManage: boolean }) {
   const [editingWard, setEditingWard] = useState<Ward | null>(null);
   const [bedsWard, setBedsWard] = useState<Ward | null>(null);
 
-  const siteName = (siteId: number) => sitesQuery.data?.find((s) => s.id === siteId)?.name ?? "—";
+  const siteName = (siteId: number) => sitesQuery.data?.find((s) => s.id === siteId)?.name ?? "â€”";
 
   const columns: DataTableColumn<Ward>[] = [
     { key: "name", header: "Service", accessor: (row) => row.name },
@@ -464,7 +372,7 @@ function WardsSection({ canManage }: { canManage: boolean }) {
               <EmptyState
                 icon={BedDouble}
                 title="Aucun service"
-                description="Créez le premier service d'hospitalisation de votre structure."
+                description="CrÃ©ez le premier service d'hospitalisation de votre structure."
               />
             }
           />
@@ -479,6 +387,7 @@ function WardsSection({ canManage }: { canManage: boolean }) {
 
 export function StructuresPage() {
   const { hasPermission, hasModule } = useAuth();
+  const navigate = useNavigate();
   const structureQuery = useStructure();
   const canEditStructure = hasPermission("structures.update");
   const canManageSites = hasPermission("sites.create") || hasPermission("sites.update") || hasPermission("sites.delete");
@@ -487,8 +396,12 @@ export function StructuresPage() {
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader>
+        <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>Structure</CardTitle>
+          <Button variant="secondary" size="sm" onClick={() => navigate("/structures/profil")}>
+            <ExternalLink size={14} />
+            Logo & Profil
+          </Button>
         </CardHeader>
         <CardContent>
           {structureQuery.isError ? (
@@ -501,11 +414,11 @@ export function StructuresPage() {
         </CardContent>
       </Card>
 
-      {structureQuery.data && (
-        <LogoSection structure={structureQuery.data} canEdit={canEditStructure} />
-      )}
       {hasPermission("sites.view") && <SitesSection canManage={canManageSites} />}
       {hasModule("hospitalisation") && hasPermission("hospitalisation.view") && <WardsSection canManage={canManageWards} />}
     </div>
   );
 }
+
+
+

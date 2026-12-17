@@ -48,9 +48,11 @@ export interface UpdateStructureInput {
   city?: string | null;
   country?: string | null;
   phone?: string | null;
+  phone_fixe?: string | null;
   email?: string | null;
   opening_hours?: Record<string, unknown> | null;
   registration_number?: string | null;
+  lineaire?: string | null;
   tax_number?: string | null;
   color_primary?: string | null;
   color_secondary?: string | null;
