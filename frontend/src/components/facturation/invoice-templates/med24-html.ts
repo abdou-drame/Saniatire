@@ -97,7 +97,7 @@ export function generateMed24Html(data: InvoicePrintData): string {
   <style>
     @page { size: A4 portrait; margin: 0; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: Arial, Helvetica, sans-serif; font-size: 11px; color: #111; background: #fff; }
+    body { font-family: Arial, Helvetica, sans-serif; font-size: 11.5px; color: #111; background: #fff; }
 
     /* ═══════════════════════════════════════════
        FILIGRANE — couvre tout le corps (core)
@@ -138,17 +138,17 @@ export function generateMed24Html(data: InvoicePrintData): string {
     .header-logo { width: 84px; min-width: 84px; height: 84px; object-fit: contain; }
     .header-logo-ph { width: 84px; min-width: 84px; }
     .header-info { flex: 1; text-align: center; }
-    .header-name { font-size: 22px; font-weight: 900; line-height: 1.1; margin-bottom: 5px; }
-    .header-coords { font-size: 10.5px; line-height: 1.9; }
-    .header-date { font-size: 10.5px; white-space: nowrap; padding-top: 2px; text-align: right; }
+    .header-name { font-size: 23px; font-weight: 900; line-height: 1.1; margin-bottom: 5px; }
+    .header-coords { font-size: 11px; line-height: 1.9; }
+    .header-date { font-size: 11px; white-space: nowrap; padding-top: 2px; text-align: right; }
 
     /* ───── META ───── */
-    .meta { font-size: 10.5px; margin: 7px 0; }
+    .meta { font-size: 11px; margin: 7px 0; }
 
     /* ───── NUMÉRO FACTURE ───── */
     .inv-num {
       text-align: center;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: bold;
       letter-spacing: 0.5px;
       margin: 28mm 0 16px;
@@ -158,17 +158,17 @@ export function generateMed24Html(data: InvoicePrintData): string {
     .patient {
       display: flex;
       margin-bottom: 14px;
-      font-size: 10.5px;
+      font-size: 11px;
     }
     .p-col { }
     .p-lbl { font-weight: bold; color: #333; }
-    .p-val { font-size: 11.5px; font-weight: bold; margin-bottom: 5px; }
+    .p-val { font-size: 12px; font-weight: bold; margin-bottom: 5px; }
 
     /* ───── CORE : espace avant le tableau ───── */
     .core { flex: 1; }
 
     /* ───── TABLEAU ───── */
-    table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
     thead th {
       background: #1a1a1a; color: #fff;
       padding: 6px 7px; border: 1px solid #111;
@@ -188,19 +188,19 @@ export function generateMed24Html(data: InvoicePrintData): string {
     }
 
     /* ───── MONTANT EN LETTRES ───── */
-    .amount-words { font-size: 10.5px; font-style: italic; margin: 11px 0 22px; }
+    .amount-words { font-size: 11px; font-style: italic; margin: 11px 0 22px; }
     .amount-words strong { font-style: normal; }
 
     /* ───── SIGNATURES ───── */
     .sigs { display: flex; justify-content: space-between; margin-top: 8px; }
-    .sig { font-size: 10.5px; }
+    .sig { font-size: 11px; }
     .sig p { font-weight: bold; margin-bottom: 38px; }
     .sig-line { width: 150px; border-top: 1px solid #333; }
 
     /* ───── FOOTER ───── */
     .footer {
       position: fixed; bottom: 10mm; left: 15mm; right: 15mm;
-      text-align: center; font-size: 9.5px; color: #555;
+      text-align: center; font-size: 10px; color: #555;
       border-top: 1px solid #ccc; padding-top: 4px;
     }
 
