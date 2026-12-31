@@ -22,9 +22,11 @@ class BillingService
      */
     public function recordService(Billable $model): ?BillableItem
     {
-        $tariff = ServiceTariff::where('code', $model->billingTariffCode())
-            ->where('actif', true)
-            ->first();
+        $tariff = ($model instanceof HasChosenTariff ? $model->chosenTariff() : null)
+            ?? ServiceTariff::where('code', $model->billingTariffCode())
+                ->where('structure_id', $model->billingStructureId())
+                ->where('actif', true)
+                ->first();
 
         $quantite = max(1, $model->billingQuantite());
 

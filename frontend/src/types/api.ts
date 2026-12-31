@@ -240,6 +240,7 @@ export interface Consultation {
   practitioner_id: number;
   site_id: number;
   appointment_id: number | null;
+  service_tariff_id?: number | null;
   specialty_type: string | null;
   specialty: unknown;
   reason: string;
@@ -510,6 +511,20 @@ export interface ServiceTariff {
   updated_at: string;
 }
 
+export interface PerformedAct {
+  id: number;
+  patient_id: number;
+  service_tariff_id: number;
+  libelle: string;
+  quantite: number;
+  notes: string | null;
+  performed_at: string;
+  cancelled_at: string | null;
+  performer_label: string | null;
+  montant_total: number | null;
+  billing_statut: BillableItemStatut | null;
+}
+
 export type QuoteStatut = "brouillon" | "emis" | "converti" | "expire" | "annule";
 
 export interface QuoteItem {
@@ -744,6 +759,9 @@ export interface LabOrderItem {
   id: number;
   lab_order_id: number;
   status: string;
+  service_tariff_id?: number | null;
+  /** Nom à afficher, quelle que soit l'origine de l'analyse (grille ou LOINC). */
+  label?: string | null;
   loinc_code: PrescriberLoincCode | null;
   result: LabResult | null;
 }

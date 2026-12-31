@@ -3,8 +3,10 @@
 namespace App\Domain\Consultation\Models;
 
 use App\Domain\Appointment\Models\Appointment;
+use App\Domain\Facturation\Models\ServiceTariff;
 use App\Domain\Patient\Models\Patient;
 use App\Domain\Shared\Billing\Billable;
+use App\Domain\Shared\Billing\HasChosenTariff;
 use App\Domain\Shared\Tenancy\BelongsToTenant;
 use App\Domain\Structure\Models\Site;
 use App\Domain\User\Models\User;
@@ -31,7 +33,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * that specific key to a real column at that point; don't build a generic
  * EAV table pre-emptively for parameters that don't exist yet.
  */
-class Consultation extends Model implements Billable
+class Consultation extends Model implements Billable, HasChosenTariff
 {
     /** @use HasFactory<ConsultationFactory> */
     use BelongsToTenant, HasFactory, LogsActivity, SoftDeletes;
@@ -42,6 +44,7 @@ class Consultation extends Model implements Billable
         'practitioner_id',
         'site_id',
         'appointment_id',
+        'service_tariff_id',
         'specialty_type',
         'reason',
         'history_of_illness',
@@ -109,6 +112,16 @@ class Consultation extends Model implements Billable
         return $this->belongsTo(Appointment::class);
     }
 
+    public function serviceTariff(): BelongsTo
+    {
+        return $this->belongsTo(ServiceTariff::class);
+    }
+
+    public function chosenTariff(): ?ServiceTariff
+    {
+        return $this->serviceTariff;
+    }
+
     public function diagnoses(): HasMany
     {
         return $this->hasMany(ConsultationDiagnosis::class);
@@ -139,7 +152,7 @@ class Consultation extends Model implements Billable
 
     public function billingLibelle(): string
     {
-        return 'Consultation';
+        return $this->serviceTariff ? "Consultation — {$this->serviceTariff->libelle}" : 'Consultation';
     }
 
     public function billingTariffCode(): string

@@ -11,14 +11,17 @@ import { PrescribeImagingOrderDialog } from "@/components/imagerie/prescribe-ima
 import { PrescribeLabOrderDialog } from "@/components/laboratoire/prescribe-lab-order-dialog";
 import { SiteSelectField } from "@/components/clinical/site-select-field";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/hooks/use-auth";
 import { useHospitalizations } from "@/hooks/use-hospitalizations";
+import { useServiceCatalog } from "@/hooks/use-service-catalog";
 import { useSiteSelection } from "@/hooks/use-site-selection";
 import { useSurgicalProcedures } from "@/hooks/use-surgical-procedures";
 import { apiErrorMessage } from "@/lib/api-error";
 import { api } from "@/lib/api";
 import { formatDateTime } from "@/lib/datetime";
+import { formatFcfa } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Consultation } from "@/types/api";
 
@@ -45,6 +48,7 @@ const NUMERIC_FIELDS: NumericFieldConfig[] = [
 ];
 
 interface FormState {
+  service_tariff_id: string;
   reason: string;
   history_of_illness: string;
   weight_kg: string;
@@ -65,6 +69,7 @@ interface FormState {
 
 function emptyForm(): FormState {
   return {
+    service_tariff_id: "",
     reason: "",
     history_of_illness: "",
     weight_kg: "",
@@ -87,6 +92,7 @@ function emptyForm(): FormState {
 function fromConsultation(consultation: Consultation): FormState {
   const v = consultation.vitals;
   return {
+    service_tariff_id: consultation.service_tariff_id?.toString() ?? "",
     reason: consultation.reason ?? "",
     history_of_illness: consultation.history_of_illness ?? "",
     weight_kg: v.weight_kg?.toString() ?? "",
@@ -109,6 +115,7 @@ function fromConsultation(consultation: Consultation): FormState {
 function buildPayload(form: FormState) {
   const num = (value: string) => (value.trim() === "" ? null : Number(value));
   return {
+    service_tariff_id: num(form.service_tariff_id),
     reason: form.reason.trim(),
     history_of_illness: form.history_of_illness.trim() || null,
     weight_kg: num(form.weight_kg),
@@ -184,6 +191,11 @@ export function ConsultationForm({
     (p) => p.status === "planifiee" || p.status === "en_cours",
   );
 
+  // Une seule consultation (ou aucune) dans la grille : rien à choisir, le
+  // tarif par défaut s'applique. Au-delà, le choix fixe le prix facturé.
+  const consultationTypes = useServiceCatalog("consultation").data ?? [];
+  const mustChooseType = consultationTypes.length > 1;
+
   const isClosed = consultation?.status === "terminee";
 
   const siteSelection = useSiteSelection();
@@ -212,6 +224,9 @@ export function ConsultationForm({
       errors.reason = "Le motif de consultation est requis.";
     } else if (form.reason.length > 255) {
       errors.reason = "255 caractères maximum.";
+    }
+    if (mustChooseType && form.service_tariff_id === "") {
+      errors.service_tariff_id = "Choisissez le type de consultation.";
     }
     for (const field of NUMERIC_FIELDS) {
       const raw = form[field.key];
@@ -314,6 +329,23 @@ export function ConsultationForm({
             <CardTitle>Motif et anamnèse</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            {mustChooseType && (
+              <Field label="Type de consultation" error={fieldErrors.service_tariff_id} required>
+                <Select
+                  aria-label="Type de consultation"
+                  disabled={isClosed}
+                  value={form.service_tariff_id}
+                  onChange={(e) => updateField("service_tariff_id", e.target.value)}
+                >
+                  <option value="">Choisir</option>
+                  {consultationTypes.map((type) => (
+                    <option key={type.id} value={type.id}>
+                      {type.libelle} — {formatFcfa(Number(type.prix_unitaire))}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            )}
             <Field label="Motif de consultation" error={fieldErrors.reason} required>
               <input
                 type="text"
@@ -618,10 +650,19 @@ export function ConsultationForm({
 
       {consultation && !isClosed && (
         <div className="flex items-center gap-3">
-          <Button variant="danger" onClick={() => closeMutation.mutate()} disabled={closeMutation.isPending}>
+          <Button
+            variant="danger"
+            onClick={() => closeMutation.mutate()}
+            disabled={closeMutation.isPending || (mustChooseType && !consultation.service_tariff_id)}
+          >
             {closeMutation.isPending && <LoaderCircle size={16} className="animate-spin" />}
             Clôturer la consultation
           </Button>
+          {mustChooseType && !consultation.service_tariff_id && (
+            <span className="text-xs text-warning">
+              Choisissez le type de consultation puis enregistrez avant de clôturer.
+            </span>
+          )}
         </div>
       )}
     </div>

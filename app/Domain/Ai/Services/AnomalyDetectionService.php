@@ -80,12 +80,12 @@ class AnomalyDetectionService
             ->with('items.result', 'items.loincCode')
             ->get()
             ->flatMap(fn (LabOrder $order) => $order->items)
-            ->map(fn ($item) => [$item->result, $item->loincCode])
+            ->map(fn ($item) => [$item->result, $item->displayLabel()])
             ->filter(fn ($pair) => $pair[0] !== null);
 
         $anomalies = [];
 
-        foreach ($labResults as [$result, $loinc]) {
+        foreach ($labResults as [$result, $label]) {
             $isOutOfRange = is_numeric($result->value)
                 && (
                     ($result->reference_min !== null && (float) $result->value < (float) $result->reference_min)
@@ -100,7 +100,7 @@ class AnomalyDetectionService
 
             $anomalies[] = [
                 'lab_result_id' => $result->id,
-                'label' => $loinc?->label,
+                'label' => $label,
                 'value' => $result->value,
                 'unit' => $result->unit,
                 'reference_min' => $result->reference_min,

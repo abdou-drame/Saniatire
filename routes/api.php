@@ -2,8 +2,8 @@
 
 use App\Domain\Dentaire\Support\FdiNumbering;
 use App\Http\Controllers\Api\AiAssistanceController;
-use App\Http\Controllers\Api\ApprovalRuleController;
 use App\Http\Controllers\Api\AppointmentController;
+use App\Http\Controllers\Api\ApprovalRuleController;
 use App\Http\Controllers\Api\AuditLogController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BedController;
@@ -11,14 +11,15 @@ use App\Http\Controllers\Api\BillableItemController;
 use App\Http\Controllers\Api\BiomedicalEquipmentController;
 use App\Http\Controllers\Api\CardioRecordController;
 use App\Http\Controllers\Api\CashSessionController;
-use App\Http\Controllers\Api\ConsultationController;
 use App\Http\Controllers\Api\ComplaintController;
+use App\Http\Controllers\Api\ConsultationController;
 use App\Http\Controllers\Api\CreancesController;
 use App\Http\Controllers\Api\DashboardDirectionController;
 use App\Http\Controllers\Api\DashboardFinancierController;
 use App\Http\Controllers\Api\DashboardMedicalController;
 use App\Http\Controllers\Api\DashboardQualiteController;
 use App\Http\Controllers\Api\DentalChartController;
+use App\Http\Controllers\Api\DexPayWebhookController;
 use App\Http\Controllers\Api\DialysisProgramController;
 use App\Http\Controllers\Api\EmployeeProfileController;
 use App\Http\Controllers\Api\EquipmentMaintenanceController;
@@ -62,8 +63,11 @@ use App\Http\Controllers\Api\PatientReferralController;
 use App\Http\Controllers\Api\PatientSatisfactionSurveyController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\PediatricRecordController;
+use App\Http\Controllers\Api\PerformedActController;
+use App\Http\Controllers\Api\PharmacieRapportController;
 use App\Http\Controllers\Api\Platform\PlatformAuditLogController;
 use App\Http\Controllers\Api\Platform\PlatformAuthController;
+use App\Http\Controllers\Api\Platform\PlatformPaymentController;
 use App\Http\Controllers\Api\Platform\PlatformPlanController;
 use App\Http\Controllers\Api\Platform\PlatformStructureController;
 use App\Http\Controllers\Api\Platform\PlatformStructureInsightController;
@@ -85,11 +89,11 @@ use App\Http\Controllers\Api\ReportExportController;
 use App\Http\Controllers\Api\ServiceTariffController;
 use App\Http\Controllers\Api\SessionController;
 use App\Http\Controllers\Api\SiteController;
-use App\Http\Controllers\Api\PharmacieRapportController;
 use App\Http\Controllers\Api\StockAlertController;
 use App\Http\Controllers\Api\StockMovementController;
 use App\Http\Controllers\Api\StockThresholdController;
 use App\Http\Controllers\Api\StructureController;
+use App\Http\Controllers\Api\SubscriptionPaymentController;
 use App\Http\Controllers\Api\SupplierController;
 use App\Http\Controllers\Api\SurgicalProcedureController;
 use App\Http\Controllers\Api\TeleconsultationController;
@@ -98,9 +102,6 @@ use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\VoiceDictationController;
 use App\Http\Controllers\Api\WardController;
 use App\Http\Controllers\Api\WorkScheduleController;
-use App\Http\Controllers\Api\DexPayWebhookController;
-use App\Http\Controllers\Api\Platform\PlatformPaymentController;
-use App\Http\Controllers\Api\SubscriptionPaymentController;
 use Illuminate\Support\Facades\Route;
 
 // Webhook DexPay : public, authentifié uniquement par la signature HMAC
@@ -449,6 +450,7 @@ Route::middleware(['auth:sanctum', 'tenant', 'two_factor', 'password_change', 's
     // --- Étape 5a : pharmacie, stocks, achats, équipements biomédicaux ---
 
     Route::middleware('module:stock')->group(function () {
+        Route::post('/products/import', [ProductController::class, 'import']);
         Route::apiResource('products', ProductController::class);
         Route::apiResource('product-batches', ProductBatchController::class)->only(['index', 'store', 'show', 'update']);
         Route::apiResource('stock-thresholds', StockThresholdController::class);
@@ -484,6 +486,11 @@ Route::middleware(['auth:sanctum', 'tenant', 'two_factor', 'password_change', 's
 
     // --- Étape 5b : facturation, caisse, assurances, créances ---
 
+    Route::get('/service-catalog', [ServiceTariffController::class, 'catalog']);
+    Route::post('/service-tariffs/import', [ServiceTariffController::class, 'import']);
+    Route::get('/performed-acts', [PerformedActController::class, 'index']);
+    Route::post('/performed-acts', [PerformedActController::class, 'store']);
+    Route::post('/performed-acts/{performedAct}/cancel', [PerformedActController::class, 'cancel']);
     Route::apiResource('service-tariffs', ServiceTariffController::class);
     Route::get('/billable-items', [BillableItemController::class, 'index']);
 

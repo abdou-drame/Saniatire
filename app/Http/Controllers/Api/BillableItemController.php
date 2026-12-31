@@ -36,6 +36,6 @@ class BillableItemController extends Controller implements HasMiddleware
             $query->where('statut', $request->string('statut'));
         }
 
-        return BillableItemResource::collection($query->paginate())->response();
+        return BillableItemResource::collection($query->paginate($this->perPage($request)))->response();
     }
 }

@@ -13,6 +13,8 @@ class LabOrderItemResource extends JsonResource
             'id' => $this->id,
             'lab_order_id' => $this->lab_order_id,
             'status' => $this->status,
+            'service_tariff_id' => $this->service_tariff_id,
+            'label' => $this->libelle ?? ($this->relationLoaded('loincCode') ? $this->loincCode?->label : null),
             'loinc_code' => new LoincCodeResource($this->whenLoaded('loincCode')),
             'result' => new LabResultResource($this->whenLoaded('result')),
         ];

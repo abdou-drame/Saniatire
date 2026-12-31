@@ -14,9 +14,18 @@ import { SiteSelectField } from "@/components/clinical/site-select-field";
 import { useCreateLabOrder } from "@/hooks/use-lab-orders";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useLoincCodeSearch } from "@/hooks/use-loinc-codes";
+import { useServiceCatalog } from "@/hooks/use-service-catalog";
 import { useSiteSelection } from "@/hooks/use-site-selection";
 import { apiErrorMessage } from "@/lib/api-error";
-import type { PrescriberLoincCode } from "@/types/api";
+import { formatFcfa } from "@/lib/format";
+import { normalizeSearch } from "@/lib/search";
+
+/** Analyse sélectionnable : ligne de la grille de la structure, ou code LOINC. */
+interface AnalysisOption {
+  id: number;
+  label: string;
+  detail: string;
+}
 
 export interface PrescribeLabOrderDialogProps {
   open: boolean;
@@ -50,13 +59,24 @@ export function PrescribeLabOrderDialog({
   onCreated,
 }: PrescribeLabOrderDialogProps) {
   const [search, setSearch] = useState("");
-  const [selectedCodes, setSelectedCodes] = useState<PrescriberLoincCode[]>([]);
+  const [selectedCodes, setSelectedCodes] = useState<AnalysisOption[]>([]);
   const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [createdOrderId, setCreatedOrderId] = useState<number | null>(null);
 
   const debouncedSearch = useDebouncedValue(search, 300);
-  const loincQuery = useLoincCodeSearch(debouncedSearch);
+  const catalogQuery = useServiceCatalog("laboratoire", open);
+  const usesCatalog = (catalogQuery.data ?? []).length > 0;
+  // Référentiel LOINC uniquement si la structure n'a pas sa propre liste.
+  const loincQuery = useLoincCodeSearch(catalogQuery.isLoading || usesCatalog ? "" : debouncedSearch);
+  const term = normalizeSearch(debouncedSearch);
+  const options: AnalysisOption[] = usesCatalog
+    ? (catalogQuery.data ?? [])
+        .filter((t) => normalizeSearch(t.libelle).includes(term))
+        .map((t) => ({ id: t.id, label: t.libelle, detail: formatFcfa(Number(t.prix_unitaire)) }))
+    : (loincQuery.data ?? []).map((c) => ({ id: c.id, label: c.label, detail: c.code }));
+  const listQuery = usesCatalog || catalogQuery.isLoading || catalogQuery.isError ? catalogQuery : loincQuery;
+  const showOptions = usesCatalog || debouncedSearch.trim().length >= 2;
   const createLabOrder = useCreateLabOrder();
   const siteSelection = useSiteSelection();
   const siteId = fixedSiteId !== undefined ? fixedSiteId : siteSelection.siteId;
@@ -72,7 +92,7 @@ export function PrescribeLabOrderDialog({
     }
   }, [open]);
 
-  function toggleCode(code: PrescriberLoincCode) {
+  function toggleCode(code: AnalysisOption) {
     setSelectedCodes((prev) =>
       prev.some((c) => c.id === code.id) ? prev.filter((c) => c.id !== code.id) : [...prev, code],
     );
@@ -88,7 +108,7 @@ export function PrescribeLabOrderDialog({
         prescriber_id: practitionerId,
         consultation_id: consultationId,
         notes: notes.trim() || undefined,
-        items: selectedCodes.map((c) => ({ loinc_code_id: c.id })),
+        items: selectedCodes.map((c) => (usesCatalog ? { service_tariff_id: c.id } : { loinc_code_id: c.id })),
       },
       {
         onSuccess: (order) => {
@@ -162,19 +182,19 @@ export function PrescribeLabOrderDialog({
                   className="h-9 w-full rounded-md border border-border bg-bg pl-8 pr-3 text-sm text-text focus:border-border-strong focus:outline-none focus:ring-1 focus:ring-accent"
                 />
               </div>
-              {debouncedSearch.trim().length >= 2 && (
+              {showOptions && (
                 <div className="max-h-48 overflow-y-auto rounded-md border border-border bg-surface">
-                  {loincQuery.isLoading ? (
+                  {listQuery.isLoading ? (
                     <div className="space-y-1 p-2">
                       <Skeleton className="h-8" />
                       <Skeleton className="h-8" />
                     </div>
-                  ) : loincQuery.isError ? (
-                    <p className="p-3 text-xs text-danger">{apiErrorMessage(loincQuery.error)}</p>
-                  ) : (loincQuery.data ?? []).length === 0 ? (
+                  ) : listQuery.isError ? (
+                    <p className="p-3 text-xs text-danger">{apiErrorMessage(listQuery.error)}</p>
+                  ) : options.length === 0 ? (
                     <p className="p-3 text-xs text-text-muted">Aucune analyse trouvée.</p>
                   ) : (
-                    (loincQuery.data ?? []).map((code) => {
+                    options.map((code) => {
                       const isSelected = selectedCodes.some((c) => c.id === code.id);
                       return (
                         <button
@@ -186,7 +206,7 @@ export function PrescribeLabOrderDialog({
                           }`}
                         >
                           <span className="text-text">{code.label}</span>
-                          <span className="text-xs text-text-muted">{code.code}</span>
+                          <span className="shrink-0 text-xs text-text-muted">{code.detail}</span>
                         </button>
                       );
                     })

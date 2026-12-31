@@ -17,6 +17,7 @@ class ConsultationResource extends JsonResource
             'practitioner_id' => $this->practitioner_id,
             'site_id' => $this->site_id,
             'appointment_id' => $this->appointment_id,
+            'service_tariff_id' => $this->service_tariff_id,
             'specialty_type' => $this->specialty_type,
             'specialty' => $this->when((bool) $this->specialty_type, function () use ($request) {
                 $modelClass = SpecialtyRegistry::modelFor($this->specialty_type);

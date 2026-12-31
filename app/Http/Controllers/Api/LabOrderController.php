@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Domain\Facturation\Models\ServiceTariff;
 use App\Domain\Laboratoire\Models\LabOrder;
 use App\Domain\Laboratoire\Models\LabResult;
 use App\Domain\Laboratoire\Models\LabSample;
@@ -61,7 +62,13 @@ class LabOrderController extends Controller implements HasMiddleware
         $order = LabOrder::create([...$data, 'ordered_at' => now()])->refresh();
 
         foreach ($items as $item) {
-            $order->items()->create(['loinc_code_id' => $item['loinc_code_id']]);
+            $tariffId = $item['service_tariff_id'] ?? null;
+
+            $order->items()->create([
+                'loinc_code_id' => $item['loinc_code_id'] ?? null,
+                'service_tariff_id' => $tariffId,
+                'libelle' => $tariffId ? ServiceTariff::findOrFail($tariffId)->libelle : null,
+            ]);
         }
 
         return (new LabOrderResource($order->load('items.loincCode')))->response()->setStatusCode(201);

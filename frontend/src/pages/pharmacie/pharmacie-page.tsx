@@ -1,4 +1,4 @@
-import { AlertTriangle, BarChart2, Clock, PackagePlus, PackageX, Pill, Plus } from "lucide-react";
+import { AlertTriangle, BarChart2, Clock, FileUp, PackagePlus, PackageX, Pill, Plus } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
+import { ImportCsvDialog } from "@/components/ui/import-csv-dialog";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { KpiRowSkeleton, TableSkeleton } from "@/components/ui/loading-state";
 import { Label } from "@/components/ui/label";
@@ -26,12 +27,23 @@ import {
 import { useSites } from "@/hooks/use-sites";
 import { apiErrorMessage } from "@/lib/api-error";
 import { formatDate } from "@/lib/datetime";
+import type { ImportColumn } from "@/lib/import-csv";
 import { PharmacieAlertesSection } from "@/pages/pharmacie/pharmacie-alertes-section";
 import { PharmacieRapportsSection } from "@/pages/pharmacie/pharmacie-rapports-section";
 import { CATEGORIE_BADGE, CATEGORIE_LABEL } from "@/pages/pharmacie/pharmacie-status";
 import type { Product, ProductBatch, ProductCategorie, StockThreshold } from "@/types/api";
 
 const CATEGORIE_OPTIONS: ProductCategorie[] = ["medicament", "consommable", "dispositif_medical"];
+
+const IMPORT_COLUMNS: ImportColumn[] = [
+  { key: "nom_commercial", label: "Nom commercial", required: true },
+  { key: "dci", label: "DCI", required: true },
+  { key: "forme_galenique", label: "Forme galénique", required: true },
+  { key: "dosage", label: "Dosage" },
+  { key: "categorie", label: "Catégorie", required: true, options: CATEGORIE_OPTIONS },
+  { key: "unite_vente", label: "Unité de vente", required: true },
+  { key: "prix_vente_unitaire", label: "Prix de vente", required: true, type: "price" },
+];
 
 export function PharmaciePage() {
   const { hasPermission } = useAuth();
@@ -41,6 +53,7 @@ export function PharmaciePage() {
   const [movementDialogOpen, setMovementDialogOpen] = useState(false);
   const [movementDialogProductId, setMovementDialogProductId] = useState<number | undefined>(undefined);
   const [createProductDialogOpen, setCreateProductDialogOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [createBatchDialogOpen, setCreateBatchDialogOpen] = useState(false);
   const [thresholdDialogOpen, setThresholdDialogOpen] = useState(false);
 
@@ -178,10 +191,27 @@ export function PharmaciePage() {
         <CardHeader>
           <CardTitle>Catalogue produits</CardTitle>
           {hasPermission("stock.create") && (
-            <Button variant="secondary" size="sm" onClick={() => setCreateProductDialogOpen(true)}>
-              <Plus size={14} />
-              Nouveau produit
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              {hasPermission("stock.update") && (
+                <Button variant="secondary" size="sm" onClick={() => setImportOpen(true)}>
+                  <FileUp size={14} />
+                  Importer
+                </Button>
+              )}
+              <Button variant="secondary" size="sm" onClick={() => setCreateProductDialogOpen(true)}>
+                <Plus size={14} />
+                Nouveau produit
+              </Button>
+              <ImportCsvDialog
+                open={importOpen}
+                onOpenChange={setImportOpen}
+                title="Importer des produits"
+                url="/products/import"
+                columns={IMPORT_COLUMNS}
+                preview={["nom_commercial", "prix_vente_unitaire"]}
+                invalidateKeys={["products"]}
+              />
+            </div>
           )}
         </CardHeader>
         <CardContent className="space-y-4">

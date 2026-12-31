@@ -17,7 +17,12 @@ class ServiceTariffRequest extends FormRequest
         $sometimesOnUpdate = $this->isMethod('put') || $this->isMethod('patch') ? 'sometimes' : 'required';
 
         return [
-            'code' => [$sometimesOnUpdate, 'string', 'max:255'],
+            'code' => [
+                'sometimes', 'string', 'max:255',
+                Rule::unique('service_tariffs', 'code')
+                    ->where('structure_id', $this->user()->structure_id)
+                    ->ignore($this->route('service_tariff')),
+            ],
             'libelle' => [$sometimesOnUpdate, 'string', 'max:255'],
             'categorie' => [$sometimesOnUpdate, 'string', 'max:255'],
             'prix_unitaire' => [$sometimesOnUpdate, 'numeric', 'min:0'],

@@ -100,7 +100,7 @@ class LabOrder extends Model implements Billable
             $this->update(['status' => 'transmis']);
 
             if (! $wasAlreadyTransmis) {
-                app(BillingService::class)->recordService($this);
+                $this->recordBilling(app(BillingService::class));
             }
 
             return;
@@ -120,6 +120,27 @@ class LabOrder extends Model implements Billable
 
         if ($this->samples()->exists() && $this->status === 'demande') {
             $this->update(['status' => 'prelevement_effectue']);
+        }
+    }
+
+    /**
+     * Une ligne à facturer par analyse issue de la grille de la structure ;
+     * les analyses sans tarif propre (code LOINC seul) restent couvertes par
+     * une ligne unique au tarif générique, comme avant.
+     */
+    private function recordBilling(BillingService $billing): void
+    {
+        $items = $this->items()->with(['serviceTariff', 'loincCode'])->get();
+        [$priced, $generic] = $items->partition(fn (LabOrderItem $item) => $item->service_tariff_id !== null);
+
+        foreach ($priced as $item) {
+            $billing->recordService($item->setRelation('labOrder', $this));
+        }
+
+        if ($generic->isNotEmpty()) {
+            $billing->recordService($this);
+        } else {
+            $this->update(['billing_status' => 'done']);
         }
     }
 

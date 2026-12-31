@@ -59,7 +59,7 @@ export interface CreateLabOrderInput {
   prescriber_id: number;
   consultation_id?: number | null;
   notes?: string;
-  items: { loinc_code_id: number }[];
+  items: ({ loinc_code_id: number } | { service_tariff_id: number })[];
 }
 
 export interface RegisterLabSampleInput {

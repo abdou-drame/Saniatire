@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Domain\Facturation\Models\ServiceTariff;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class LabOrderRequest extends FormRequest
 {
@@ -22,7 +24,11 @@ class LabOrderRequest extends FormRequest
             'consultation_id' => ['nullable', 'integer', 'exists:consultations,id'],
             'notes' => ['nullable', 'string'],
             'items' => [$sometimesOnUpdate, 'array', 'min:1'],
-            'items.*.loinc_code_id' => ['required_with:items', 'integer', 'exists:loinc_codes,id'],
+            'items.*.loinc_code_id' => ['nullable', 'required_without:items.*.service_tariff_id', 'integer', 'exists:loinc_codes,id'],
+            'items.*.service_tariff_id' => [
+                'nullable', 'integer', 'distinct',
+                Rule::exists('service_tariffs', 'id')->where('categorie', ServiceTariff::CATEGORIE_LABORATOIRE)->where('actif', true),
+            ],
         ];
     }
 }

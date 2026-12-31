@@ -18,6 +18,7 @@ import {
 import { useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { ConsultationForm } from "@/components/clinical/consultation-form";
+import { PerformedActsCard } from "@/components/facturation/performed-acts-card";
 import { InvoicePrintButton } from "@/components/facturation/invoice-print-button";
 import { PatientEditDialog } from "@/pages/patients/patient-edit-dialog";
 import { PrescribeImagingOrderDialog } from "@/components/imagerie/prescribe-imaging-order-dialog";
@@ -103,7 +104,8 @@ export function PatientDetailPage() {
     enabled: Boolean(user) && hasRole("medecin") && Number.isFinite(patientId),
   });
 
-  const invoicesQuery = useInvoices({ patient_id: patientId });
+  const canViewInvoices = hasPermission("facturation.view");
+  const invoicesQuery = useInvoices({ patient_id: patientId }, canViewInvoices);
 
   const sendActivation = useMutation({
     mutationFn: async () => {
@@ -358,14 +360,15 @@ export function PatientDetailPage() {
       {/* ── Onglet : Facturation ── */}
       {patient && activeTab === "facturation" && (
         <div className="space-y-3">
-          {invoicesQuery.isLoading && (
+          <PerformedActsCard patientId={patientId} />
+          {canViewInvoices && invoicesQuery.isLoading && (
             <div className="space-y-2">
               <Skeleton className="h-12 w-full" />
               <Skeleton className="h-12 w-full" />
               <Skeleton className="h-12 w-full" />
             </div>
           )}
-          {invoicesQuery.isError && (
+          {canViewInvoices && invoicesQuery.isError && (
             <ErrorState
               message={apiErrorMessage(invoicesQuery.error)}
               onRetry={() => invoicesQuery.refetch()}

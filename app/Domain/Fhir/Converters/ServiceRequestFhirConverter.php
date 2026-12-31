@@ -41,6 +41,7 @@ class ServiceRequestFhirConverter
                     'code' => $item->loincCode->code,
                     'display' => $item->loincCode->label,
                 ] : null)->filter()->values()->all(),
+                'text' => $order->items->map(fn ($item) => $item->displayLabel())->filter()->implode(', ') ?: null,
             ],
             'subject' => ['reference' => "Patient/{$order->patient_id}"],
             'encounter' => $order->consultation_id ? ['reference' => "Encounter/{$order->consultation_id}"] : null,

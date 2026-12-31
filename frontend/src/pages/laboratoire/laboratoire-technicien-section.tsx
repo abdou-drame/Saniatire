@@ -248,7 +248,7 @@ function LabOrderItemRow({
     <div className="rounded-md border border-border p-3">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-sm text-text">{item.loinc_code?.label ?? "Analyse"}</p>
+          <p className="text-sm text-text">{item.label ?? item.loinc_code?.label ?? "Analyse"}</p>
           <p className="text-xs text-text-subtle">{item.loinc_code?.code}</p>
         </div>
         {result && <Badge status={RESULT_STATUS_BADGE[result.status]}>{RESULT_STATUS_LABEL[result.status]}</Badge>}
@@ -284,7 +284,7 @@ function LabOrderItemRow({
             open={confirmOpen}
             onOpenChange={setConfirmOpen}
             title="Validation technique"
-            description={`Confirmer la validation technique du résultat de « ${item.loinc_code?.label ?? "cette analyse"} » (valeur saisie : ${result.value} ${result.unit ?? ""}).`}
+            description={`Confirmer la validation technique du résultat de « ${item.label ?? item.loinc_code?.label ?? "cette analyse"} » (valeur saisie : ${result.value} ${result.unit ?? ""}).`}
             isDestructive={false}
             isPending={validateTechnique.isPending}
             onConfirm={() => {
