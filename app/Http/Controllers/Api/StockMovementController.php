@@ -30,7 +30,7 @@ class StockMovementController extends Controller implements HasMiddleware
             ->when($request->integer('product_batch_id'), fn ($q, $id) => $q->where('product_batch_id', $id))
             ->when($request->string('type')->isNotEmpty(), fn ($q) => $q->where('type', $request->string('type')))
             ->orderByDesc('created_at')
-            ->paginate();
+            ->orderBy('id')->paginate($this->perPage());
 
         return StockMovementResource::collection($movements)->response();
     }

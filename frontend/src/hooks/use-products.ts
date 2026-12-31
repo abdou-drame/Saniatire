@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { fetchAllPages } from "@/lib/fetch-all";
 import type {
-  Paginated,
   Product,
   ProductBatch,
   ProductCategorie,
@@ -20,9 +20,7 @@ export function useProducts(filters: ProductFilters = {}) {
   return useQuery({
     queryKey: ["products", filters],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<Product>>("/products", {
-        params: { categorie: filters.categorie, actif: filters.actif, per_page: 1000 },
-      });
+      const data = await fetchAllPages<Product>("/products", { categorie: filters.categorie, actif: filters.actif });
       return data;
     },
   });
@@ -48,9 +46,7 @@ export function useProductBatches(filters: ProductBatchFilters = {}) {
   return useQuery({
     queryKey: ["product-batches", filters],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<ProductBatch>>("/product-batches", {
-        params: { product_id: filters.productId, site_id: filters.siteId },
-      });
+      const data = await fetchAllPages<ProductBatch>("/product-batches", { product_id: filters.productId, site_id: filters.siteId });
       return data;
     },
   });
@@ -83,6 +79,24 @@ export function useCreateProduct() {
   return useMutation({
     mutationFn: async (input: CreateProductInput) => {
       const { data } = await api.post<{ data: Product }>("/products", input);
+      return data.data;
+    },
+    onSuccess: invalidate,
+  });
+}
+
+export type UpdateProductInput = Omit<CreateProductInput, "dosage" | "prix_vente_unitaire"> & {
+  id: number;
+  // null efface la valeur enregistrée ; undefined la laisserait inchangée.
+  dosage: string | null;
+  prix_vente_unitaire: number | null;
+};
+
+export function useUpdateProduct() {
+  const invalidate = useInvalidateProducts();
+  return useMutation({
+    mutationFn: async ({ id, ...input }: UpdateProductInput) => {
+      const { data } = await api.patch<{ data: Product }>(`/products/${id}`, input);
       return data.data;
     },
     onSuccess: invalidate,
@@ -136,9 +150,7 @@ export function useStockMovements(filters: { productBatchId?: number; type?: Sto
   return useQuery({
     queryKey: ["stock-movements", filters],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<StockMovement>>("/stock-movements", {
-        params: { product_batch_id: filters.productBatchId, type: filters.type },
-      });
+      const data = await fetchAllPages<StockMovement>("/stock-movements", { product_batch_id: filters.productBatchId, type: filters.type });
       return data;
     },
   });
@@ -148,9 +160,7 @@ export function useStockThresholds(filters: { productId?: number; siteId?: numbe
   return useQuery({
     queryKey: ["stock-thresholds", filters],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<StockThreshold>>("/stock-thresholds", {
-        params: { product_id: filters.productId, site_id: filters.siteId },
-      });
+      const data = await fetchAllPages<StockThreshold>("/stock-thresholds", { product_id: filters.productId, site_id: filters.siteId });
       return data;
     },
     enabled: filters.enabled ?? true,

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import type { Paginated, PractitionerPlanning, WorkSchedule, WorkScheduleType } from "@/types/api";
+import { fetchAllPages } from "@/lib/fetch-all";
+import type { PractitionerPlanning, WorkSchedule, WorkScheduleType } from "@/types/api";
 
 function useInvalidateWorkSchedules() {
   const queryClient = useQueryClient();
@@ -14,9 +15,7 @@ export function useWorkSchedules(filters: { userId?: number; type?: WorkSchedule
   return useQuery({
     queryKey: ["work-schedules", filters],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<WorkSchedule>>("/work-schedules", {
-        params: { user_id: filters.userId, type: filters.type, site_id: filters.siteId },
-      });
+      const data = await fetchAllPages<WorkSchedule>("/work-schedules", { user_id: filters.userId, type: filters.type, site_id: filters.siteId });
       return data;
     },
   });

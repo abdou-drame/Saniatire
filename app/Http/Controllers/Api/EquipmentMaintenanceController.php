@@ -27,7 +27,7 @@ class EquipmentMaintenanceController extends Controller implements HasMiddleware
             ->with(['equipment:id,nom', 'intervenant:id,first_name,last_name'])
             ->when($request->integer('biomedical_equipment_id'), fn ($q, $id) => $q->where('biomedical_equipment_id', $id))
             ->orderBy('date_prevue')
-            ->paginate();
+            ->orderBy('id')->paginate($this->perPage());
 
         return EquipmentMaintenanceResource::collection($maintenances)->response();
     }

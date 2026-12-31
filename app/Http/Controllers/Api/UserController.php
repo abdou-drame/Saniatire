@@ -37,7 +37,7 @@ class UserController extends Controller implements HasMiddleware
 
     public function index(): JsonResponse
     {
-        $users = User::query()->with('roles', 'sites')->paginate();
+        $users = User::query()->with('roles', 'sites')->orderBy('id')->paginate($this->perPage());
 
         return UserResource::collection($users)->response();
     }

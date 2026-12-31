@@ -35,7 +35,7 @@ class NotificationTemplateController extends Controller implements HasMiddleware
             ->when($request->filled('type_evenement'), fn ($q) => $q->where('type_evenement', $request->string('type_evenement')))
             ->when($request->filled('canal'), fn ($q) => $q->where('canal', $request->string('canal')));
 
-        return NotificationTemplateResource::collection($query->orderBy('id')->paginate())->response();
+        return NotificationTemplateResource::collection($query->orderBy('id')->paginate($this->perPage()))->response();
     }
 
     public function store(NotificationTemplateRequest $request): JsonResponse

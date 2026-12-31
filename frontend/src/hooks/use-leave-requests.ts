@@ -1,11 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { fetchAllPages } from "@/lib/fetch-all";
 import type {
   LeaveRequest,
   LeaveRequestOverlapWarning,
   LeaveRequestStatut,
   LeaveRequestType,
-  Paginated,
 } from "@/types/api";
 
 function useInvalidateLeaveRequests() {
@@ -17,9 +17,7 @@ export function useLeaveRequests(filters: { userId?: number; statut?: LeaveReque
   return useQuery({
     queryKey: ["leave-requests", filters],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<LeaveRequest>>("/leave-requests", {
-        params: { user_id: filters.userId, statut: filters.statut },
-      });
+      const data = await fetchAllPages<LeaveRequest>("/leave-requests", { user_id: filters.userId, statut: filters.statut });
       return data;
     },
   });

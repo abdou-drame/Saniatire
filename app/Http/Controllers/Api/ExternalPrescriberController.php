@@ -27,7 +27,7 @@ class ExternalPrescriberController extends Controller implements HasMiddleware
 
     public function index(): JsonResponse
     {
-        return ExternalPrescriberResource::collection(ExternalPrescriber::query()->paginate())->response();
+        return ExternalPrescriberResource::collection(ExternalPrescriber::query()->orderBy('id')->paginate($this->perPage()))->response();
     }
 
     public function store(ExternalPrescriberRequest $request): JsonResponse

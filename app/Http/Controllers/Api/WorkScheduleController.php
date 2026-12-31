@@ -50,7 +50,7 @@ class WorkScheduleController extends Controller implements HasMiddleware
         $query->when($request->filled('type'), fn ($q) => $q->where('type', $request->string('type')))
             ->when($request->integer('site_id'), fn ($q, $id) => $q->where('site_id', $id));
 
-        return WorkScheduleResource::collection($query->orderBy('id')->paginate())->response();
+        return WorkScheduleResource::collection($query->orderBy('id')->paginate($this->perPage()))->response();
     }
 
     public function store(WorkScheduleRequest $request): JsonResponse

@@ -1,11 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { fetchAllPages } from "@/lib/fetch-all";
 import type {
   Hospitalization,
   HospitalizationDailyNote,
   HospitalizationStats,
   HospitalizationStatus,
-  Paginated,
   Ward,
 } from "@/types/api";
 
@@ -19,11 +19,9 @@ export function useHospitalizations(filters: HospitalizationFilters, enabled = t
     queryKey: ["hospitalizations", filters],
     enabled,
     queryFn: async () => {
-      const { data } = await api.get<Paginated<Hospitalization>>("/hospitalizations", {
-        params: {
-          patient_id: filters.patientId,
-          status: filters.status,
-        },
+      const data = await fetchAllPages<Hospitalization>("/hospitalizations", {
+        patient_id: filters.patientId,
+        status: filters.status,
       });
       return data;
     },
@@ -61,7 +59,7 @@ export function useWardsWithBeds() {
   return useQuery({
     queryKey: ["wards", "with-beds"],
     queryFn: async () => {
-      const { data: wardsPage } = await api.get<Paginated<Ward>>("/wards");
+      const wardsPage = await fetchAllPages<Ward>("/wards");
       const wards = await Promise.all(
         wardsPage.data.map(async (ward) => {
           const { data } = await api.get<{ data: Ward }>(`/wards/${ward.id}`);

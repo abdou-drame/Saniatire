@@ -3,7 +3,9 @@ import { useState } from "react";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { DetailDialog } from "@/components/ui/detail-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/loading-state";
@@ -96,14 +98,17 @@ export function AchatsPage() {
             >
               Approuver
             </Button>
-            <Button
+            <ConfirmButton
               size="sm"
               variant="secondary"
-              onClick={() => handleRejectRequest(row.id)}
+              title="Rejeter cette demande d'achat ?"
+              description="Le demandeur devra en créer une nouvelle."
+              confirmLabel="Rejeter la demande"
+              onConfirm={() => handleRejectRequest(row.id)}
               disabled={approveRequest.isPending || rejectRequest.isPending}
             >
               Rejeter
-            </Button>
+            </ConfirmButton>
           </div>
         ) : null,
       align: "right",
@@ -210,7 +215,9 @@ export function AchatsPage() {
           )}
 
           {selectedOrderId && (
-            <PurchaseOrderDetail orderId={selectedOrderId} onClose={() => setSelectedOrderId(null)} />
+            <DetailDialog open onClose={() => setSelectedOrderId(null)} title="Commande">
+              <PurchaseOrderDetail orderId={selectedOrderId} />
+            </DetailDialog>
           )}
         </CardContent>
       </Card>
@@ -225,7 +232,7 @@ export function AchatsPage() {
   );
 }
 
-function PurchaseOrderDetail({ orderId, onClose }: { orderId: number; onClose: () => void }) {
+function PurchaseOrderDetail({ orderId }: { orderId: number }) {
   const { hasPermission } = useAuth();
   const orderQuery = usePurchaseOrder(orderId);
 
@@ -243,7 +250,7 @@ function PurchaseOrderDetail({ orderId, onClose }: { orderId: number; onClose: (
 
   if (orderQuery.isLoading) {
     return (
-      <div className="rounded-md border border-border p-4">
+      <div>
         <Skeleton className="h-5 w-48" />
         <Skeleton className="mt-3 h-24 w-full" />
       </div>
@@ -283,7 +290,7 @@ function PurchaseOrderDetail({ orderId, onClose }: { orderId: number; onClose: (
   const alreadyClosed = order.statut === "recue_partielle" || order.statut === "recue_totale" || order.statut === "annulee";
 
   return (
-    <div className="space-y-4 rounded-md border border-border p-4">
+    <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-sm font-medium text-text">Commande #{order.id}</p>
@@ -293,9 +300,6 @@ function PurchaseOrderDetail({ orderId, onClose }: { orderId: number; onClose: (
         </div>
         <div className="flex items-center gap-2">
           <Badge status={ORDER_STATUS_BADGE[order.statut]}>{ORDER_STATUS_LABEL[order.statut]}</Badge>
-          <Button variant="ghost" size="sm" onClick={onClose}>
-            Fermer
-          </Button>
         </div>
       </div>
 
@@ -313,10 +317,17 @@ function PurchaseOrderDetail({ orderId, onClose }: { orderId: number; onClose: (
           </Button>
         )}
         {!alreadyClosed && canCancel && (
-          <Button size="sm" variant="danger" onClick={handleCancel} disabled={cancelOrder.isPending}>
-            {cancelOrder.isPending && <LoaderCircle size={14} className="animate-spin" />}
+          <ConfirmButton
+            size="sm"
+            variant="danger"
+            title={`Annuler la commande #${order.id} ?`}
+            description="Une commande annulée ne peut plus être validée ni réceptionnée."
+            confirmLabel="Annuler la commande"
+            isPending={cancelOrder.isPending}
+            onConfirm={handleCancel}
+          >
             Annuler
-          </Button>
+          </ConfirmButton>
         )}
       </div>
 

@@ -37,7 +37,7 @@ class HomeCareRecordController extends Controller implements HasMiddleware
         $records = HomeCareRecord::query()
             ->when($request->integer('patient_id'), fn ($q, $id) => $q->where('patient_id', $id))
             ->orderByDesc('created_at')
-            ->paginate();
+            ->orderBy('id')->paginate($this->perPage());
 
         return HomeCareRecordResource::collection($records)->response();
     }

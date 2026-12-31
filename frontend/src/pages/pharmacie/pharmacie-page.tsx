@@ -1,18 +1,20 @@
-import { AlertTriangle, BarChart2, Clock, FileUp, PackagePlus, PackageX, Pill, Plus } from "lucide-react";
+import { AlertTriangle, BarChart2, Clock, FileUp, PackagePlus, PackageX, Pencil, Pill, Plus, Search } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { DetailDialog } from "@/components/ui/detail-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { ImportCsvDialog } from "@/components/ui/import-csv-dialog";
+import { Input } from "@/components/ui/input";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { KpiRowSkeleton, TableSkeleton } from "@/components/ui/loading-state";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { CreateBatchDialog } from "@/components/pharmacie/create-batch-dialog";
-import { CreateProductDialog } from "@/components/pharmacie/create-product-dialog";
+import { ProductDialog } from "@/components/pharmacie/product-dialog";
 import { StockMovementDialog } from "@/components/pharmacie/stock-movement-dialog";
 import { StockThresholdDialog } from "@/components/pharmacie/stock-threshold-dialog";
 import { useAuth } from "@/hooks/use-auth";
@@ -28,6 +30,7 @@ import { useSites } from "@/hooks/use-sites";
 import { apiErrorMessage } from "@/lib/api-error";
 import { formatDate } from "@/lib/datetime";
 import type { ImportColumn } from "@/lib/import-csv";
+import { normalizeSearch } from "@/lib/search";
 import { PharmacieAlertesSection } from "@/pages/pharmacie/pharmacie-alertes-section";
 import { PharmacieRapportsSection } from "@/pages/pharmacie/pharmacie-rapports-section";
 import { CATEGORIE_BADGE, CATEGORIE_LABEL } from "@/pages/pharmacie/pharmacie-status";
@@ -53,11 +56,17 @@ export function PharmaciePage() {
   const [movementDialogOpen, setMovementDialogOpen] = useState(false);
   const [movementDialogProductId, setMovementDialogProductId] = useState<number | undefined>(undefined);
   const [createProductDialogOpen, setCreateProductDialogOpen] = useState(false);
+  const [editProductOpen, setEditProductOpen] = useState(false);
+  const [search, setSearch] = useState("");
   const [importOpen, setImportOpen] = useState(false);
   const [createBatchDialogOpen, setCreateBatchDialogOpen] = useState(false);
   const [thresholdDialogOpen, setThresholdDialogOpen] = useState(false);
 
   const productsQuery = useProducts({ categorie: categorieFilter || undefined });
+  const searchTerm = normalizeSearch(search);
+  const products = (productsQuery.data?.data ?? []).filter((product) =>
+    normalizeSearch(`${product.nom_commercial} ${product.dci ?? ""} ${product.dosage ?? ""}`).includes(searchTerm),
+  );
   const lowThresholdQuery = useLowThresholdAlerts();
   const nearExpiryQuery = useExpiryAlerts(30);
   const expiredQuery = useExpiryAlerts(3650);
@@ -215,19 +224,39 @@ export function PharmaciePage() {
           )}
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="max-w-xs">
-            <Label>Catégorie</Label>
-            <Select
-              value={categorieFilter}
-              onChange={(e) => setCategorieFilter(e.target.value as ProductCategorie | "")}
-            >
-              <option value="">Toutes</option>
-              {CATEGORIE_OPTIONS.map((categorie) => (
-                <option key={categorie} value={categorie}>
-                  {CATEGORIE_LABEL[categorie]}
-                </option>
-              ))}
-            </Select>
+          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem]">
+            <div>
+              <Label htmlFor="product-search">Rechercher</Label>
+              <div className="relative">
+                <Search
+                  size={16}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-subtle"
+                />
+                <Input
+                  id="product-search"
+                  type="search"
+                  className="pl-9"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Nom, substance ou dosage"
+                />
+              </div>
+            </div>
+            <div>
+              <Label htmlFor="product-category">Catégorie</Label>
+              <Select
+                id="product-category"
+                value={categorieFilter}
+                onChange={(e) => setCategorieFilter(e.target.value as ProductCategorie | "")}
+              >
+                <option value="">Toutes</option>
+                {CATEGORIE_OPTIONS.map((categorie) => (
+                  <option key={categorie} value={categorie}>
+                    {CATEGORIE_LABEL[categorie]}
+                  </option>
+                ))}
+              </Select>
+            </div>
           </div>
 
           {productsQuery.isError ? (
@@ -235,7 +264,7 @@ export function PharmaciePage() {
           ) : (
             <DataTable
               columns={productColumns}
-              data={productsQuery.data?.data ?? []}
+              data={products}
               rowKey={(row) => row.id}
               isLoading={productsQuery.isLoading}
               onRowClick={(row) => setSelectedProductId(row.id)}
@@ -243,7 +272,7 @@ export function PharmaciePage() {
                 <EmptyState
                   icon={Pill}
                   title="Aucun produit"
-                  description="Aucun produit ne correspond à ce filtre."
+                  description={search ? "Aucun produit ne correspond à cette recherche." : "Aucun produit ne correspond à ce filtre."}
                 />
               }
             />
@@ -252,10 +281,18 @@ export function PharmaciePage() {
       </Card>
 
       {selectedProductId && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Détail produit</CardTitle>
-            <div className="flex flex-wrap gap-2">
+        <DetailDialog
+          open
+          onClose={() => setSelectedProductId(null)}
+          title="Produit"
+          actions={
+            <>
+              {hasPermission("stock.update") && productDetailQuery.data && (
+                <Button variant="secondary" size="sm" onClick={() => setEditProductOpen(true)}>
+                  <Pencil size={14} />
+                  Modifier
+                </Button>
+              )}
               {hasPermission("stock.create") && (
                 <Button variant="secondary" size="sm" onClick={() => setCreateBatchDialogOpen(true)}>
                   <Plus size={14} />
@@ -274,9 +311,9 @@ export function PharmaciePage() {
                   Configurer un seuil
                 </Button>
               )}
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
+            </>
+          }
+        >
             {productDetailQuery.isLoading ? (
               <TableSkeleton columns={4} />
             ) : productDetailQuery.isError ? (
@@ -372,8 +409,7 @@ export function PharmaciePage() {
                 </ul>
               )}
             </div>
-          </CardContent>
-        </Card>
+        </DetailDialog>
       )}
 
       <PharmacieAlertesSection />
@@ -402,7 +438,12 @@ export function PharmaciePage() {
         }}
       />
 
-      <CreateProductDialog
+      <ProductDialog
+        open={editProductOpen}
+        onOpenChange={setEditProductOpen}
+        product={productDetailQuery.data}
+      />
+      <ProductDialog
         open={createProductDialogOpen}
         onOpenChange={setCreateProductDialogOpen}
         onCreated={(productId) => {

@@ -1,14 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import type { Bed, BedStatus, Paginated, Ward } from "@/types/api";
+import { fetchAllPages } from "@/lib/fetch-all";
+import type { Bed, BedStatus, Ward } from "@/types/api";
 
 export function useWards(siteId?: number) {
   return useQuery({
     queryKey: ["wards", "list", siteId],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<Ward>>("/wards", {
-        params: { site_id: siteId },
-      });
+      const data = await fetchAllPages<Ward>("/wards", { site_id: siteId });
       return data.data;
     },
   });

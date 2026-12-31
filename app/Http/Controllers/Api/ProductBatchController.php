@@ -29,7 +29,7 @@ class ProductBatchController extends Controller implements HasMiddleware
             ->when($request->integer('product_id'), fn ($q, $id) => $q->where('product_id', $id))
             ->when($request->integer('site_id'), fn ($q, $id) => $q->where('site_id', $id))
             ->orderBy('date_peremption')
-            ->paginate();
+            ->orderBy('id')->paginate($this->perPage());
 
         return ProductBatchResource::collection($batches)->response();
     }

@@ -1,12 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { fetchAllPages } from "@/lib/fetch-all";
 import type {
   LabOrder,
   LabOrderStats,
   LabOrderStatus,
   LabResult,
   LabSample,
-  Paginated,
 } from "@/types/api";
 
 export interface LabOrderFilters {
@@ -19,12 +19,10 @@ export function useLabOrders(filters: LabOrderFilters) {
   return useQuery({
     queryKey: ["lab-orders", filters],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<LabOrder>>("/lab-orders", {
-        params: {
-          patient_id: filters.patientId,
-          requester_id: filters.requesterId,
-          status: filters.status,
-        },
+      const data = await fetchAllPages<LabOrder>("/lab-orders", {
+        patient_id: filters.patientId,
+        requester_id: filters.requesterId,
+        status: filters.status,
       });
       return data;
     },

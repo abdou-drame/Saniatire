@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import type { Complaint, ComplaintResponse, ComplaintStatut, Paginated } from "@/types/api";
+import { fetchAllPages } from "@/lib/fetch-all";
+import type { Complaint, ComplaintResponse, ComplaintStatut } from "@/types/api";
 
 function useInvalidateComplaints() {
   const queryClient = useQueryClient();
@@ -15,9 +16,7 @@ export function useComplaints(filters: { statut?: ComplaintStatut } = {}) {
   return useQuery({
     queryKey: ["complaints", filters],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<Complaint>>("/complaints", {
-        params: { statut: filters.statut },
-      });
+      const data = await fetchAllPages<Complaint>("/complaints", { statut: filters.statut });
       return data;
     },
   });

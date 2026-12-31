@@ -15,18 +15,17 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { useBillableItems, useCreateInvoice } from "@/hooks/use-invoices";
 import { useSites } from "@/hooks/use-sites";
-import { api } from "@/lib/api";
 import { apiErrorMessage } from "@/lib/api-error";
-import type { Patient, PatientInsuranceCoverage, Paginated } from "@/types/api";
+import { fetchAllPages } from "@/lib/fetch-all";
+import type { Patient, PatientInsuranceCoverage } from "@/types/api";
 
 function usePatientCoverages(patientId: number | undefined) {
   return useQuery({
     queryKey: ["patient-coverages", patientId],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<PatientInsuranceCoverage>>(
-        "/patient-insurance-coverages",
-        { params: { patient_id: patientId } },
-      );
+      const data = await fetchAllPages<PatientInsuranceCoverage>("/patient-insurance-coverages", {
+        patient_id: patientId,
+      });
       return data.data;
     },
     enabled: Boolean(patientId),

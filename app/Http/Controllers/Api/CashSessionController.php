@@ -41,7 +41,7 @@ class CashSessionController extends Controller implements HasMiddleware
             $query->where('site_id', $request->integer('site_id'));
         }
 
-        return CashSessionResource::collection($query->paginate())->response();
+        return CashSessionResource::collection($query->orderBy('id')->paginate($this->perPage()))->response();
     }
 
     public function store(CashSessionRequest $request): JsonResponse

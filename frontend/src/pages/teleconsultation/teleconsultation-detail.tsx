@@ -3,6 +3,7 @@ import { useState } from "react";
 import { CloseTeleconsultationForm } from "@/components/teleconsultation/close-teleconsultation-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/loading-state";
 import { useAuth } from "@/hooks/use-auth";
@@ -33,7 +34,6 @@ function practitionerLabel(directory: UsersDirectory, practitionerId: number): s
 
 export interface TeleconsultationDetailProps {
   teleconsultationId: number;
-  onClose: () => void;
   patientsDirectory: PatientsDirectory;
   usersDirectory: UsersDirectory;
 }
@@ -48,7 +48,6 @@ export interface TeleconsultationDetailProps {
  */
 export function TeleconsultationDetail({
   teleconsultationId,
-  onClose,
   patientsDirectory,
   usersDirectory,
 }: TeleconsultationDetailProps) {
@@ -67,7 +66,7 @@ export function TeleconsultationDetail({
 
   if (teleconsultationQuery.isLoading) {
     return (
-      <div className="rounded-md border border-border p-4">
+      <div>
         <Skeleton className="h-5 w-48" />
         <Skeleton className="mt-3 h-24 w-full" />
       </div>
@@ -114,7 +113,7 @@ export function TeleconsultationDetail({
   }
 
   return (
-    <div className="space-y-4 rounded-md border border-border p-4">
+    <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-sm font-medium text-text">
@@ -129,9 +128,6 @@ export function TeleconsultationDetail({
           <Badge status={TELECONSULTATION_STATUT_BADGE[teleconsultation.statut]}>
             {TELECONSULTATION_STATUT_LABEL[teleconsultation.statut]}
           </Badge>
-          <Button variant="ghost" size="sm" onClick={onClose}>
-            Fermer
-          </Button>
         </div>
       </div>
 
@@ -177,10 +173,17 @@ export function TeleconsultationDetail({
             </Button>
           )}
           {canCancel && (
-            <Button size="sm" variant="danger" onClick={handleCancel} disabled={cancelTeleconsultation.isPending}>
-              {cancelTeleconsultation.isPending && <LoaderCircle size={14} className="animate-spin" />}
+            <ConfirmButton
+              size="sm"
+              variant="danger"
+              title="Annuler cette téléconsultation ?"
+              description="Le patient et le praticien ne pourront plus la démarrer."
+              confirmLabel="Annuler la téléconsultation"
+              isPending={cancelTeleconsultation.isPending}
+              onConfirm={handleCancel}
+            >
               Annuler
-            </Button>
+            </ConfirmButton>
           )}
         </div>
       )}

@@ -7,6 +7,7 @@ export interface ConfirmDialogProps {
   title: string;
   description: string;
   confirmLabel?: string;
+  cancelLabel?: string;
   isDestructive?: boolean;
   isPending?: boolean;
   onConfirm: () => void;
@@ -19,6 +20,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel = "Confirmer",
+  cancelLabel = "Annuler",
   isDestructive = true,
   isPending = false,
   onConfirm,
@@ -32,7 +34,7 @@ export function ConfirmDialog({
         </DialogHeader>
         <DialogFooter>
           <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={isPending}>
-            Annuler
+            {cancelLabel}
           </Button>
           <Button variant={isDestructive ? "danger" : "primary"} onClick={onConfirm} disabled={isPending}>
             {isPending ? "En cours..." : confirmLabel}

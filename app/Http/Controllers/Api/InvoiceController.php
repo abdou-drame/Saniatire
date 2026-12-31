@@ -46,7 +46,7 @@ class InvoiceController extends Controller implements HasMiddleware
             $query->where('statut', $request->string('statut'));
         }
 
-        return InvoiceResource::collection($query->paginate())->response();
+        return InvoiceResource::collection($query->orderBy('id')->paginate($this->perPage()))->response();
     }
 
     /**

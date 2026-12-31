@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { api } from "@/lib/api";
-import type { CashSession, CashSessionStatut, Paginated } from "@/types/api";
+import { fetchAllPages } from "@/lib/fetch-all";
+import type { CashSession, CashSessionStatut } from "@/types/api";
 
 function useInvalidateCaisse() {
   const queryClient = useQueryClient();
@@ -17,12 +18,10 @@ export function useCashSessions(
   return useQuery({
     queryKey: ["cash-sessions", filters],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<CashSession>>("/cash-sessions", {
-        params: {
-          statut: filters.statut,
-          caissier_id: filters.caissier_id,
-          site_id: filters.site_id,
-        },
+      const data = await fetchAllPages<CashSession>("/cash-sessions", {
+        statut: filters.statut,
+        caissier_id: filters.caissier_id,
+        site_id: filters.site_id,
       });
       return data;
     },
@@ -41,9 +40,7 @@ export function useCurrentCashSession() {
   return useQuery({
     queryKey: ["cash-sessions", "current"],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<CashSession>>("/cash-sessions", {
-        params: { statut: "ouverte" },
-      });
+      const data = await fetchAllPages<CashSession>("/cash-sessions", { statut: "ouverte" });
       // React Query interdit une valeur undefined depuis queryFn — null signifie
       // explicitement "aucune session en cours" (distinct d'un état de chargement).
       return data.data.find((session) => session.caissier_id === user?.id) ?? null;

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import {
   Dialog,
@@ -143,17 +144,18 @@ export function ServiceTariffsSection() {
                   </Button>
                 )}
                 {canDelete && (
-                  <Button
+                  <ConfirmButton
                     variant="ghost"
                     size="sm"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleDelete(row);
-                    }}
+                    aria-label="Supprimer"
+                    title={`Supprimer le tarif « ${row.libelle} » ?`}
+                    description="Cette prestation ne sera plus proposée. Les factures déjà créées ne changent pas."
+                    confirmLabel="Supprimer"
+                    onConfirm={() => handleDelete(row)}
                     disabled={deleteTariff.isPending}
                   >
                     <Trash2 size={14} />
-                  </Button>
+                  </ConfirmButton>
                 )}
               </div>
             ),

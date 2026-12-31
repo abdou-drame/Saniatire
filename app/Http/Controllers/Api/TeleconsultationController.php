@@ -32,7 +32,7 @@ class TeleconsultationController extends Controller implements HasMiddleware
         $teleconsultations = Teleconsultation::query()
             ->when($request->integer('patient_id'), fn ($q, $id) => $q->where('patient_id', $id))
             ->orderByDesc('created_at')
-            ->paginate();
+            ->orderBy('id')->paginate($this->perPage());
 
         return TeleconsultationResource::collection($teleconsultations)->response();
     }

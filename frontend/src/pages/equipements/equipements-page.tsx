@@ -1,9 +1,10 @@
-import { AlertTriangle, CalendarClock, PlusCircle, Wrench, X } from "lucide-react";
+import { AlertTriangle, CalendarClock, PlusCircle, Wrench } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { DetailDialog } from "@/components/ui/detail-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Label } from "@/components/ui/label";
@@ -200,22 +201,21 @@ export function EquipementsPage() {
       </Card>
 
       {selectedEquipmentId !== null && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Détail de l'équipement</CardTitle>
-            <div className="flex items-center gap-2">
+        <DetailDialog
+          open
+          onClose={() => setSelectedEquipmentId(null)}
+          title="Équipement"
+          actions={
+            <>
               {canRecordMaintenance && selectedEquipment && (
                 <Button size="sm" onClick={() => setMaintenanceOpen(true)}>
                   <Wrench size={14} />
                   Enregistrer une maintenance
                 </Button>
               )}
-              <Button variant="ghost" size="icon" onClick={() => setSelectedEquipmentId(null)} aria-label="Fermer">
-                <X size={16} />
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-5">
+            </>
+          }
+        >
             {selectedEquipmentQuery.isLoading && (
               <div className="space-y-2">
                 <Skeleton className="h-4 w-1/3" />
@@ -289,8 +289,7 @@ export function EquipementsPage() {
                 </div>
               </>
             )}
-          </CardContent>
-        </Card>
+        </DetailDialog>
       )}
 
       <Card>

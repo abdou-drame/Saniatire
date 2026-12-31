@@ -12,24 +12,26 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
-import { useCreateProduct } from "@/hooks/use-products";
+import { useCreateProduct, useUpdateProduct } from "@/hooks/use-products";
 import { apiErrorMessage } from "@/lib/api-error";
 import { CATEGORIE_LABEL } from "@/pages/pharmacie/pharmacie-status";
-import type { ProductCategorie } from "@/types/api";
+import type { Product, ProductCategorie } from "@/types/api";
 
-export interface CreateProductDialogProps {
+export interface ProductDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Produit à modifier ; absent = création. */
+  product?: Product;
   onCreated?: (productId: number) => void;
 }
 
 const CATEGORIE_OPTIONS: ProductCategorie[] = ["medicament", "consommable", "dispositif_medical"];
 
 /**
- * "Nouveau produit" dialog. Submits exactly what is entered here — the backend
+ * Création ou modification d'un produit. Submits exactly what is entered here — the backend
  * is the sole authority on validity; any 422/403 is surfaced verbatim via apiErrorMessage.
  */
-export function CreateProductDialog({ open, onOpenChange, onCreated }: CreateProductDialogProps) {
+export function ProductDialog({ open, onOpenChange, product, onCreated }: ProductDialogProps) {
   const [nomCommercial, setNomCommercial] = useState("");
   const [dci, setDci] = useState("");
   const [formeGalenique, setFormeGalenique] = useState("");
@@ -40,18 +42,22 @@ export function CreateProductDialog({ open, onOpenChange, onCreated }: CreatePro
   const [error, setError] = useState<string | null>(null);
 
   const createProduct = useCreateProduct();
+  const updateProduct = useUpdateProduct();
+  const isPending = createProduct.isPending || updateProduct.isPending;
 
+  // Rempli à l'ouverture seulement : un rafraîchissement en arrière-plan du
+  // produit ne doit pas écraser une saisie en cours.
   useEffect(() => {
-    if (!open) {
-      setNomCommercial("");
-      setDci("");
-      setFormeGalenique("");
-      setDosage("");
-      setCategorie("medicament");
-      setUniteVente("");
-      setPrixVente("");
-      setError(null);
-    }
+    if (!open) return;
+    setNomCommercial(product?.nom_commercial ?? "");
+    setDci(product?.dci ?? "");
+    setFormeGalenique(product?.forme_galenique ?? "");
+    setDosage(product?.dosage ?? "");
+    setCategorie(product?.categorie ?? "medicament");
+    setUniteVente(product?.unite_vente ?? "");
+    setPrixVente(product?.prix_vente_unitaire != null ? String(product.prix_vente_unitaire) : "");
+    setError(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   const canSubmit =
@@ -63,22 +69,32 @@ export function CreateProductDialog({ open, onOpenChange, onCreated }: CreatePro
   function handleSubmit() {
     if (!canSubmit) return;
     setError(null);
+    const fields = {
+      nom_commercial: nomCommercial.trim(),
+      dci: dci.trim(),
+      forme_galenique: formeGalenique.trim(),
+      categorie,
+      unite_vente: uniteVente.trim(),
+    };
+    const prix = prixVente !== "" ? parseFloat(prixVente) : null;
+    const onError = (err: unknown) => setError(apiErrorMessage(err));
+
+    if (product) {
+      updateProduct.mutate(
+        { ...fields, id: product.id, dosage: dosage.trim() || null, prix_vente_unitaire: prix },
+        { onSuccess: () => onOpenChange(false), onError },
+      );
+      return;
+    }
+
     createProduct.mutate(
+      { ...fields, dosage: dosage.trim() || undefined, prix_vente_unitaire: prix ?? undefined },
       {
-        nom_commercial: nomCommercial.trim(),
-        dci: dci.trim(),
-        forme_galenique: formeGalenique.trim(),
-        dosage: dosage.trim() || undefined,
-        categorie,
-        unite_vente: uniteVente.trim(),
-        prix_vente_unitaire: prixVente !== "" ? parseFloat(prixVente) : undefined,
-      },
-      {
-        onSuccess: (product) => {
-          onCreated?.(product.id);
+        onSuccess: (created) => {
+          onCreated?.(created.id);
           onOpenChange(false);
         },
-        onError: (err) => setError(apiErrorMessage(err)),
+        onError,
       },
     );
   }
@@ -87,14 +103,19 @@ export function CreateProductDialog({ open, onOpenChange, onCreated }: CreatePro
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Nouveau produit</DialogTitle>
-          <DialogDescription>Enregistrer un nouveau produit au catalogue pharmacie.</DialogDescription>
+          <DialogTitle>{product ? "Modifier le produit" : "Nouveau produit"}</DialogTitle>
+          <DialogDescription>
+            {product
+              ? "Les stocks et les factures déjà créées ne changent pas."
+              : "Enregistrer un nouveau produit au catalogue pharmacie."}
+          </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div>
-            <Label>Nom commercial</Label>
+            <Label htmlFor="product-nom">Nom commercial</Label>
             <Input
+              id="product-nom"
               value={nomCommercial}
               onChange={(e) => setNomCommercial(e.target.value)}
               placeholder="ex. Doliprane 500mg"
@@ -103,8 +124,8 @@ export function CreateProductDialog({ open, onOpenChange, onCreated }: CreatePro
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <Label>DCI</Label>
-              <Input value={dci} onChange={(e) => setDci(e.target.value)} placeholder="ex. Paracétamol" />
+              <Label htmlFor="product-dci">DCI</Label>
+              <Input id="product-dci" value={dci} onChange={(e) => setDci(e.target.value)} placeholder="ex. Paracétamol" />
             </div>
             <div>
               <Label>Dosage (optionnel)</Label>
@@ -128,8 +149,9 @@ export function CreateProductDialog({ open, onOpenChange, onCreated }: CreatePro
           </div>
 
           <div>
-            <Label>Prix de vente unitaire (optionnel)</Label>
+            <Label htmlFor="product-prix">Prix de vente unitaire (optionnel)</Label>
             <Input
+              id="product-prix"
               type="number"
               min="0"
               step="0.01"
@@ -156,12 +178,12 @@ export function CreateProductDialog({ open, onOpenChange, onCreated }: CreatePro
         </div>
 
         <DialogFooter>
-          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={createProduct.isPending}>
+          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={isPending}>
             Annuler
           </Button>
-          <Button onClick={handleSubmit} disabled={!canSubmit || createProduct.isPending}>
-            {createProduct.isPending && <LoaderCircle size={16} className="animate-spin" />}
-            Créer
+          <Button onClick={handleSubmit} disabled={!canSubmit || isPending}>
+            {isPending && <LoaderCircle size={16} className="animate-spin" />}
+            {product ? "Enregistrer" : "Créer"}
           </Button>
         </DialogFooter>
       </DialogContent>

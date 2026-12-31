@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { fetchAllPages } from "@/lib/fetch-all";
 import type {
-  Paginated,
   SurgicalChecklist,
   SurgicalChecklistStep,
   SurgicalProcedure,
@@ -18,11 +18,9 @@ export function useSurgicalProcedures(filters: SurgicalProcedureFilters, enabled
     queryKey: ["surgical-procedures", filters],
     enabled,
     queryFn: async () => {
-      const { data } = await api.get<Paginated<SurgicalProcedure>>("/surgical-procedures", {
-        params: {
-          patient_id: filters.patientId,
-          status: filters.status,
-        },
+      const data = await fetchAllPages<SurgicalProcedure>("/surgical-procedures", {
+        patient_id: filters.patientId,
+        status: filters.status,
       });
       return data;
     },

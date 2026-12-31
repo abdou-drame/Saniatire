@@ -30,7 +30,7 @@ class BiomedicalEquipmentController extends Controller implements HasMiddleware
             ->when($request->integer('site_id'), fn ($q, $id) => $q->where('site_id', $id))
             ->when($request->string('statut')->isNotEmpty(), fn ($q) => $q->where('statut', $request->string('statut')))
             ->orderBy('nom')
-            ->paginate();
+            ->orderBy('id')->paginate($this->perPage());
 
         return BiomedicalEquipmentResource::collection($equipment)->response();
     }

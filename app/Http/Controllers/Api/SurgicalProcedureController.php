@@ -34,7 +34,7 @@ class SurgicalProcedureController extends Controller implements HasMiddleware
             ->when($request->integer('patient_id'), fn ($q, $id) => $q->where('patient_id', $id))
             ->when($request->string('status')->isNotEmpty(), fn ($q) => $q->where('status', $request->string('status')))
             ->orderByDesc('scheduled_at')
-            ->paginate();
+            ->orderBy('id')->paginate($this->perPage());
 
         return SurgicalProcedureResource::collection($procedures)->response();
     }

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import type { NotificationCanal, NotificationTemplate, Paginated } from "@/types/api";
+import { fetchAllPages } from "@/lib/fetch-all";
+import type { NotificationCanal, NotificationTemplate } from "@/types/api";
 
 function useInvalidateNotificationTemplates() {
   const queryClient = useQueryClient();
@@ -18,9 +19,7 @@ export function useNotificationTemplates(filters: NotificationTemplateFilters = 
   return useQuery({
     queryKey: ["notification-templates", filters],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<NotificationTemplate>>("/notification-templates", {
-        params: { type_evenement: filters.type_evenement, canal: filters.canal },
-      });
+      const data = await fetchAllPages<NotificationTemplate>("/notification-templates", { type_evenement: filters.type_evenement, canal: filters.canal });
       return data;
     },
   });

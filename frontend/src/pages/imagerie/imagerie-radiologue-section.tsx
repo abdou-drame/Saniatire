@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { DetailDialog } from "@/components/ui/detail-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton, TableSkeleton } from "@/components/ui/loading-state";
@@ -81,19 +82,23 @@ export function ImagerieRadiologueSection() {
           </div>
         )}
 
-        {selectedId && <RadiologueOrderDetail orderId={selectedId} onClose={() => setSelectedId(null)} />}
+        {selectedId && (
+          <DetailDialog open onClose={() => setSelectedId(null)} title="Demande d'imagerie">
+            <RadiologueOrderDetail orderId={selectedId} />
+          </DetailDialog>
+        )}
       </CardContent>
     </Card>
   );
 }
 
-function RadiologueOrderDetail({ orderId, onClose }: { orderId: number; onClose: () => void }) {
+function RadiologueOrderDetail({ orderId }: { orderId: number }) {
   const { hasPermission } = useAuth();
   const orderQuery = useImagingOrder(orderId);
 
   if (orderQuery.isLoading) {
     return (
-      <div className="rounded-md border border-border p-4">
+      <div>
         <Skeleton className="h-5 w-48" />
         <Skeleton className="mt-3 h-20 w-full" />
       </div>
@@ -111,7 +116,7 @@ function RadiologueOrderDetail({ orderId, onClose }: { orderId: number; onClose:
   const canValidate = hasPermission("imagerie.validate");
 
   return (
-    <div className="space-y-4 rounded-md border border-border p-4">
+    <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-sm font-medium text-text">Commande #{order.id}</p>
@@ -122,9 +127,6 @@ function RadiologueOrderDetail({ orderId, onClose }: { orderId: number; onClose:
             · {EXAM_TYPE_LABEL[order.exam_type]} · {order.site?.name ?? "—"}
           </p>
         </div>
-        <Button variant="ghost" size="sm" onClick={onClose}>
-          Fermer
-        </Button>
       </div>
 
       {order.studies.length === 0 ? (

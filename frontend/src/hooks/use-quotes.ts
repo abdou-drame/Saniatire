@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import type { Invoice, Paginated, Quote } from "@/types/api";
+import { fetchAllPages } from "@/lib/fetch-all";
+import type { Invoice, Quote } from "@/types/api";
 
 function useInvalidateQuotes() {
   const queryClient = useQueryClient();
@@ -25,9 +26,7 @@ export function useQuotes(filters: { patient_id?: number } = {}) {
   return useQuery({
     queryKey: ["quotes", filters],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<Quote>>("/quotes", {
-        params: { patient_id: filters.patient_id },
-      });
+      const data = await fetchAllPages<Quote>("/quotes", { patient_id: filters.patient_id });
       return data;
     },
   });

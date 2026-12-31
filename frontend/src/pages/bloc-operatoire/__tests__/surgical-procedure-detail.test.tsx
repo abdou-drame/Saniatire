@@ -41,7 +41,7 @@ function renderDetail() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={queryClient}>
-      <SurgicalProcedureDetail procedureId={42} onClose={() => {}} />
+      <SurgicalProcedureDetail procedureId={42} />
     </QueryClientProvider>,
   );
 }

@@ -2,7 +2,7 @@ import { CheckCircle2, CircleDashed, LoaderCircle, PlayCircle, XCircle } from "l
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/loading-state";
@@ -27,7 +27,7 @@ import type { SurgicalChecklistStep } from "@/types/api";
 
 const CHECKLIST_STEPS: SurgicalChecklistStep[] = ["avant_anesthesie", "avant_incision", "avant_sortie_bloc"];
 
-export function SurgicalProcedureDetail({ procedureId, onClose }: { procedureId: number; onClose: () => void }) {
+export function SurgicalProcedureDetail({ procedureId }: { procedureId: number }) {
   const { hasPermission } = useAuth();
   const procedureQuery = useSurgicalProcedure(procedureId);
 
@@ -94,80 +94,72 @@ export function SurgicalProcedureDetail({ procedureId, onClose }: { procedureId:
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Intervention #{procedure.id}</CardTitle>
-        <Button variant="ghost" size="sm" onClick={onClose}>
-          Fermer
-        </Button>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-sm font-medium text-text">
-              {procedure.patient ? `${procedure.patient.first_name} ${procedure.patient.last_name}` : "—"} ·{" "}
-              {procedure.procedure_type}
-            </p>
-            <p className="text-xs text-text-muted">
-              {procedure.surgeon_label ?? "—"} (chirurgien) · {procedure.anesthesiologist_label ?? "—"} (anesthésiste)
-              · Salle {procedure.operating_room}
-            </p>
-            <p className="text-xs text-text-subtle">Planifiée le {formatDateTime(procedure.scheduled_at)}</p>
-          </div>
-          <Badge status={PROCEDURE_STATUS_BADGE[procedure.status]}>{PROCEDURE_STATUS_LABEL[procedure.status]}</Badge>
-        </div>
-
-        <div className="space-y-3">
-          <p className="text-xs font-medium uppercase tracking-wide text-text-subtle">Checklist chirurgicale</p>
-          {CHECKLIST_STEPS.map((step) => {
-            const checklist = procedure.checklists.find((c) => c.step === step) ?? null;
-            return (
-              <ChecklistStepRow
-                key={step}
-                step={step}
-                validatedAt={checklist?.validated_at ?? null}
-                validatorLabel={checklist?.validator_label ?? null}
-                validatorRole={checklist?.validator_role ?? null}
-                canValidate={canValidate && procedure.status === "en_cours"}
-                onValidate={(items) =>
-                  validateStep.mutateAsync({ surgicalProcedureId: procedureId, step, items })
-                }
-              />
-            );
-          })}
-        </div>
-
-        {(startError || completeError) && (
-          <p className="rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
-            {startError ?? completeError}
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-sm font-medium text-text">
+            {procedure.patient ? `${procedure.patient.first_name} ${procedure.patient.last_name}` : "—"} ·{" "}
+            {procedure.procedure_type}
           </p>
+          <p className="text-xs text-text-muted">
+            {procedure.surgeon_label ?? "—"} (chirurgien) · {procedure.anesthesiologist_label ?? "—"} (anesthésiste)
+            · Salle {procedure.operating_room}
+          </p>
+          <p className="text-xs text-text-subtle">Planifiée le {formatDateTime(procedure.scheduled_at)}</p>
+        </div>
+        <Badge status={PROCEDURE_STATUS_BADGE[procedure.status]}>{PROCEDURE_STATUS_LABEL[procedure.status]}</Badge>
+      </div>
+
+      <div className="space-y-3">
+        <p className="text-xs font-medium uppercase tracking-wide text-text-subtle">Checklist chirurgicale</p>
+        {CHECKLIST_STEPS.map((step) => {
+          const checklist = procedure.checklists.find((c) => c.step === step) ?? null;
+          return (
+            <ChecklistStepRow
+              key={step}
+              step={step}
+              validatedAt={checklist?.validated_at ?? null}
+              validatorLabel={checklist?.validator_label ?? null}
+              validatorRole={checklist?.validator_role ?? null}
+              canValidate={canValidate && procedure.status === "en_cours"}
+              onValidate={(items) =>
+                validateStep.mutateAsync({ surgicalProcedureId: procedureId, step, items })
+              }
+            />
+          );
+        })}
+      </div>
+
+      {(startError || completeError) && (
+        <p className="rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
+          {startError ?? completeError}
+        </p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2">
+        {canUpdate && procedure.status === "planifiee" && (
+          <Button size="sm" onClick={handleStart} disabled={startProcedure.isPending}>
+            {startProcedure.isPending && <LoaderCircle size={14} className="animate-spin" />}
+            <PlayCircle size={14} />
+            Démarrer l'intervention
+          </Button>
         )}
 
-        <div className="flex flex-wrap items-center gap-2">
-          {canUpdate && procedure.status === "planifiee" && (
-            <Button size="sm" onClick={handleStart} disabled={startProcedure.isPending}>
-              {startProcedure.isPending && <LoaderCircle size={14} className="animate-spin" />}
-              <PlayCircle size={14} />
-              Démarrer l'intervention
-            </Button>
-          )}
+        {canUpdate && procedure.status === "en_cours" && (
+          <Button size="sm" onClick={handleComplete} disabled={completeProcedure.isPending}>
+            {completeProcedure.isPending && <LoaderCircle size={14} className="animate-spin" />}
+            <CheckCircle2 size={14} />
+            Terminer l'intervention
+          </Button>
+        )}
 
-          {canUpdate && procedure.status === "en_cours" && (
-            <Button size="sm" onClick={handleComplete} disabled={completeProcedure.isPending}>
-              {completeProcedure.isPending && <LoaderCircle size={14} className="animate-spin" />}
-              <CheckCircle2 size={14} />
-              Terminer l'intervention
-            </Button>
-          )}
-
-          {canCancel && !["terminee", "annulee"].includes(procedure.status) && (
-            <Button variant="secondary" size="sm" onClick={() => setCancelDialogOpen(true)}>
-              <XCircle size={14} />
-              Annuler l'intervention
-            </Button>
-          )}
-        </div>
-      </CardContent>
+        {canCancel && !["terminee", "annulee"].includes(procedure.status) && (
+          <Button variant="secondary" size="sm" onClick={() => setCancelDialogOpen(true)}>
+            <XCircle size={14} />
+            Annuler l'intervention
+          </Button>
+        )}
+      </div>
 
       <ConfirmDialog
         open={cancelDialogOpen}
@@ -179,11 +171,11 @@ export function SurgicalProcedureDetail({ procedureId, onClose }: { procedureId:
         onConfirm={handleCancel}
       />
       {cancelError && (
-        <p className="mx-5 mb-5 rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
+        <p className="rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
           {cancelError}
         </p>
       )}
-    </Card>
+    </div>
   );
 }
 

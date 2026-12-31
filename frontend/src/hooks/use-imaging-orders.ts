@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { fetchAllPages } from "@/lib/fetch-all";
 import type {
   ImagingExamType,
   ImagingOrder,
@@ -7,7 +8,6 @@ import type {
   ImagingOrderStatus,
   ImagingReport,
   ImagingStudy,
-  Paginated,
 } from "@/types/api";
 
 export interface ImagingOrderFilters {
@@ -21,13 +21,11 @@ export function useImagingOrders(filters: ImagingOrderFilters) {
   return useQuery({
     queryKey: ["imaging-orders", filters],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<ImagingOrder>>("/imaging-orders", {
-        params: {
-          patient_id: filters.patientId,
-          requester_id: filters.requesterId,
-          status: filters.status,
-          exam_type: filters.examType,
-        },
+      const data = await fetchAllPages<ImagingOrder>("/imaging-orders", {
+        patient_id: filters.patientId,
+        requester_id: filters.requesterId,
+        status: filters.status,
+        exam_type: filters.examType,
       });
       return data;
     },

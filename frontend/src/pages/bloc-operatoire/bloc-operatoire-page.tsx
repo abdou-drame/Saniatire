@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { DetailDialog } from "@/components/ui/detail-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Label } from "@/components/ui/label";
@@ -141,7 +142,11 @@ export function BlocOperatoirePage() {
         </CardContent>
       </Card>
 
-      {selectedId && <SurgicalProcedureDetail procedureId={selectedId} onClose={() => setSelectedId(null)} />}
+      {selectedId && (
+        <DetailDialog open onClose={() => setSelectedId(null)} title="Intervention">
+          <SurgicalProcedureDetail procedureId={selectedId} />
+        </DetailDialog>
+      )}
 
       {canPlan && user && (
         <PlanSurgicalProcedureDialog

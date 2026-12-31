@@ -4,6 +4,7 @@ import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { DetailDialog } from "@/components/ui/detail-dialog";
 import {
   Dialog,
   DialogContent,
@@ -134,11 +135,9 @@ export function AssurancesPage() {
           )}
 
           {selectedProvider && (
-            <ProviderConventionsPanel
-              provider={selectedProvider}
-              canCreate={canCreate}
-              onClose={() => setSelectedProvider(null)}
-            />
+            <DetailDialog open onClose={() => setSelectedProvider(null)} title="Organisme assureur">
+              <ProviderConventionsPanel provider={selectedProvider} canCreate={canCreate} />
+            </DetailDialog>
           )}
         </CardContent>
       </Card>
@@ -153,11 +152,9 @@ export function AssurancesPage() {
 function ProviderConventionsPanel({
   provider,
   canCreate,
-  onClose,
 }: {
   provider: InsuranceProvider;
   canCreate: boolean;
-  onClose: () => void;
 }) {
   const conventionsQuery = useInsuranceConventions(provider.id);
   const [createConventionOpen, setCreateConventionOpen] = useState(false);
@@ -166,7 +163,7 @@ function ProviderConventionsPanel({
   const conventions = conventionsQuery.data?.data ?? [];
 
   return (
-    <div className="space-y-4 rounded-md border border-border p-4">
+    <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-sm font-medium text-text">{provider.nom}</p>
@@ -179,9 +176,6 @@ function ProviderConventionsPanel({
               Nouvelle convention
             </Button>
           )}
-          <Button variant="ghost" size="sm" onClick={onClose}>
-            Fermer
-          </Button>
         </div>
       </div>
 

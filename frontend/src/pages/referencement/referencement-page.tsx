@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { DetailDialog } from "@/components/ui/detail-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { SendReferralDialog } from "@/components/referencement/send-referral-dialog";
@@ -190,7 +191,9 @@ export function ReferencementPage() {
       )}
 
       {selectedReferralId && (
-        <ReferralDetail referralId={selectedReferralId} onClose={() => setSelectedReferralId(null)} />
+        <DetailDialog open onClose={() => setSelectedReferralId(null)} title="Référencement">
+          <ReferralDetail referralId={selectedReferralId} />
+        </DetailDialog>
       )}
 
       <SendReferralDialog open={createOpen} onOpenChange={setCreateOpen} />

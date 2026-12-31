@@ -37,7 +37,7 @@ class PatientReferralController extends Controller implements HasMiddleware
 
     public function index(): JsonResponse
     {
-        $referrals = PatientReferral::query()->orderByDesc('created_at')->paginate();
+        $referrals = PatientReferral::query()->orderByDesc('created_at')->orderBy('id')->paginate($this->perPage());
 
         return PatientReferralResource::collection($referrals)->response();
     }

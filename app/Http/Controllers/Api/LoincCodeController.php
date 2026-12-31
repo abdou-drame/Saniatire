@@ -31,7 +31,7 @@ class LoincCodeController extends Controller implements HasMiddleware
                 $q->where(fn ($q) => $q->whereRaw('LOWER(code) LIKE ?', [$term])->orWhereRaw('LOWER(label) LIKE ?', [$term]));
             })
             ->orderBy('code')
-            ->paginate();
+            ->orderBy('id')->paginate($this->perPage());
 
         return LoincCodeResource::collection($codes)->response();
     }

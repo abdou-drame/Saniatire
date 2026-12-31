@@ -19,8 +19,9 @@ import { useCreatePayment } from "@/hooks/use-payments";
 import { useSites } from "@/hooks/use-sites";
 import { api } from "@/lib/api";
 import { apiErrorMessage } from "@/lib/api-error";
+import { fetchAllPages } from "@/lib/fetch-all";
 import { MODE_PAIEMENT_LABEL, STATUT_MOBILE_MONEY_LABEL } from "@/pages/caisse/caisse-status";
-import type { Invoice, InvoiceStatus, ModePaiement, Paginated, Patient, StatutMobileMoney } from "@/types/api";
+import type { Invoice, InvoiceStatus, ModePaiement, Patient, StatutMobileMoney } from "@/types/api";
 
 export interface RecordPaymentDialogProps {
   open: boolean;
@@ -62,9 +63,7 @@ function usePatientPayableInvoices(patientId: number | undefined) {
   return useQuery({
     queryKey: ["caisse", "patient-invoices", patientId],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<Invoice>>("/invoices", {
-        params: { patient_id: patientId, with_payments: 1 },
-      });
+      const data = await fetchAllPages<Invoice>("/invoices", { patient_id: patientId, with_payments: 1 });
       return data.data.filter((invoice) => invoice.statut !== "payee" && invoice.statut !== "annulee");
     },
     enabled: Boolean(patientId),

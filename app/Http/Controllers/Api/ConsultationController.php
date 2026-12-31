@@ -41,7 +41,7 @@ class ConsultationController extends Controller implements HasMiddleware
             ->when($request->integer('practitioner_id'), fn ($q, $id) => $q->where('practitioner_id', $id))
             ->when($request->string('status')->isNotEmpty(), fn ($q) => $q->where('status', $request->string('status')))
             ->orderByDesc('created_at')
-            ->paginate();
+            ->orderBy('id')->paginate($this->perPage());
 
         return ConsultationResource::collection($consultations)->response();
     }

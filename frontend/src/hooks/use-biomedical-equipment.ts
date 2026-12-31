@@ -1,11 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { fetchAllPages } from "@/lib/fetch-all";
 import type {
   BiomedicalEquipment,
   BiomedicalEquipmentStatut,
   EquipmentMaintenance,
   MaintenanceType,
-  Paginated,
 } from "@/types/api";
 
 function useInvalidateEquipements() {
@@ -20,9 +20,7 @@ export function useEquipments(filters: { siteId?: number; statut?: BiomedicalEqu
   return useQuery({
     queryKey: ["biomedical-equipment", filters],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<BiomedicalEquipment>>("/biomedical-equipment", {
-        params: { site_id: filters.siteId, statut: filters.statut },
-      });
+      const data = await fetchAllPages<BiomedicalEquipment>("/biomedical-equipment", { site_id: filters.siteId, statut: filters.statut });
       return data;
     },
   });
@@ -64,9 +62,7 @@ export function useMaintenances(filters: { biomedicalEquipmentId?: number } = {}
   return useQuery({
     queryKey: ["equipment-maintenances", filters],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<EquipmentMaintenance>>("/equipment-maintenances", {
-        params: { biomedical_equipment_id: filters.biomedicalEquipmentId },
-      });
+      const data = await fetchAllPages<EquipmentMaintenance>("/equipment-maintenances", { biomedical_equipment_id: filters.biomedicalEquipmentId });
       return data;
     },
   });

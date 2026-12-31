@@ -26,7 +26,7 @@ class BedController extends Controller implements HasMiddleware
         $beds = Bed::query()
             ->when($request->integer('ward_id'), fn ($q, $id) => $q->where('ward_id', $id))
             ->when($request->string('status')->isNotEmpty(), fn ($q) => $q->where('status', $request->string('status')))
-            ->paginate();
+            ->orderBy('id')->paginate($this->perPage());
 
         return BedResource::collection($beds)->response();
     }
