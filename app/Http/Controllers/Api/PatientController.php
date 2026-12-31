@@ -54,7 +54,7 @@ class PatientController extends Controller implements HasMiddleware
                 });
             })
             ->orderBy('last_name')
-            ->paginate();
+            ->orderBy('id')->paginate($this->perPage());
 
         return PatientResource::collection($patients)->response();
     }

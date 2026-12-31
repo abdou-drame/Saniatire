@@ -37,7 +37,7 @@ class ImagingOrderController extends Controller implements HasMiddleware
             ->when($request->string('status')->isNotEmpty(), fn ($q) => $q->where('status', $request->string('status')))
             ->when($request->string('exam_type')->isNotEmpty(), fn ($q) => $q->where('exam_type', $request->string('exam_type')))
             ->orderByDesc('ordered_at')
-            ->paginate();
+            ->orderBy('id')->paginate($this->perPage());
 
         return ImagingOrderResource::collection($orders)->response();
     }

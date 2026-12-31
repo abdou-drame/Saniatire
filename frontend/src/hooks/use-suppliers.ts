@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import type { Paginated, Supplier } from "@/types/api";
+import { fetchAllPages } from "@/lib/fetch-all";
+import type { Supplier } from "@/types/api";
 
 export function useSuppliers() {
   return useQuery({
     queryKey: ["suppliers"],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<Supplier>>("/suppliers");
+      const data = await fetchAllPages<Supplier>("/suppliers");
       return data;
     },
   });

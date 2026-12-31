@@ -28,7 +28,7 @@ class PatientSatisfactionSurveyController extends Controller implements HasMiddl
             ->when($request->filled('service'), fn ($q) => $q->where('service', $request->string('service')))
             ->when($request->integer('patient_id'), fn ($q, $id) => $q->where('patient_id', $id))
             ->orderByDesc('date')
-            ->paginate();
+            ->orderBy('id')->paginate($this->perPage());
 
         return PatientSatisfactionSurveyResource::collection($surveys)->response();
     }

@@ -37,7 +37,7 @@ class LabOrderController extends Controller implements HasMiddleware
             ->when($request->integer('requester_id'), fn ($q, $id) => $q->where('requester_id', $id)->where('requester_type', User::class))
             ->when($request->string('status')->isNotEmpty(), fn ($q) => $q->where('status', $request->string('status')))
             ->orderByDesc('ordered_at')
-            ->paginate();
+            ->orderBy('id')->paginate($this->perPage());
 
         return LabOrderResource::collection($orders)->response();
     }

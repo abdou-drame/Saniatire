@@ -35,7 +35,7 @@ class EmployeeProfileController extends Controller implements HasMiddleware
             $query->whereHas('user.sites', fn ($q) => $q->where('sites.id', $siteId));
         }
 
-        return EmployeeProfileResource::collection($query->orderBy('id')->paginate())->response();
+        return EmployeeProfileResource::collection($query->orderBy('id')->paginate($this->perPage()))->response();
     }
 
     public function store(EmployeeProfileRequest $request): JsonResponse

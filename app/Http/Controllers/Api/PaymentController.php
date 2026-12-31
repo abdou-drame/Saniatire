@@ -39,7 +39,7 @@ class PaymentController extends Controller implements HasMiddleware
             $query->where('cash_session_id', $request->integer('cash_session_id'));
         }
 
-        return PaymentResource::collection($query->paginate())->response();
+        return PaymentResource::collection($query->orderBy('id')->paginate($this->perPage()))->response();
     }
 
     /**

@@ -1,14 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import type { Paginated, QueueEntry, QueueStatus } from "@/types/api";
+import { fetchAllPages } from "@/lib/fetch-all";
+import type { QueueEntry, QueueStatus } from "@/types/api";
 
 export function useQueueEntries(siteId: number | undefined) {
   return useQuery({
     queryKey: ["queue-entries", "reception", siteId],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<QueueEntry>>("/queue-entries", {
-        params: { site_id: siteId, include_exited: 1 },
-      });
+      const data = await fetchAllPages<QueueEntry>("/queue-entries", { site_id: siteId, include_exited: 1 });
       return data.data;
     },
     enabled: Boolean(siteId),

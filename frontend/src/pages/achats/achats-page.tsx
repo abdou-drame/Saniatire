@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { DetailDialog } from "@/components/ui/detail-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -97,14 +98,17 @@ export function AchatsPage() {
             >
               Approuver
             </Button>
-            <Button
+            <ConfirmButton
               size="sm"
               variant="secondary"
-              onClick={() => handleRejectRequest(row.id)}
+              title="Rejeter cette demande d'achat ?"
+              description="Le demandeur devra en créer une nouvelle."
+              confirmLabel="Rejeter la demande"
+              onConfirm={() => handleRejectRequest(row.id)}
               disabled={approveRequest.isPending || rejectRequest.isPending}
             >
               Rejeter
-            </Button>
+            </ConfirmButton>
           </div>
         ) : null,
       align: "right",
@@ -313,10 +317,17 @@ function PurchaseOrderDetail({ orderId }: { orderId: number }) {
           </Button>
         )}
         {!alreadyClosed && canCancel && (
-          <Button size="sm" variant="danger" onClick={handleCancel} disabled={cancelOrder.isPending}>
-            {cancelOrder.isPending && <LoaderCircle size={14} className="animate-spin" />}
+          <ConfirmButton
+            size="sm"
+            variant="danger"
+            title={`Annuler la commande #${order.id} ?`}
+            description="Une commande annulée ne peut plus être validée ni réceptionnée."
+            confirmLabel="Annuler la commande"
+            isPending={cancelOrder.isPending}
+            onConfirm={handleCancel}
+          >
             Annuler
-          </Button>
+          </ConfirmButton>
         )}
       </div>
 

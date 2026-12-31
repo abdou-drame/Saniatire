@@ -28,7 +28,7 @@ class ServiceTariffController extends Controller implements HasMiddleware
 
     public function index(Request $request): JsonResponse
     {
-        return ServiceTariffResource::collection(ServiceTariff::query()->orderBy('categorie')->orderBy('libelle')->paginate($this->perPage($request)))->response();
+        return ServiceTariffResource::collection(ServiceTariff::query()->orderBy('categorie')->orderBy('libelle')->orderBy('id')->paginate($this->perPage()))->response();
     }
 
     public function store(ServiceTariffRequest $request): JsonResponse

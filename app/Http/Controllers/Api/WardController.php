@@ -25,7 +25,7 @@ class WardController extends Controller implements HasMiddleware
     {
         $wards = Ward::query()
             ->when($request->integer('site_id'), fn ($q, $id) => $q->where('site_id', $id))
-            ->paginate();
+            ->orderBy('id')->paginate($this->perPage());
 
         return WardResource::collection($wards)->response();
     }

@@ -24,7 +24,7 @@ class SupplierController extends Controller implements HasMiddleware
 
     public function index(): JsonResponse
     {
-        return SupplierResource::collection(Supplier::query()->orderBy('nom')->paginate())->response();
+        return SupplierResource::collection(Supplier::query()->orderBy('nom')->orderBy('id')->paginate($this->perPage()))->response();
     }
 
     public function store(SupplierRequest $request): JsonResponse

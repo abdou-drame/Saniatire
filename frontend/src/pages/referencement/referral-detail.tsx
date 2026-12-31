@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Skeleton } from "@/components/ui/loading-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Textarea } from "@/components/ui/textarea";
@@ -203,10 +204,18 @@ export function ReferralDetail({ referralId }: ReferralDetailProps) {
           </Button>
         )}
         {canRefuse && (
-          <Button size="sm" variant="secondary" onClick={handleRefuse} disabled={isPending}>
-            {refuseReferral.isPending && <LoaderCircle size={14} className="animate-spin" />}
+          <ConfirmButton
+            size="sm"
+            variant="secondary"
+            title="Refuser ce patient référé ?"
+            description="La structure d'origine verra que la demande est refusée. Ce choix est définitif."
+            confirmLabel="Refuser la demande"
+            isPending={refuseReferral.isPending}
+            disabled={isPending}
+            onConfirm={handleRefuse}
+          >
             Refuser
-          </Button>
+          </ConfirmButton>
         )}
         {canComplete && !completing && (
           <Button size="sm" onClick={() => setCompleting(true)}>

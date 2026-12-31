@@ -37,7 +37,7 @@ class QuoteController extends Controller implements HasMiddleware
             $query->where('patient_id', $request->integer('patient_id'));
         }
 
-        return QuoteResource::collection($query->paginate())->response();
+        return QuoteResource::collection($query->orderBy('id')->paginate($this->perPage()))->response();
     }
 
     /**

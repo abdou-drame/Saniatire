@@ -28,7 +28,7 @@ class PurchaseRequestController extends Controller implements HasMiddleware
             ->with(['product:id,nom_commercial,dci,unite_vente', 'site:id,name', 'demandeur:id,first_name,last_name'])
             ->when($request->string('statut')->isNotEmpty(), fn ($q) => $q->where('statut', $request->string('statut')))
             ->orderByDesc('created_at')
-            ->paginate();
+            ->orderBy('id')->paginate($this->perPage());
 
         return PurchaseRequestResource::collection($requests)->response();
     }

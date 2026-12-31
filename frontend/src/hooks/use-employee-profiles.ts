@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import type { EmployeeProfile, Paginated, StatutEmploi } from "@/types/api";
+import { fetchAllPages } from "@/lib/fetch-all";
+import type { EmployeeProfile, StatutEmploi } from "@/types/api";
 
 function useInvalidateEmployeeProfiles() {
   const queryClient = useQueryClient();
@@ -11,9 +12,7 @@ export function useEmployeeProfiles(filters: { statutEmploi?: StatutEmploi; site
   return useQuery({
     queryKey: ["employee-profiles", filters],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<EmployeeProfile>>("/employee-profiles", {
-        params: { statut_emploi: filters.statutEmploi, site_id: filters.siteId },
-      });
+      const data = await fetchAllPages<EmployeeProfile>("/employee-profiles", { statut_emploi: filters.statutEmploi, site_id: filters.siteId });
       return data;
     },
   });

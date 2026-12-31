@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import type { ModePaiement, Paginated, Payment, StatutMobileMoney } from "@/types/api";
+import { fetchAllPages } from "@/lib/fetch-all";
+import type { ModePaiement, Payment, StatutMobileMoney } from "@/types/api";
 
 function useInvalidatePayments() {
   const queryClient = useQueryClient();
@@ -16,11 +17,9 @@ export function usePayments(filters: { invoice_id?: number; cash_session_id?: nu
   return useQuery({
     queryKey: ["payments", filters],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<Payment>>("/payments", {
-        params: {
-          invoice_id: filters.invoice_id,
-          cash_session_id: filters.cash_session_id,
-        },
+      const data = await fetchAllPages<Payment>("/payments", {
+        invoice_id: filters.invoice_id,
+        cash_session_id: filters.cash_session_id,
       });
       return data;
     },

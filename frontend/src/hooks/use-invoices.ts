@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import type { BillableItem, BillableItemStatut, Invoice, InvoiceStatus, Paginated } from "@/types/api";
+import { fetchAllPages } from "@/lib/fetch-all";
+import type { BillableItem, BillableItemStatut, Invoice, InvoiceStatus } from "@/types/api";
 
 function useInvalidateFacturation() {
   const queryClient = useQueryClient();
@@ -15,9 +16,7 @@ export function useInvoices(filters: { patient_id?: number; statut?: InvoiceStat
   return useQuery({
     queryKey: ["invoices", filters],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<Invoice>>("/invoices", {
-        params: { patient_id: filters.patient_id, statut: filters.statut },
-      });
+      const data = await fetchAllPages<Invoice>("/invoices", { patient_id: filters.patient_id, statut: filters.statut });
       return data;
     },
     enabled,
@@ -89,9 +88,7 @@ export function useBillableItems(filters: { patient_id?: number; statut?: Billab
   return useQuery({
     queryKey: ["billable-items", filters],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<BillableItem>>("/billable-items", {
-        params: { patient_id: filters.patient_id, statut: filters.statut, per_page: 1000 },
-      });
+      const data = await fetchAllPages<BillableItem>("/billable-items", { patient_id: filters.patient_id, statut: filters.statut });
       return data;
     },
     enabled: Boolean(filters.patient_id),

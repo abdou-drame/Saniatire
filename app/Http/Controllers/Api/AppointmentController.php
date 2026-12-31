@@ -48,7 +48,7 @@ class AppointmentController extends Controller implements HasMiddleware
             ->when($request->integer('practitioner_id'), fn ($q, $id) => $q->where('practitioner_id', $id))
             ->when($request->integer('site_id'), fn ($q, $id) => $q->where('site_id', $id))
             ->orderBy('starts_at')
-            ->paginate();
+            ->orderBy('id')->paginate($this->perPage());
 
         return AppointmentResource::collection($appointments)->response();
     }

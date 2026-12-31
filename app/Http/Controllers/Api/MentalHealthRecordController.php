@@ -37,7 +37,7 @@ class MentalHealthRecordController extends Controller implements HasMiddleware
         $records = MentalHealthRecord::query()
             ->when($request->integer('patient_id'), fn ($q, $id) => $q->where('patient_id', $id))
             ->orderByDesc('created_at')
-            ->paginate();
+            ->orderBy('id')->paginate($this->perPage());
 
         $this->logSensitiveAccess($request, 'liste des dossiers de santé mentale consultée', ['patient_id' => $request->integer('patient_id')]);
 

@@ -2,6 +2,7 @@ import { LoaderCircle, Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
@@ -111,17 +112,20 @@ export function PerformedActsCard({ patientId }: { patientId: number }) {
                     <span className="text-xs text-success">Facturé</span>
                   ) : (
                     canRecord && (
-                      <Button
+                      <ConfirmButton
                         variant="ghost"
                         size="sm"
+                        title="Annuler cet acte ?"
+                        description="Il ne sera pas facturé au patient."
+                        confirmLabel="Annuler l'acte"
                         disabled={cancelAct.isPending}
-                        onClick={() => {
+                        onConfirm={() => {
                           createAct.reset();
                           cancelAct.mutate(act.id);
                         }}
                       >
                         Annuler
-                      </Button>
+                      </ConfirmButton>
                     )
                   )}
                 </div>

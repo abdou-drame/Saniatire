@@ -45,7 +45,7 @@ class LeaveRequestController extends Controller implements HasMiddleware
 
         $query->when($request->filled('statut'), fn ($q) => $q->where('statut', $request->string('statut')));
 
-        return LeaveRequestResource::collection($query->orderByDesc('id')->paginate())->response();
+        return LeaveRequestResource::collection($query->orderByDesc('id')->paginate($this->perPage()))->response();
     }
 
     /**

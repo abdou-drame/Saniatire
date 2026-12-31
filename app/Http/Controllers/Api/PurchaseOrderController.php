@@ -32,7 +32,7 @@ class PurchaseOrderController extends Controller implements HasMiddleware
             ->when($request->string('statut')->isNotEmpty(), fn ($q) => $q->where('statut', $request->string('statut')))
             ->with(['items', 'approvals', 'supplier:id,nom', 'site:id,name', 'createdBy:id,first_name,last_name'])
             ->orderByDesc('created_at')
-            ->paginate();
+            ->orderBy('id')->paginate($this->perPage());
 
         return PurchaseOrderResource::collection($orders)->response();
     }

@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { fetchAllPages } from "@/lib/fetch-all";
 import type {
   ApprovalRule,
-  Paginated,
   PurchaseOrder,
   PurchaseOrderReception,
   PurchaseOrderStatut,
@@ -26,9 +26,7 @@ export function usePurchaseRequests(filters: { statut?: PurchaseRequestStatut } 
   return useQuery({
     queryKey: ["purchase-requests", filters],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<PurchaseRequest>>("/purchase-requests", {
-        params: { statut: filters.statut },
-      });
+      const data = await fetchAllPages<PurchaseRequest>("/purchase-requests", { statut: filters.statut });
       return data;
     },
   });
@@ -77,7 +75,7 @@ export function useApprovalRules() {
   return useQuery({
     queryKey: ["approval-rules"],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<ApprovalRule>>("/approval-rules");
+      const data = await fetchAllPages<ApprovalRule>("/approval-rules");
       return data;
     },
   });
@@ -132,9 +130,7 @@ export function usePurchaseOrders(filters: { statut?: PurchaseOrderStatut } = {}
   return useQuery({
     queryKey: ["purchase-orders", filters],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<PurchaseOrder>>("/purchase-orders", {
-        params: { statut: filters.statut },
-      });
+      const data = await fetchAllPages<PurchaseOrder>("/purchase-orders", { statut: filters.statut });
       return data;
     },
   });

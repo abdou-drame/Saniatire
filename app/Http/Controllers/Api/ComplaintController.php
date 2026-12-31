@@ -38,7 +38,7 @@ class ComplaintController extends Controller implements HasMiddleware
             ->when(! $canManageAll, fn ($q) => $q->where('gestionnaire_id', $request->user()->id))
             ->when($request->filled('statut'), fn ($q) => $q->where('statut', $request->string('statut')));
 
-        return ComplaintResource::collection($query->orderByDesc('id')->paginate())->response();
+        return ComplaintResource::collection($query->orderByDesc('id')->paginate($this->perPage()))->response();
     }
 
     public function store(Request $request): JsonResponse

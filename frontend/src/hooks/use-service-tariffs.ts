@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import type { Paginated, ServiceTariff } from "@/types/api";
+import { fetchAllPages } from "@/lib/fetch-all";
+import type { ServiceTariff } from "@/types/api";
 
 function useInvalidateServiceTariffs() {
   const queryClient = useQueryClient();
@@ -14,9 +15,7 @@ export function useServiceTariffs() {
   return useQuery({
     queryKey: ["service-tariffs"],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<ServiceTariff>>("/service-tariffs", {
-        params: { per_page: 1000 },
-      });
+      const data = await fetchAllPages<ServiceTariff>("/service-tariffs");
       return data;
     },
   });

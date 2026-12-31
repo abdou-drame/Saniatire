@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -197,14 +198,17 @@ function ValidationSection() {
           >
             Approuver
           </Button>
-          <Button
+          <ConfirmButton
             size="sm"
             variant="secondary"
-            onClick={() => handleRefuse(row)}
+            title="Refuser cette demande de congé ?"
+            description="L'employé devra faire une nouvelle demande."
+            confirmLabel="Refuser la demande"
+            onConfirm={() => handleRefuse(row)}
             disabled={validateRequest.isPending || refuseRequest.isPending}
           >
             Refuser
-          </Button>
+          </ConfirmButton>
         </div>
       ),
     },

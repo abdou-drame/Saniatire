@@ -25,7 +25,7 @@ class SiteController extends Controller implements HasMiddleware
 
     public function index(): JsonResponse
     {
-        return SiteResource::collection(Site::query()->paginate())->response();
+        return SiteResource::collection(Site::query()->orderBy('id')->paginate($this->perPage()))->response();
     }
 
     public function store(SiteRequest $request): JsonResponse

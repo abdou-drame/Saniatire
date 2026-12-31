@@ -31,7 +31,7 @@ class ProductController extends Controller implements HasMiddleware
             ->when($request->string('categorie')->isNotEmpty(), fn ($q) => $q->where('categorie', $request->string('categorie')))
             ->when($request->has('actif'), fn ($q) => $q->where('actif', $request->boolean('actif')))
             ->orderBy('nom_commercial')
-            ->paginate($this->perPage($request));
+            ->orderBy('id')->paginate($this->perPage());
 
         return ProductResource::collection($products)->response();
     }

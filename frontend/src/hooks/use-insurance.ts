@@ -1,12 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { fetchAllPages } from "@/lib/fetch-all";
 import type {
   BeneficiaireType,
   InsuranceConvention,
   InsuranceConventionCoverageRule,
   InsuranceProvider,
   InsuranceProviderType,
-  Paginated,
   PatientInsuranceCoverage,
 } from "@/types/api";
 
@@ -23,7 +23,7 @@ export function useInsuranceProviders() {
   return useQuery({
     queryKey: ["insurance-providers"],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<InsuranceProvider>>("/insurance-providers");
+      const data = await fetchAllPages<InsuranceProvider>("/insurance-providers");
       return data;
     },
   });
@@ -40,7 +40,7 @@ export function useInsuranceConventions(providerId?: number) {
   return useQuery({
     queryKey: ["insurance-conventions"],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<InsuranceConvention>>("/insurance-conventions");
+      const data = await fetchAllPages<InsuranceConvention>("/insurance-conventions");
       return data;
     },
     select: (data) =>
@@ -54,9 +54,7 @@ export function usePatientInsuranceCoverages(patientId?: number) {
   return useQuery({
     queryKey: ["patient-insurance-coverages", patientId],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<PatientInsuranceCoverage>>("/patient-insurance-coverages", {
-        params: { patient_id: patientId },
-      });
+      const data = await fetchAllPages<PatientInsuranceCoverage>("/patient-insurance-coverages", { patient_id: patientId });
       return data;
     },
     enabled: Boolean(patientId),

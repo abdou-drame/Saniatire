@@ -14,6 +14,7 @@ import { usePatientsDirectory } from "@/hooks/use-patients-directory";
 import { apiErrorMessage } from "@/lib/api-error";
 import { api } from "@/lib/api";
 import { formatTime, isToday, minutesSince } from "@/lib/datetime";
+import { fetchAllPages } from "@/lib/fetch-all";
 import type { Consultation, Paginated, QueueEntry, QueuePriority } from "@/types/api";
 
 const PRIORITY_META: Record<QueuePriority, { label: string; status: "danger" | "warning" | "neutral" }> = {
@@ -54,8 +55,9 @@ export function DoctorDashboardPage() {
   const completedTodayQuery = useQuery({
     queryKey: ["consultations", "terminee", user?.id],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<Consultation>>("/consultations", {
-        params: { practitioner_id: user!.id, status: "terminee" },
+      const data = await fetchAllPages<Consultation>("/consultations", {
+        practitioner_id: user!.id,
+        status: "terminee",
       });
       return data.data;
     },

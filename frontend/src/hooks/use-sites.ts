@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import type { Paginated, Site } from "@/types/api";
+import { fetchAllPages } from "@/lib/fetch-all";
+import type { Site } from "@/types/api";
 
 /**
  * GET /sites est gardé par la permission `sites.view`. Les écrans ouverts à
@@ -13,7 +14,7 @@ export function useSites(enabled = true) {
   return useQuery({
     queryKey: ["sites"],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<Site>>("/sites");
+      const data = await fetchAllPages<Site>("/sites");
       return data.data;
     },
     staleTime: 5 * 60_000,

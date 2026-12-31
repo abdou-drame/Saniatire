@@ -3,6 +3,7 @@ import { useState } from "react";
 import { CloseTeleconsultationForm } from "@/components/teleconsultation/close-teleconsultation-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/loading-state";
 import { useAuth } from "@/hooks/use-auth";
@@ -172,10 +173,17 @@ export function TeleconsultationDetail({
             </Button>
           )}
           {canCancel && (
-            <Button size="sm" variant="danger" onClick={handleCancel} disabled={cancelTeleconsultation.isPending}>
-              {cancelTeleconsultation.isPending && <LoaderCircle size={14} className="animate-spin" />}
+            <ConfirmButton
+              size="sm"
+              variant="danger"
+              title="Annuler cette téléconsultation ?"
+              description="Le patient et le praticien ne pourront plus la démarrer."
+              confirmLabel="Annuler la téléconsultation"
+              isPending={cancelTeleconsultation.isPending}
+              onConfirm={handleCancel}
+            >
               Annuler
-            </Button>
+            </ConfirmButton>
           )}
         </div>
       )}

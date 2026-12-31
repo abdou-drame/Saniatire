@@ -27,7 +27,7 @@ class InsuranceConventionController extends Controller implements HasMiddleware
     public function index(): JsonResponse
     {
         return InsuranceConventionResource::collection(
-            InsuranceConvention::query()->with('coverageRules')->orderBy('nom')->paginate()
+            InsuranceConvention::query()->with('coverageRules')->orderBy('nom')->orderBy('id')->paginate($this->perPage())
         )->response();
     }
 

@@ -6,6 +6,7 @@ import { CreateQuoteDialog } from "@/components/facturation/create-quote-dialog"
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { DetailDialog } from "@/components/ui/detail-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -296,10 +297,21 @@ function InvoiceDetail({ invoiceId }: { invoiceId: number }) {
           </Button>
         )}
         {canStillCancel && canCancel && (
-          <Button size="sm" variant="danger" onClick={handleCancel} disabled={cancelInvoice.isPending}>
-            {cancelInvoice.isPending && <LoaderCircle size={14} className="animate-spin" />}
+          <ConfirmButton
+            size="sm"
+            variant="danger"
+            title={`Annuler la facture ${invoice.numero} ?`}
+            description={
+              willGenerateAvoir
+                ? "Des paiements sont enregistrés : chacun sera remboursé automatiquement dans la caisse. Une facture annulée ne peut pas être rétablie."
+                : "Une facture annulée ne peut pas être rétablie. Ses prestations redeviendront à facturer."
+            }
+            confirmLabel="Annuler la facture"
+            isPending={cancelInvoice.isPending}
+            onConfirm={handleCancel}
+          >
             {willGenerateAvoir ? "Annuler avec avoir" : "Annuler"}
-          </Button>
+          </ConfirmButton>
         )}
         {willGenerateAvoir && canCancel && (
           <p className="w-full text-xs text-text-muted">
@@ -448,10 +460,17 @@ function QuoteDetail({
           </Button>
         )}
         {canStillCancel && canCancel && (
-          <Button size="sm" variant="danger" onClick={handleCancel} disabled={cancelQuote.isPending}>
-            {cancelQuote.isPending && <LoaderCircle size={14} className="animate-spin" />}
+          <ConfirmButton
+            size="sm"
+            variant="danger"
+            title={`Annuler le devis ${quote.numero} ?`}
+            description="Un devis annulé ne peut plus être converti en facture."
+            confirmLabel="Annuler le devis"
+            isPending={cancelQuote.isPending}
+            onConfirm={handleCancel}
+          >
             Annuler
-          </Button>
+          </ConfirmButton>
         )}
       </div>
 

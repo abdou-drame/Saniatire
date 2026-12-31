@@ -33,7 +33,7 @@ class PatientInsuranceCoverageController extends Controller implements HasMiddle
             $query->where('patient_id', $request->integer('patient_id'));
         }
 
-        return PatientInsuranceCoverageResource::collection($query->paginate())->response();
+        return PatientInsuranceCoverageResource::collection($query->orderBy('id')->paginate($this->perPage()))->response();
     }
 
     public function store(PatientInsuranceCoverageRequest $request): JsonResponse
