@@ -33,7 +33,6 @@ function practitionerLabel(directory: UsersDirectory, practitionerId: number): s
 
 export interface TeleconsultationDetailProps {
   teleconsultationId: number;
-  onClose: () => void;
   patientsDirectory: PatientsDirectory;
   usersDirectory: UsersDirectory;
 }
@@ -48,7 +47,6 @@ export interface TeleconsultationDetailProps {
  */
 export function TeleconsultationDetail({
   teleconsultationId,
-  onClose,
   patientsDirectory,
   usersDirectory,
 }: TeleconsultationDetailProps) {
@@ -67,7 +65,7 @@ export function TeleconsultationDetail({
 
   if (teleconsultationQuery.isLoading) {
     return (
-      <div className="rounded-md border border-border p-4">
+      <div>
         <Skeleton className="h-5 w-48" />
         <Skeleton className="mt-3 h-24 w-full" />
       </div>
@@ -114,7 +112,7 @@ export function TeleconsultationDetail({
   }
 
   return (
-    <div className="space-y-4 rounded-md border border-border p-4">
+    <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-sm font-medium text-text">
@@ -129,9 +127,6 @@ export function TeleconsultationDetail({
           <Badge status={TELECONSULTATION_STATUT_BADGE[teleconsultation.statut]}>
             {TELECONSULTATION_STATUT_LABEL[teleconsultation.statut]}
           </Badge>
-          <Button variant="ghost" size="sm" onClick={onClose}>
-            Fermer
-          </Button>
         </div>
       </div>
 

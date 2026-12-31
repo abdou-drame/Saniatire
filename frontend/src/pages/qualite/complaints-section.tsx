@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { DetailDialog } from "@/components/ui/detail-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/loading-state";
@@ -145,12 +146,9 @@ export function ComplaintsSection() {
         )}
 
         {selectedComplaintId && (
-          <ComplaintDetail
-            complaintId={selectedComplaintId}
-            onClose={() => setSelectedComplaintId(null)}
-            patientsDirectory={patientsDirectory}
-            usersDirectory={usersDirectory}
-          />
+          <DetailDialog open onClose={() => setSelectedComplaintId(null)} title="Réclamation">
+            <ComplaintDetail complaintId={selectedComplaintId} patientsDirectory={patientsDirectory} usersDirectory={usersDirectory} />
+          </DetailDialog>
         )}
       </CardContent>
 
@@ -161,7 +159,6 @@ export function ComplaintsSection() {
 
 interface ComplaintDetailProps {
   complaintId: number;
-  onClose: () => void;
   patientsDirectory: PatientsDirectory;
   usersDirectory: UsersDirectory;
 }
@@ -174,7 +171,7 @@ interface ComplaintDetailProps {
  * verbatim, jamais reformulé), encart d'erreur standard, historique en liste
  * divide-y.
  */
-function ComplaintDetail({ complaintId, onClose, patientsDirectory, usersDirectory }: ComplaintDetailProps) {
+function ComplaintDetail({ complaintId, patientsDirectory, usersDirectory }: ComplaintDetailProps) {
   const { user, hasPermission } = useAuth();
   const complaintQuery = useComplaint(complaintId);
 
@@ -192,7 +189,7 @@ function ComplaintDetail({ complaintId, onClose, patientsDirectory, usersDirecto
 
   if (complaintQuery.isLoading) {
     return (
-      <div className="rounded-md border border-border p-4">
+      <div>
         <Skeleton className="h-5 w-48" />
         <Skeleton className="mt-3 h-24 w-full" />
       </div>
@@ -279,7 +276,7 @@ function ComplaintDetail({ complaintId, onClose, patientsDirectory, usersDirecto
   const responses = complaint.responses ?? [];
 
   return (
-    <div className="space-y-4 rounded-md border border-border p-4">
+    <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-sm font-medium text-text">
@@ -294,9 +291,6 @@ function ComplaintDetail({ complaintId, onClose, patientsDirectory, usersDirecto
         <div className="flex items-center gap-2">
           <Badge status={COMPLAINT_ORIGIN_BADGE[complaint.origin]}>{COMPLAINT_ORIGIN_LABEL[complaint.origin]}</Badge>
           <Badge status={COMPLAINT_STATUT_BADGE[complaint.statut]}>{COMPLAINT_STATUT_LABEL[complaint.statut]}</Badge>
-          <Button variant="ghost" size="sm" onClick={onClose}>
-            Fermer
-          </Button>
         </div>
       </div>
 

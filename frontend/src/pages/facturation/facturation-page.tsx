@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { DetailDialog } from "@/components/ui/detail-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/loading-state";
@@ -143,7 +144,9 @@ export function FacturationPage() {
           )}
 
           {selectedInvoiceId && (
-            <InvoiceDetail invoiceId={selectedInvoiceId} onClose={() => setSelectedInvoiceId(null)} />
+            <DetailDialog open onClose={() => setSelectedInvoiceId(null)} title="Facture">
+              <InvoiceDetail invoiceId={selectedInvoiceId} />
+            </DetailDialog>
           )}
         </CardContent>
       </Card>
@@ -181,11 +184,15 @@ export function FacturationPage() {
           )}
 
           {selectedQuoteId && (
-            <QuoteDetail
-              quoteId={selectedQuoteId}
-              onClose={() => setSelectedQuoteId(null)}
-              onConverted={(invoiceId) => setSelectedInvoiceId(invoiceId)}
-            />
+            <DetailDialog open onClose={() => setSelectedQuoteId(null)} title="Devis">
+              <QuoteDetail
+                quoteId={selectedQuoteId}
+                onConverted={(invoiceId) => {
+                  setSelectedQuoteId(null);
+                  setSelectedInvoiceId(invoiceId);
+                }}
+              />
+            </DetailDialog>
           )}
         </CardContent>
       </Card>
@@ -198,7 +205,7 @@ export function FacturationPage() {
   );
 }
 
-function InvoiceDetail({ invoiceId, onClose }: { invoiceId: number; onClose: () => void }) {
+function InvoiceDetail({ invoiceId }: { invoiceId: number }) {
   const { hasPermission } = useAuth();
   const invoiceQuery = useInvoice(invoiceId);
 
@@ -212,7 +219,7 @@ function InvoiceDetail({ invoiceId, onClose }: { invoiceId: number; onClose: () 
 
   if (invoiceQuery.isLoading) {
     return (
-      <div className="rounded-md border border-border p-4">
+      <div>
         <Skeleton className="h-5 w-48" />
         <Skeleton className="mt-3 h-24 w-full" />
       </div>
@@ -244,7 +251,7 @@ function InvoiceDetail({ invoiceId, onClose }: { invoiceId: number; onClose: () 
   const willGenerateAvoir = invoice.statut === "payee" || invoice.statut === "partiellement_payee";
 
   return (
-    <div className="space-y-4 rounded-md border border-border p-4">
+    <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-sm font-medium text-text">Facture {invoice.numero}</p>
@@ -255,9 +262,6 @@ function InvoiceDetail({ invoiceId, onClose }: { invoiceId: number; onClose: () 
         </div>
         <div className="flex items-center gap-2">
           <Badge status={INVOICE_STATUS_BADGE[invoice.statut]}>{INVOICE_STATUS_LABEL[invoice.statut]}</Badge>
-          <Button variant="ghost" size="sm" onClick={onClose}>
-            Fermer
-          </Button>
         </div>
       </div>
 
@@ -370,18 +374,15 @@ function InvoiceDetail({ invoiceId, onClose }: { invoiceId: number; onClose: () 
 
 function QuoteDetail({
   quoteId,
-  onClose,
   onConverted,
 }: {
   quoteId: number;
-  onClose: () => void;
   onConverted: (invoiceId: number) => void;
 }) {
   const { hasPermission } = useAuth();
   const quoteQuery = useQuote(quoteId);
 
   const [actionError, setActionError] = useState<string | null>(null);
-  const [convertedInvoice, setConvertedInvoice] = useState<{ id: number } | null>(null);
 
   const cancelQuote = useCancelQuote();
   const convertQuote = useConvertQuote();
@@ -391,7 +392,7 @@ function QuoteDetail({
 
   if (quoteQuery.isLoading) {
     return (
-      <div className="rounded-md border border-border p-4">
+      <div>
         <Skeleton className="h-5 w-48" />
         <Skeleton className="mt-3 h-24 w-full" />
       </div>
@@ -408,10 +409,7 @@ function QuoteDetail({
   function handleConvert() {
     setActionError(null);
     convertQuote.mutate(quoteId, {
-      onSuccess: (invoice) => {
-        setConvertedInvoice({ id: invoice.id });
-        onConverted(invoice.id);
-      },
+      onSuccess: (invoice) => onConverted(invoice.id),
       onError: (err) => setActionError(apiErrorMessage(err)),
     });
   }
@@ -424,7 +422,7 @@ function QuoteDetail({
   const canStillCancel = quote.statut !== "converti" && quote.statut !== "annule";
 
   return (
-    <div className="space-y-4 rounded-md border border-border p-4">
+    <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-sm font-medium text-text">Devis {quote.numero}</p>
@@ -434,9 +432,6 @@ function QuoteDetail({
         </div>
         <div className="flex items-center gap-2">
           <Badge status={QUOTE_STATUS_BADGE[quote.statut]}>{QUOTE_STATUS_LABEL[quote.statut]}</Badge>
-          <Button variant="ghost" size="sm" onClick={onClose}>
-            Fermer
-          </Button>
         </div>
       </div>
 
@@ -459,17 +454,6 @@ function QuoteDetail({
           </Button>
         )}
       </div>
-
-      {convertedInvoice && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-success/30 bg-success/10 px-3 py-2 text-xs text-success">
-          <span>
-            Facture #{convertedInvoice.id} créée en brouillon — pensez à l'émettre.
-          </span>
-          <Button size="sm" variant="secondary" onClick={() => onConverted(convertedInvoice.id)}>
-            Voir la facture
-          </Button>
-        </div>
-      )}
 
       {actionError && (
         <p className="rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">

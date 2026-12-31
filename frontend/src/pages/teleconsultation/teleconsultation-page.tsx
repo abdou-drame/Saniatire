@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { DetailDialog } from "@/components/ui/detail-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { useAuth } from "@/hooks/use-auth";
@@ -125,12 +126,9 @@ export function TeleconsultationPage() {
           )}
 
           {selectedId && (
-            <TeleconsultationDetail
-              teleconsultationId={selectedId}
-              onClose={() => setSelectedId(null)}
-              patientsDirectory={patientsDirectory}
-              usersDirectory={usersDirectory}
-            />
+            <DetailDialog open onClose={() => setSelectedId(null)} title="Téléconsultation">
+              <TeleconsultationDetail teleconsultationId={selectedId} patientsDirectory={patientsDirectory} usersDirectory={usersDirectory} />
+            </DetailDialog>
           )}
         </CardContent>
       </Card>

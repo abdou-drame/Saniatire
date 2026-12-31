@@ -23,7 +23,6 @@ import { REFERRAL_STATUT_BADGE, REFERRAL_STATUT_LABEL } from "@/pages/referencem
 
 export interface ReferralDetailProps {
   referralId: number;
-  onClose?: () => void;
 }
 
 /**
@@ -33,7 +32,7 @@ export interface ReferralDetailProps {
  * l'arbitre final ; tout 403 raced affiche verbatim "Seule la structure
  * destinataire peut effectuer cette action.").
  */
-export function ReferralDetail({ referralId, onClose }: ReferralDetailProps) {
+export function ReferralDetail({ referralId }: ReferralDetailProps) {
   const { user, hasPermission } = useAuth();
   const referralQuery = usePatientReferral(referralId);
 
@@ -58,7 +57,7 @@ export function ReferralDetail({ referralId, onClose }: ReferralDetailProps) {
 
   if (referralQuery.isLoading) {
     return (
-      <div className="rounded-md border border-border p-4">
+      <div>
         <Skeleton className="h-5 w-48" />
         <Skeleton className="mt-3 h-24 w-full" />
       </div>
@@ -119,7 +118,7 @@ export function ReferralDetail({ referralId, onClose }: ReferralDetailProps) {
   const patient = isOrigin ? patientsDirectory.byId.get(referral.patient_id) : null;
 
   return (
-    <div className="space-y-4 rounded-md border border-border p-4">
+    <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-sm font-medium text-text">Référencement #{referral.id}</p>
@@ -129,11 +128,6 @@ export function ReferralDetail({ referralId, onClose }: ReferralDetailProps) {
         </div>
         <div className="flex items-center gap-2">
           <Badge status={REFERRAL_STATUT_BADGE[referral.statut]}>{REFERRAL_STATUT_LABEL[referral.statut]}</Badge>
-          {onClose && (
-            <Button variant="ghost" size="sm" onClick={onClose}>
-              Fermer
-            </Button>
-          )}
         </div>
       </div>
 

@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { DetailDialog } from "@/components/ui/detail-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { ImportCsvDialog } from "@/components/ui/import-csv-dialog";
@@ -252,10 +253,12 @@ export function PharmaciePage() {
       </Card>
 
       {selectedProductId && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Détail produit</CardTitle>
-            <div className="flex flex-wrap gap-2">
+        <DetailDialog
+          open
+          onClose={() => setSelectedProductId(null)}
+          title="Produit"
+          actions={
+            <>
               {hasPermission("stock.create") && (
                 <Button variant="secondary" size="sm" onClick={() => setCreateBatchDialogOpen(true)}>
                   <Plus size={14} />
@@ -274,9 +277,9 @@ export function PharmaciePage() {
                   Configurer un seuil
                 </Button>
               )}
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
+            </>
+          }
+        >
             {productDetailQuery.isLoading ? (
               <TableSkeleton columns={4} />
             ) : productDetailQuery.isError ? (
@@ -372,8 +375,7 @@ export function PharmaciePage() {
                 </ul>
               )}
             </div>
-          </CardContent>
-        </Card>
+        </DetailDialog>
       )}
 
       <PharmacieAlertesSection />
