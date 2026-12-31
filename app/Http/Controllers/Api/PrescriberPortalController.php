@@ -203,7 +203,7 @@ class PrescriberPortalController extends Controller
             'patient' => self::patientDto($order->patient),
             'items' => $order->items->map(fn ($item) => [
                 'id' => $item->id,
-                'label' => $item->loincCode?->label,
+                'label' => $item->displayLabel(),
                 'code' => $item->loincCode?->code,
                 'value' => $transmis ? $item->result?->value : null,
                 'unit' => $transmis ? $item->result?->unit : null,

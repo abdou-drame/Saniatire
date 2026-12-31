@@ -18,6 +18,7 @@ import {
 import { useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { ConsultationForm } from "@/components/clinical/consultation-form";
+import { PerformedActsCard } from "@/components/facturation/performed-acts-card";
 import { InvoicePrintButton } from "@/components/facturation/invoice-print-button";
 import { PatientEditDialog } from "@/pages/patients/patient-edit-dialog";
 import { PrescribeImagingOrderDialog } from "@/components/imagerie/prescribe-imaging-order-dialog";
@@ -358,6 +359,7 @@ export function PatientDetailPage() {
       {/* ── Onglet : Facturation ── */}
       {patient && activeTab === "facturation" && (
         <div className="space-y-3">
+          <PerformedActsCard patientId={patientId} />
           {invoicesQuery.isLoading && (
             <div className="space-y-2">
               <Skeleton className="h-12 w-full" />

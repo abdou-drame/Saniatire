@@ -314,7 +314,7 @@ class PatientPortalController extends Controller
         return response()->json([
             'resultats_laboratoire' => $labResults->map(fn (LabResult $result) => [
                 'id' => $result->id,
-                'type' => $result->orderItem?->loincCode?->label,
+                'type' => $result->orderItem?->displayLabel(),
                 'date' => ($result->biological_validated_at ?? $result->technical_validated_at ?? $result->created_at)?->toIso8601String(),
                 'praticien' => self::practitionerLabel($result->biologicalValidator ?? $result->technicalValidator),
                 'value' => $result->value,

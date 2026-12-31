@@ -39,7 +39,7 @@ class ObservationFhirConverter
                     'code' => $loinc->code,
                     'display' => $loinc->label,
                 ]] : [],
-                'text' => $loinc?->label,
+                'text' => $result->orderItem?->displayLabel(),
             ],
             'subject' => $order ? ['reference' => "Patient/{$order->patient_id}"] : null,
             'encounter' => $order?->consultation_id ? ['reference' => "Encounter/{$order->consultation_id}"] : null,

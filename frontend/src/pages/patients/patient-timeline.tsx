@@ -123,7 +123,7 @@ function LabOrderEventDetails({ order }: { order: LabOrder }) {
     <div className="mt-1.5 flex flex-wrap gap-1.5">
       {order.items.map((item) => (
         <Badge key={item.id} status="neutral" dot={false}>
-          {item.loinc_code?.label ?? "Analyse"}
+          {item.label ?? item.loinc_code?.label ?? "Analyse"}
           {item.result?.value ? ` : ${item.result.value}${item.result.unit ? ` ${item.result.unit}` : ""}` : ""}
         </Badge>
       ))}

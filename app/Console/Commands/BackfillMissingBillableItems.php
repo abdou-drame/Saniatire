@@ -6,10 +6,12 @@ use App\Domain\BlocOperatoire\Models\SurgicalProcedure;
 use App\Domain\Consultation\Models\Consultation;
 use App\Domain\Dialyse\Models\DialysisSession;
 use App\Domain\Facturation\Models\BillableItem;
+use App\Domain\Facturation\Models\PerformedAct;
 use App\Domain\Hospitalisation\Models\Hospitalization;
 use App\Domain\Imagerie\Models\ImagingOrder;
 use App\Domain\Kinesitherapie\Models\KineSession;
 use App\Domain\Laboratoire\Models\LabOrder;
+use App\Domain\Laboratoire\Models\LabOrderItem;
 use App\Domain\Shared\Billing\Billable;
 use App\Domain\Shared\Billing\BillingService;
 use Illuminate\Console\Command;
@@ -47,6 +49,9 @@ class BackfillMissingBillableItems extends Command
         SurgicalProcedure::class => ['status', 'terminee'],
         DialysisSession::class => null,
         KineSession::class => null,
+        // Analyses au prix de la grille : facturées une par une.
+        LabOrderItem::class => null,
+        PerformedAct::class => null,
     ];
 
     public function handle(BillingService $billing): int
@@ -62,6 +67,16 @@ class BackfillMissingBillableItems extends Command
                 [$column, $value] = $filter;
                 $query->where($column, $value);
             }
+
+            // Une demande entièrement tarifée analyse par analyse n'a pas de
+            // ligne globale : la recréer ici la facturerait deux fois.
+            match ($modelClass) {
+                LabOrder::class => $query->whereHas('items', fn ($q) => $q->whereNull('service_tariff_id')),
+                LabOrderItem::class => $query->whereNotNull('service_tariff_id')
+                    ->whereHas('labOrder', fn ($q) => $q->where('status', 'transmis')),
+                PerformedAct::class => $query->whereNull('cancelled_at'),
+                default => null,
+            };
 
             foreach ($query->get() as $record) {
                 $total++;

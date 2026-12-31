@@ -169,7 +169,7 @@ function BiologisteResultRow({ item, canValidate }: { item: LabOrderItem; canVal
     <div className="rounded-md border border-border p-3">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-sm text-text">{item.loinc_code?.label ?? "Analyse"}</p>
+          <p className="text-sm text-text">{item.label ?? item.loinc_code?.label ?? "Analyse"}</p>
           <p className="text-xs text-text-subtle">
             {result.value} {result.unit ?? ""}
             {hasReferenceRange && ` (référence : ${result.reference_min}–${result.reference_max})`}
@@ -233,8 +233,8 @@ function BiologisteResultRow({ item, canValidate }: { item: LabOrderItem; canVal
         title={confirmAction === "transmit" ? "Transmission du résultat" : "Validation biologique"}
         description={
           confirmAction === "transmit"
-            ? `Confirmer la transmission du résultat de « ${item.loinc_code?.label ?? "cette analyse"} ».`
-            : `Confirmer la validation biologique du résultat de « ${item.loinc_code?.label ?? "cette analyse"} » (valeur : ${result.value} ${result.unit ?? ""}).`
+            ? `Confirmer la transmission du résultat de « ${item.label ?? item.loinc_code?.label ?? "cette analyse"} ».`
+            : `Confirmer la validation biologique du résultat de « ${item.label ?? item.loinc_code?.label ?? "cette analyse"} » (valeur : ${result.value} ${result.unit ?? ""}).`
         }
         isDestructive={false}
         isPending={isPending}

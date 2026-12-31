@@ -6,6 +6,7 @@ function useInvalidateServiceTariffs() {
   const queryClient = useQueryClient();
   return () => {
     queryClient.invalidateQueries({ queryKey: ["service-tariffs"] });
+    queryClient.invalidateQueries({ queryKey: ["service-catalog"] });
   };
 }
 
@@ -13,14 +14,17 @@ export function useServiceTariffs() {
   return useQuery({
     queryKey: ["service-tariffs"],
     queryFn: async () => {
-      const { data } = await api.get<Paginated<ServiceTariff>>("/service-tariffs");
+      const { data } = await api.get<Paginated<ServiceTariff>>("/service-tariffs", {
+        params: { per_page: 1000 },
+      });
       return data;
     },
   });
 }
 
 export interface CreateServiceTariffInput {
-  code: string;
+  /** Omis pour une prestation propre à la structure : le serveur génère le code. */
+  code?: string;
   libelle: string;
   categorie: string;
   prix_unitaire: number;
@@ -28,11 +32,8 @@ export interface CreateServiceTariffInput {
 }
 
 /**
- * Le code saisi ici doit correspondre exactement au billingTariffCode()
- * retourné côté backend par le modèle clinique concerné (Consultation,
- * LabOrder, ImagingOrder...) — BillingService::recordService() ne trouve
- * un tarif que par égalité stricte sur ce code. Un code approximatif ne
- * sera simplement jamais utilisé lors de la facturation, sans erreur.
+ * Un `code` n'est fourni que pour un tarif par défaut : il doit alors être
+ * exactement le billingTariffCode() du modèle clinique concerné côté serveur.
  */
 export function useCreateServiceTariff() {
   const invalidate = useInvalidateServiceTariffs();

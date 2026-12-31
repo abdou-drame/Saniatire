@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Domain\Facturation\Models\ServiceTariff;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ConsultationRequest extends FormRequest
 {
@@ -20,6 +22,12 @@ class ConsultationRequest extends FormRequest
             'patient_id' => [$sometimesOnUpdate, 'integer', 'exists:patients,id'],
             'practitioner_id' => [$sometimesOnUpdate, 'integer', 'exists:users,id'],
             'appointment_id' => ['nullable', 'integer', 'exists:appointments,id'],
+            'service_tariff_id' => [
+                'nullable', 'integer',
+                Rule::exists('service_tariffs', 'id')->where('categorie', ServiceTariff::CATEGORIE_CONSULTATION)
+                    // Un tarif désactivé entre-temps ne doit pas bloquer une consultation déjà ouverte avec lui.
+                    ->where(fn ($q) => $q->where('actif', true)->orWhere('id', $this->route('consultation')?->service_tariff_id)),
+            ],
             'reason' => [$sometimesOnUpdate, 'string', 'max:255'],
             'history_of_illness' => ['nullable', 'string'],
             'weight_kg' => ['nullable', 'numeric', 'min:0', 'max:500'],

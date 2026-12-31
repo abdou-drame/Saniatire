@@ -21,7 +21,7 @@ export function useProducts(filters: ProductFilters = {}) {
     queryKey: ["products", filters],
     queryFn: async () => {
       const { data } = await api.get<Paginated<Product>>("/products", {
-        params: { categorie: filters.categorie, actif: filters.actif },
+        params: { categorie: filters.categorie, actif: filters.actif, per_page: 1000 },
       });
       return data;
     },

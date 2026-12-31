@@ -66,10 +66,11 @@ function renderForm(ui: React.ReactElement) {
 // Ni l'hospitalisation ni le bloc opératoire ne sont affichés (permissions
 // désactivées ci-dessus), mais leurs requêtes partent quand même au montage
 // du formulaire — il faut les répondre pour ne pas planter le test.
-function mockBackgroundQueries() {
+function mockBackgroundQueries(consultationTypes: unknown[] = []) {
   mockedGet.mockImplementation(async (url: string) => {
     if (url === "/hospitalizations") return { data: { data: [] } };
     if (url === "/surgical-procedures") return { data: { data: [] } };
+    if (url === "/service-catalog") return { data: { data: consultationTypes } };
     throw new Error(`Unexpected GET ${url}`);
   });
 }
@@ -170,5 +171,42 @@ describe("ConsultationForm — association du site", () => {
         expect.objectContaining({ site_id: 9, patient_id: 11, prescriber_id: 63, consultation_id: 42 }),
       ),
     );
+  });
+});
+
+describe("ConsultationForm — type de consultation", () => {
+  beforeEach(() => {
+    mockedGet.mockReset();
+    mockedPost.mockReset();
+    mockBackgroundQueries([
+      { id: 1, libelle: "Médecin général", prix_unitaire: "400.00" },
+      { id: 2, libelle: "Gynécologue", prix_unitaire: "1200.00" },
+    ]);
+  });
+
+  it("exige le type quand la structure en propose plusieurs, puis envoie le tarif choisi", async () => {
+    mockedPost.mockResolvedValue({ data: { data: existingConsultation(5) } });
+    const user = userEvent.setup();
+    renderForm(<ConsultationForm patientId={11} practitionerId={63} siteId={5} appointmentId={null} />);
+
+    const select = await screen.findByRole("combobox", { name: "Type de consultation" });
+    await user.type(screen.getByPlaceholderText("Ex. douleur thoracique depuis 2 jours"), "Suivi");
+    await user.click(screen.getByRole("button", { name: "Créer la consultation" }));
+    expect(await screen.findByText("Choisissez le type de consultation.")).toBeInTheDocument();
+    expect(mockedPost).not.toHaveBeenCalled();
+
+    await user.selectOptions(select, "2");
+    await user.click(screen.getByRole("button", { name: "Créer la consultation" }));
+    await waitFor(() =>
+      expect(mockedPost).toHaveBeenCalledWith("/consultations", expect.objectContaining({ service_tariff_id: 2 })),
+    );
+  });
+
+  it("empêche la clôture tant que le type n'est pas enregistré", async () => {
+    renderForm(
+      <ConsultationForm patientId={11} practitionerId={63} siteId={5} appointmentId={null} existingConsultation={existingConsultation(5)} />,
+    );
+    await screen.findByRole("combobox", { name: "Type de consultation" });
+    expect(screen.getByRole("button", { name: /Clôturer la consultation/ })).toBeDisabled();
   });
 });

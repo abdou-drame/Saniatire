@@ -89,7 +89,7 @@ export function useBillableItems(filters: { patient_id?: number; statut?: Billab
     queryKey: ["billable-items", filters],
     queryFn: async () => {
       const { data } = await api.get<Paginated<BillableItem>>("/billable-items", {
-        params: { patient_id: filters.patient_id, statut: filters.statut },
+        params: { patient_id: filters.patient_id, statut: filters.statut, per_page: 1000 },
       });
       return data;
     },
