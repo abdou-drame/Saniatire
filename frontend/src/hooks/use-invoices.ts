@@ -11,7 +11,7 @@ function useInvalidateFacturation() {
   };
 }
 
-export function useInvoices(filters: { patient_id?: number; statut?: InvoiceStatus } = {}) {
+export function useInvoices(filters: { patient_id?: number; statut?: InvoiceStatus } = {}, enabled = true) {
   return useQuery({
     queryKey: ["invoices", filters],
     queryFn: async () => {
@@ -20,6 +20,7 @@ export function useInvoices(filters: { patient_id?: number; statut?: InvoiceStat
       });
       return data;
     },
+    enabled,
   });
 }
 

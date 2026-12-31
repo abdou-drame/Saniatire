@@ -104,7 +104,8 @@ export function PatientDetailPage() {
     enabled: Boolean(user) && hasRole("medecin") && Number.isFinite(patientId),
   });
 
-  const invoicesQuery = useInvoices({ patient_id: patientId });
+  const canViewInvoices = hasPermission("facturation.view");
+  const invoicesQuery = useInvoices({ patient_id: patientId }, canViewInvoices);
 
   const sendActivation = useMutation({
     mutationFn: async () => {
@@ -360,14 +361,14 @@ export function PatientDetailPage() {
       {patient && activeTab === "facturation" && (
         <div className="space-y-3">
           <PerformedActsCard patientId={patientId} />
-          {invoicesQuery.isLoading && (
+          {canViewInvoices && invoicesQuery.isLoading && (
             <div className="space-y-2">
               <Skeleton className="h-12 w-full" />
               <Skeleton className="h-12 w-full" />
               <Skeleton className="h-12 w-full" />
             </div>
           )}
-          {invoicesQuery.isError && (
+          {canViewInvoices && invoicesQuery.isError && (
             <ErrorState
               message={apiErrorMessage(invoicesQuery.error)}
               onRetry={() => invoicesQuery.refetch()}
