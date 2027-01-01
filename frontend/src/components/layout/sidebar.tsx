@@ -1,35 +1,139 @@
-import type { LucideIcon } from "lucide-react";
-import { X } from "lucide-react";
-import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from "react";
-import { NavLink } from "react-router-dom";
+import { ChevronDown, X } from "lucide-react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { NavLink, useLocation } from "react-router-dom";
 import { BRAND_NAME, BrandMark } from "@/components/brand/brand-logo";
+import type { Navigation, NavItem, NavSection } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 
-export interface NavItem {
-  label: string;
-  href: string;
-  icon: LucideIcon;
-  /** Modules (clés ModuleCatalog) dont un seul actif suffit à afficher l'entrée ; absent = socle, toujours visible. */
-  modules?: string[];
-  /** Rôles dont un seul suffit à afficher l'entrée ; absent = tous les rôles. */
-  roles?: string[];
-}
-
-export interface NavSection {
-  title?: string;
-  items: NavItem[];
-}
+/** Jusqu'à ce nombre d'entrées, tout tient à l'écran : rien n'est replié. */
+const SHORT_MENU_SIZE = 11;
 
 export interface SidebarProps {
-  sections: NavSection[];
+  navigation: Navigation;
   structureName?: string;
+}
+
+const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+
+function NavList({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => void }) {
+  return (
+    <ul className="space-y-0.5">
+      {items.map((item) => (
+        <li key={item.href}>
+          <NavLink
+            to={item.href}
+            onClick={onNavigate}
+            className={({ isActive }) =>
+              cn(
+                "relative flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium text-text-muted transition-colors",
+                "hover:bg-surface-hover hover:text-text",
+                FOCUS_RING,
+                isActive && "bg-surface-hover text-text",
+              )
+            }
+          >
+            {({ isActive }) => (
+              <>
+                {isActive && (
+                  <span className="absolute -left-3 top-1/2 h-[18px] w-[3px] -translate-y-1/2 rounded-full bg-accent" />
+                )}
+                <item.icon size={17} strokeWidth={2} className="shrink-0" />
+                {item.label}
+              </>
+            )}
+          </NavLink>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function SectionTitle({ children }: { children: string }) {
+  return <p className="mb-1.5 px-2.5 text-xs font-medium text-text-muted">{children}</p>;
+}
+
+/**
+ * Groupe replié : son contenu est annoncé sous le titre, pour qu'on sache
+ * où chercher sans avoir à ouvrir chaque groupe.
+ */
+function CollapsibleSection({
+  section,
+  open,
+  onToggle,
+  onNavigate,
+}: {
+  section: NavSection;
+  open: boolean;
+  onToggle: () => void;
+  onNavigate?: () => void;
+}) {
+  const panelId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // Un groupe du bas de liste s'ouvrirait sinon hors de l'écran.
+  useEffect(() => {
+    if (open) rootRef.current?.scrollIntoView?.({ block: "nearest" });
+  }, [open]);
+
+  return (
+    <div ref={rootRef}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        aria-label={section.title}
+        onClick={onToggle}
+        className={cn(
+          "flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left transition-colors hover:bg-surface-hover",
+          FOCUS_RING,
+        )}
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-medium text-text">{section.title}</span>
+          {!open && (
+            <span className="block truncate text-xs text-text-muted">
+              {section.items.map((item) => item.label).join(", ")}
+            </span>
+          )}
+        </span>
+        <ChevronDown
+          size={15}
+          className={cn(
+            "shrink-0 text-text-muted transition-transform duration-200 motion-reduce:transition-none",
+            open && "rotate-180",
+          )}
+        />
+      </button>
+      <div id={panelId} hidden={!open} className="pb-2 pt-0.5">
+        <NavList items={section.items} onNavigate={onNavigate} />
+      </div>
+    </div>
+  );
 }
 
 /**
  * Contenu commun à la barre latérale fixe (grand écran) et au tiroir
  * (petit écran) : les deux affichent exactement les mêmes liens.
  */
-function SidebarContent({ sections, structureName = BRAND_NAME, onNavigate }: SidebarProps & { onNavigate?: () => void }) {
+function SidebarContent({
+  navigation,
+  structureName = BRAND_NAME,
+  onNavigate,
+}: SidebarProps & { onNavigate?: () => void }) {
+  const { pathname } = useLocation();
+  const { daily, sections } = navigation;
+  const currentSection =
+    sections.find((section) =>
+      section.items.some((item) => pathname === item.href || pathname.startsWith(`${item.href}/`)),
+    )?.title ?? null;
+
+  // Un seul groupe ouvert à la fois, celui de la page affichée par défaut.
+  const [openSection, setOpenSection] = useState(currentSection);
+  useEffect(() => setOpenSection(currentSection), [currentSection, pathname]);
+
+  const total = sections.reduce((count, section) => count + section.items.length, daily.length);
+  const isShort = total <= SHORT_MENU_SIZE;
+
   return (
     <div className="flex h-full flex-col">
       <div className="glow-accent relative flex items-center gap-2.5 border-b border-border px-5 py-5">
@@ -39,43 +143,30 @@ function SidebarContent({ sections, structureName = BRAND_NAME, onNavigate }: Si
         </span>
       </div>
 
-      <nav aria-label="Navigation principale" className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
-        {sections.map((section, index) => (
-          <div key={section.title ?? index}>
-            {section.title && (
-              <p className="mb-1.5 px-2.5 text-[11px] font-medium uppercase tracking-wider text-text-subtle">
-                {section.title}
-              </p>
+      <nav aria-label="Navigation principale" className="flex-1 overflow-y-auto px-3 py-4">
+        <SectionTitle>Au quotidien</SectionTitle>
+        <NavList items={daily} onNavigate={onNavigate} />
+
+        {sections.length > 0 && (
+          <div className={cn("mt-4 border-t border-border pt-4", isShort ? "space-y-4" : "space-y-0.5")}>
+            {sections.map((section) =>
+              isShort ? (
+                <div key={section.title}>
+                  <SectionTitle>{section.title}</SectionTitle>
+                  <NavList items={section.items} onNavigate={onNavigate} />
+                </div>
+              ) : (
+                <CollapsibleSection
+                  key={section.title}
+                  section={section}
+                  open={openSection === section.title}
+                  onToggle={() => setOpenSection((title) => (title === section.title ? null : section.title))}
+                  onNavigate={onNavigate}
+                />
+              ),
             )}
-            <ul className="space-y-0.5">
-              {section.items.map((item) => (
-                <li key={item.href}>
-                  <NavLink
-                    to={item.href}
-                    onClick={onNavigate}
-                    className={({ isActive }) =>
-                      cn(
-                        "relative flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium text-text-muted transition-colors",
-                        "hover:bg-surface-hover hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                        isActive && "bg-surface-hover text-text",
-                      )
-                    }
-                  >
-                    {({ isActive }) => (
-                      <>
-                        {isActive && (
-                          <span className="absolute -left-3 top-1/2 h-[18px] w-[3px] -translate-y-1/2 rounded-full bg-accent" />
-                        )}
-                        <item.icon size={17} strokeWidth={2} className="shrink-0" />
-                        {item.label}
-                      </>
-                    )}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
           </div>
-        ))}
+        )}
       </nav>
     </div>
   );
