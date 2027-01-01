@@ -78,7 +78,7 @@ export function PharmacieRapportsSection() {
   return (
     <div className="space-y-4">
       {/* Onglets */}
-      <div className="flex gap-2 border-b border-border pb-2">
+      <div className="flex flex-wrap gap-2 border-b border-border pb-2">
         {(
           [
             { key: "ventes", label: "Ventes", icon: TrendingUp },

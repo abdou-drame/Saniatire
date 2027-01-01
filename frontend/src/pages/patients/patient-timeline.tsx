@@ -83,8 +83,8 @@ export function PatientTimeline({ events }: { events: TimelineEvent[] }) {
               {index < events.length - 1 && <div className="mt-1 w-px flex-1 bg-border" />}
             </div>
             <div className="min-w-0 flex-1 pb-4">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
                   <p className="text-sm font-medium text-text">{event.summary}</p>
                   {specialtyMeta && <Badge status="neutral" dot={false}>{specialtyMeta.label}</Badge>}
                 </div>

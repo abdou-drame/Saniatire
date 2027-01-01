@@ -53,11 +53,11 @@ import type { Consultation, Paginated, Patient, QueueEntry, TimelineEvent } from
 
 type Tab = "synthese" | "clinique" | "facturation" | "infos";
 
-const TABS: { id: Tab; label: string; Icon: React.ComponentType<{ size?: number }> }[] = [
+const TABS: { id: Tab; label: string; shortLabel?: string; Icon: React.ComponentType<{ size?: number }> }[] = [
   { id: "synthese", label: "Synthèse", Icon: Activity },
   { id: "clinique", label: "Clinique", Icon: Stethoscope },
   { id: "facturation", label: "Facturation", Icon: Receipt },
-  { id: "infos", label: "Infos patient", Icon: User },
+  { id: "infos", label: "Infos patient", shortLabel: "Infos", Icon: User },
 ];
 
 export function PatientDetailPage() {
@@ -205,20 +205,31 @@ export function PatientDetailPage() {
 
       {/* ── Navigation par onglets ── */}
       {patient && (
-        <div className="flex gap-1 border-b border-border">
-          {TABS.map(({ id: tabId, label, Icon }) => (
+        // Sur téléphone, quatre parts égales avec l'icône au-dessus du nom :
+        // tous les onglets restent visibles sans élargir la page.
+        <div className="grid grid-cols-4 border-b border-border sm:flex sm:gap-1">
+          {TABS.map(({ id: tabId, label, shortLabel, Icon }) => (
             <button
               key={tabId}
+              type="button"
+              aria-pressed={activeTab === tabId}
               onClick={() => setActiveTab(tabId)}
               className={cn(
-                "flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors",
+                "flex min-w-0 flex-col items-center gap-1 border-b-2 px-0.5 py-2.5 text-xs font-medium transition-colors sm:flex-row sm:gap-1.5 sm:px-4 sm:text-sm",
                 activeTab === tabId
                   ? "border-accent text-accent"
                   : "border-transparent text-text-muted hover:text-text",
               )}
             >
               <Icon size={14} />
-              {label}
+              {shortLabel ? (
+                <>
+                  <span className="sm:hidden">{shortLabel}</span>
+                  <span className="hidden sm:inline">{label}</span>
+                </>
+              ) : (
+                label
+              )}
             </button>
           ))}
         </div>
@@ -315,7 +326,7 @@ export function PatientDetailPage() {
                 />
               ) : (
                 <Card className="p-5">
-                  <div className="flex items-center justify-between gap-4">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
                       <p className="text-sm font-medium text-text">Nouvelle consultation</p>
                       <p className="text-xs text-text-muted">Démarrer une consultation pour ce patient.</p>
@@ -519,8 +530,8 @@ function InfoRow({ label, value }: { label: string; value: string | null | undef
   if (!value) return null;
   return (
     <div className="flex gap-2">
-      <span className="w-36 shrink-0 text-text-muted">{label}</span>
-      <span className="text-text">{value}</span>
+      <span className="w-28 shrink-0 text-text-muted sm:w-36">{label}</span>
+      <span className="min-w-0 break-words text-text">{value}</span>
     </div>
   );
 }
