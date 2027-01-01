@@ -41,7 +41,7 @@ export function ConsultationsPage() {
 
   const columns: DataTableColumn<Consultation>[] = [
     { key: "id", header: "ID", align: "right", accessor: (row) => row.id },
-    { key: "patient", header: "Patient", accessor: (row) => patientLabel(row.patient_id) },
+    { key: "patient", card: "title", header: "Patient", accessor: (row) => patientLabel(row.patient_id) },
     { key: "practitioner", header: "Praticien", accessor: (row) => practitionerLabel(row.practitioner_id) },
     { key: "reason", header: "Motif", accessor: (row) => row.reason },
     {

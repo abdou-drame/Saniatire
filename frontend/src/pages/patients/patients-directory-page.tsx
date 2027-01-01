@@ -43,6 +43,7 @@ export function PatientsDirectoryPage() {
     { key: "patient_number", header: "Identifiant", render: (row) => <span className="font-tabular">{row.patient_number}</span> },
     {
       key: "name",
+      card: "title",
       header: "Nom",
       render: (row) => (
         <span className="font-medium text-text">

@@ -104,6 +104,7 @@ export function EquipementsPage() {
         ? [
             {
               key: "alert",
+              card: "badge",
               header: "",
               render: () => (
                 <Badge status="danger" dot={false}>

@@ -108,7 +108,7 @@ export function ServiceTariffsSection() {
 
   const columns: DataTableColumn<ServiceTariff>[] = [
     { key: "code", hideBelow: "xl", header: "Code", accessor: (row) => row.code, sortable: true },
-    { key: "libelle", header: "Prestation", accessor: (row) => row.libelle, sortable: true },
+    { key: "libelle", card: "title", header: "Prestation", accessor: (row) => row.libelle, sortable: true },
     { key: "categorie", hideBelow: "lg", header: "Catégorie", accessor: (row) => row.categorie },
     {
       key: "prix_unitaire",

@@ -17,7 +17,7 @@ export function PurchaseOrdersWidget() {
 
   const columns: DataTableColumn<PurchaseOrder>[] = [
     { key: "id", header: "N°", align: "right", accessor: (row) => row.id },
-    { key: "supplier", header: "Fournisseur", accessor: (row) => row.supplier?.nom ?? `Fournisseur #${row.supplier_id}` },
+    { key: "supplier", card: "title", header: "Fournisseur", accessor: (row) => row.supplier?.nom ?? `Fournisseur #${row.supplier_id}` },
     { key: "site", header: "Site", accessor: (row) => row.site?.name ?? `Site #${row.site_id}` },
     { key: "montant_total", header: "Montant", align: "right", accessor: (row) => formatFcfa(row.montant_total) },
     { key: "statut", header: "Statut", render: () => <Badge status="warning">En attente</Badge> },

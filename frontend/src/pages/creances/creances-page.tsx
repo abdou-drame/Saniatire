@@ -69,7 +69,7 @@ export function CreancesPage() {
 
   const columns: DataTableColumn<BalanceAgeeLigne>[] = [
     { key: "numero", header: "N° facture", accessor: (row) => row.numero, sortable: true },
-    { key: "patient", header: "Patient", render: (row) => row.patient_label ?? "—" },
+    { key: "patient", card: "title", header: "Patient", render: (row) => row.patient_label ?? "—" },
     {
       key: "assureur",
       header: "Organisme assureur",

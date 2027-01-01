@@ -109,6 +109,7 @@ export function AuditPage() {
     },
     {
       key: "action",
+      card: "title",
       header: "Action",
       render: (row) => {
         const { description, event } = row;
