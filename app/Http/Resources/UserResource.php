@@ -28,6 +28,7 @@ class UserResource extends JsonResource
             'permissions' => $this->getAllPermissions()->pluck('name'),
             'sites' => $this->whenLoaded('sites', fn () => SiteResource::collection($this->sites)),
             'structure_name' => $this->whenLoaded('structure', fn () => $this->structure?->trade_name ?? $this->structure?->legal_name),
+            'structure_logo_path' => $this->whenLoaded('structure', fn () => $this->structure?->logo_path),
             // Uniquement quand la structure est chargée, c'est-à-dire pour le
             // compte connecté lui-même (login, challenge 2FA, /auth/me) :
             // état calculé par SubscriptionState, affiché tel quel par le frontend.

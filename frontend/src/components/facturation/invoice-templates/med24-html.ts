@@ -1,14 +1,6 @@
+import { structureLogoUrl } from '@/lib/structure-identity';
 import { montantEnLettresFCFA } from '@/lib/number-to-words-fr';
 import type { InvoicePrintData } from './template-registry';
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL?.replace(/\/api$/, '')
-  ?? (import.meta.env.PROD ? 'https://api.salihahealth.com' : 'http://127.0.0.1:8000');
-
-function resolveLogoUrl(path: string | null | undefined): string | null {
-  if (!path) return null;
-  if (path.startsWith('http')) return path;
-  return `${API_BASE}/storage/${path}`;
-}
 
 function esc(v: unknown): string {
   return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -50,7 +42,7 @@ export function generateMed24Html(data: InvoicePrintData): string {
   const ninea      = structure.tax_number ?? '';
   const taxNum     = ninea || agrement;
   const currency   = structure.currency ?? 'FCFA';
-  const logo       = resolveLogoUrl(structure.logo_path);
+  const logo       = structureLogoUrl(structure.logo_path);
 
   const totalPaid    = (invoice.payments ?? []).reduce((s, p) => s + Number(p.montant), 0);
   const resteAPayer  = Math.max(0, Number(invoice.montant_total) - totalPaid);

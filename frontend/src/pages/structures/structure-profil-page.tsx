@@ -9,15 +9,8 @@ import { Skeleton } from "@/components/ui/loading-state";
 import { useAuth } from "@/hooks/use-auth";
 import { useStructure, useUpdateStructure, useUploadStructureLogo } from "@/hooks/use-structure";
 import { apiErrorMessage } from "@/lib/api-error";
+import { structureLogoUrl } from "@/lib/structure-identity";
 import type { Structure } from "@/types/api";
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL?.replace(/\/api$/, "") ?? (import.meta.env.PROD ? "https://api.salihahealth.com" : "http://127.0.0.1:8000");
-
-function logoUrl(path: string | null | undefined): string | null {
-  if (!path) return null;
-  if (path.startsWith("http")) return path;
-  return `${API_BASE}/storage/${path}`;
-}
 
 function LogoSection({ structure, canEdit }: { structure: Structure; canEdit: boolean }) {
   const uploadLogo = useUploadStructureLogo();
@@ -26,7 +19,7 @@ function LogoSection({ structure, canEdit }: { structure: Structure; canEdit: bo
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadSuccess, setUploadSuccess] = useState(false);
 
-  const currentUrl = logoUrl(structure.logo_path);
+  const currentUrl = structureLogoUrl(structure.logo_path);
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -49,11 +42,11 @@ function LogoSection({ structure, canEdit }: { structure: Structure; canEdit: bo
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Logo / Filigrane factures</CardTitle>
+        <CardTitle>Logo de la structure</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm text-text-muted">
-          Ce logo s'affichera en en-tête et en filigrane sur vos factures imprimées. Format recommandé : PNG transparent, carré.
+          Ce logo s'affichera en haut du menu, ainsi qu'en en-tête et en filigrane sur vos factures imprimées. Format recommandé : PNG transparent, sans marge autour.
         </p>
 
         <div className="flex items-center gap-6">
