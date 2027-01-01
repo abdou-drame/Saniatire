@@ -15,8 +15,8 @@ export const DialogContent = forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-full max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto",
-        "rounded-lg border border-border bg-surface p-6 shadow-lg focus:outline-none",
+        "fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-[calc(100%-1.5rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto",
+        "rounded-lg border border-border bg-surface p-4 shadow-lg sm:p-6 focus:outline-none",
         className,
       )}
       {...props}
@@ -41,7 +41,7 @@ export const DialogTitle = forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn("font-heading text-base font-semibold text-text", className)}
+    className={cn("pr-8 font-heading text-base font-semibold text-text", className)}
     {...props}
   />
 ));

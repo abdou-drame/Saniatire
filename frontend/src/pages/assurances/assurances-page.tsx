@@ -197,7 +197,7 @@ function ProviderConventionsPanel({
                     {convention.date_fin ? formatDate(convention.date_fin) : "Indéterminée"}
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Badge status={convention.actif ? "success" : "neutral"}>
                     {convention.actif ? "Active" : "Inactive"}
                   </Badge>
