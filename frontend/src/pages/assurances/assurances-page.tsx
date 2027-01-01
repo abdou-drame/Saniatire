@@ -39,6 +39,7 @@ import type {
   Patient,
   PatientInsuranceCoverage,
 } from "@/types/api";
+import { formatMontant } from "@/lib/format";
 
 const PROVIDER_TYPE_LABEL: Record<InsuranceProviderType, string> = {
   assurance_privee: "Assurance privée",
@@ -220,7 +221,7 @@ function ProviderConventionsPanel({
                       <span className="font-tabular text-text-muted">{rule.taux_couverture}%</span>
                       <span className="font-tabular text-text-muted">
                         {rule.plafond_montant != null
-                          ? `Plafond ${Number(rule.plafond_montant).toLocaleString("fr-FR")}`
+                          ? `Plafond ${formatMontant(rule.plafond_montant)}`
                           : "Sans plafond"}
                       </span>
                       {rule.exclu && <Badge status="danger">Exclu</Badge>}
@@ -515,7 +516,7 @@ function CreateCoverageRuleDialog({
               />
             </div>
             <div>
-              <Label>Plafond (optionnel)</Label>
+              <Label>Plafond en FCFA (optionnel)</Label>
               <input
                 type="number"
                 min={0}

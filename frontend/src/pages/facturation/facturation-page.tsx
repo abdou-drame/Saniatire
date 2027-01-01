@@ -25,6 +25,7 @@ import {
 } from "@/pages/facturation/facturation-status";
 import { ServiceTariffsSection } from "@/pages/facturation/service-tariffs-section";
 import type { Invoice, Quote } from "@/types/api";
+import { formatMontant } from "@/lib/format";
 
 function patientLabel(patient: Invoice["patient"] | Quote["patient"]) {
   if (!patient) return "—";
@@ -61,21 +62,21 @@ export function FacturationPage() {
       header: "Montant total",
       align: "right",
       accessor: (row) => row.montant_total,
-      render: (row) => Number(row.montant_total).toLocaleString("fr-FR"),
+      render: (row) => formatMontant(row.montant_total),
     },
     {
       key: "montant_part_patient",
       header: "Part patient",
       align: "right",
       accessor: (row) => row.montant_part_patient,
-      render: (row) => Number(row.montant_part_patient).toLocaleString("fr-FR"),
+      render: (row) => formatMontant(row.montant_part_patient),
     },
     {
       key: "montant_part_assurance",
       header: "Part assurance",
       align: "right",
       accessor: (row) => row.montant_part_assurance,
-      render: (row) => Number(row.montant_part_assurance).toLocaleString("fr-FR"),
+      render: (row) => formatMontant(row.montant_part_assurance),
     },
     {
       key: "statut",
@@ -94,7 +95,7 @@ export function FacturationPage() {
       header: "Montant total",
       align: "right",
       accessor: (row) => row.montant_total,
-      render: (row) => Number(row.montant_total).toLocaleString("fr-FR"),
+      render: (row) => formatMontant(row.montant_total),
     },
     {
       key: "statut",
@@ -269,18 +270,18 @@ function InvoiceDetail({ invoiceId }: { invoiceId: number }) {
       <div className="grid grid-cols-2 gap-3 rounded-md border border-border bg-surface-hover/40 p-3 text-sm sm:grid-cols-4">
         <div>
           <p className="text-xs text-text-subtle">Montant total</p>
-          <p className="font-tabular font-medium text-text">{Number(invoice.montant_total).toLocaleString("fr-FR")}</p>
+          <p className="font-tabular font-medium text-text">{formatMontant(invoice.montant_total)}</p>
         </div>
         <div>
           <p className="text-xs text-text-subtle">Part patient</p>
           <p className="font-tabular font-medium text-text">
-            {Number(invoice.montant_part_patient).toLocaleString("fr-FR")}
+            {formatMontant(invoice.montant_part_patient)}
           </p>
         </div>
         <div>
           <p className="text-xs text-text-subtle">Part assurance</p>
           <p className="font-tabular font-medium text-text">
-            {Number(invoice.montant_part_assurance).toLocaleString("fr-FR")}
+            {formatMontant(invoice.montant_part_assurance)}
           </p>
         </div>
         <div>
@@ -338,17 +339,17 @@ function InvoiceDetail({ invoiceId }: { invoiceId: number }) {
                 <div>
                   <p className="text-text">{item.libelle}</p>
                   <p className="text-xs text-text-muted">
-                    {item.categorie ?? "—"} · Qté {item.quantite} × {Number(item.prix_unitaire).toLocaleString("fr-FR")}
+                    {item.categorie ?? "—"} · Qté {item.quantite} × {formatMontant(item.prix_unitaire)}
                     {item.taux_couverture_applique !== null
                       ? ` · Taux couverture appliqué : ${item.taux_couverture_applique}%`
                       : ""}
                   </p>
                 </div>
-                <div className="text-right">
-                  <p className="font-tabular text-text">{Number(item.montant_total).toLocaleString("fr-FR")}</p>
+                <div className="ml-auto text-right">
+                  <p className="ml-auto font-tabular text-text">{formatMontant(item.montant_total)}</p>
                   <p className="text-xs text-text-muted">
-                    Assurance {Number(item.montant_assurance).toLocaleString("fr-FR")} · Patient{" "}
-                    {Number(item.montant_patient).toLocaleString("fr-FR")}
+                    Assurance {formatMontant(item.montant_assurance)} · Patient{" "}
+                    {formatMontant(item.montant_patient)}
                   </p>
                 </div>
               </div>
@@ -374,7 +375,7 @@ function InvoiceDetail({ invoiceId }: { invoiceId: number }) {
                     {payment.caissier_label ? ` · ${payment.caissier_label}` : ""}
                   </p>
                 </div>
-                <p className="font-tabular text-text">{Number(payment.montant).toLocaleString("fr-FR")}</p>
+                <p className="ml-auto font-tabular text-text">{formatMontant(payment.montant)}</p>
               </div>
             ))}
           </div>
@@ -449,7 +450,7 @@ function QuoteDetail({
 
       <div className="rounded-md border border-border bg-surface-hover/40 p-3 text-sm">
         <p className="text-xs text-text-subtle">Montant total</p>
-        <p className="font-tabular font-medium text-text">{Number(quote.montant_total).toLocaleString("fr-FR")}</p>
+        <p className="font-tabular font-medium text-text">{formatMontant(quote.montant_total)}</p>
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -491,10 +492,10 @@ function QuoteDetail({
                 <div>
                   <p className="text-text">{item.libelle}</p>
                   <p className="text-xs text-text-muted">
-                    {item.categorie} · Qté {item.quantite} × {Number(item.prix_unitaire).toLocaleString("fr-FR")}
+                    {item.categorie} · Qté {item.quantite} × {formatMontant(item.prix_unitaire)}
                   </p>
                 </div>
-                <p className="font-tabular text-text">{Number(item.montant_total).toLocaleString("fr-FR")}</p>
+                <p className="ml-auto font-tabular text-text">{formatMontant(item.montant_total)}</p>
               </div>
             ))}
           </div>

@@ -145,7 +145,7 @@ export function CreateBatchDialog({ open, onOpenChange, productId, onCreated }: 
               />
             </div>
             <div>
-              <Label>Prix d'achat unitaire</Label>
+              <Label>Prix d'achat unitaire (FCFA)</Label>
               <Input
                 type="number"
                 min={0}

@@ -228,7 +228,7 @@ function ApprovalRuleDialog({
               <Input type="number" min={1} value={level} onChange={(e) => setLevel(e.target.value)} />
             </div>
             <div>
-              <Label>Seuil (montant minimum)</Label>
+              <Label>Seuil (montant minimum en FCFA)</Label>
               <Input type="number" min={0} step="0.01" value={minAmount} onChange={(e) => setMinAmount(e.target.value)} />
             </div>
           </div>

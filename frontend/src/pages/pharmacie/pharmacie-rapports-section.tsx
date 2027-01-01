@@ -16,6 +16,7 @@ import {
 import { useSites } from "@/hooks/use-sites";
 import { apiErrorMessage } from "@/lib/api-error";
 import type { RapportTopProduitLigne, RapportValorisationLigne, RapportVenteLigne } from "@/types/api";
+import { formatMontant } from "@/lib/format";
 
 type Onglet = "ventes" | "valorisation" | "top-produits";
 
@@ -42,7 +43,6 @@ export function PharmacieRapportsSection() {
       : {},
   );
 
-  const fmt = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
   const pct = (n: number) => `${n.toFixed(1)} %`;
 
   const venteColumns: DataTableColumn<RapportVenteLigne>[] = [
@@ -51,9 +51,9 @@ export function PharmacieRapportsSection() {
     { key: "dci", header: "DCI", render: (r) => r.dci ?? "—" },
     { key: "site", header: "Site", render: (r) => r.site ?? "—" },
     { key: "quantite", header: "Qté", align: "right", render: (r) => r.quantite },
-    { key: "montant_vente", header: "Vente", align: "right", render: (r) => fmt(r.montant_vente) },
-    { key: "montant_achat", header: "Coût", align: "right", render: (r) => fmt(r.montant_achat) },
-    { key: "marge", header: "Marge", align: "right", render: (r) => fmt(r.marge) },
+    { key: "montant_vente", header: "Vente", align: "right", render: (r) => formatMontant(r.montant_vente) },
+    { key: "montant_achat", header: "Coût", align: "right", render: (r) => formatMontant(r.montant_achat) },
+    { key: "marge", header: "Marge", align: "right", render: (r) => formatMontant(r.marge) },
   ];
 
   const valorisationColumns: DataTableColumn<RapportValorisationLigne>[] = [
@@ -61,18 +61,18 @@ export function PharmacieRapportsSection() {
     { key: "dci", header: "DCI", render: (r) => r.dci ?? "—" },
     { key: "site_name", header: "Site", render: (r) => r.site_name ?? "—" },
     { key: "stock_total", header: "Stock", align: "right", render: (r) => r.stock_total },
-    { key: "prix_achat_moyen", header: "P. Achat moy.", align: "right", render: (r) => fmt(r.prix_achat_moyen) },
-    { key: "prix_vente_unitaire", header: "P. Vente", align: "right", render: (r) => fmt(r.prix_vente_unitaire) },
-    { key: "valeur_achat", header: "Val. Achat", align: "right", render: (r) => fmt(r.valeur_achat) },
-    { key: "valeur_vente", header: "Val. Vente", align: "right", render: (r) => fmt(r.valeur_vente) },
+    { key: "prix_achat_moyen", header: "P. Achat moy.", align: "right", render: (r) => formatMontant(r.prix_achat_moyen) },
+    { key: "prix_vente_unitaire", header: "P. Vente", align: "right", render: (r) => formatMontant(r.prix_vente_unitaire) },
+    { key: "valeur_achat", header: "Val. Achat", align: "right", render: (r) => formatMontant(r.valeur_achat) },
+    { key: "valeur_vente", header: "Val. Vente", align: "right", render: (r) => formatMontant(r.valeur_vente) },
   ];
 
   const topColumns: DataTableColumn<RapportTopProduitLigne>[] = [
     { key: "nom_commercial", card: "title", header: "Produit", render: (r) => r.nom_commercial },
     { key: "dci", header: "DCI", render: (r) => r.dci ?? "—" },
     { key: "total_quantite", header: "Quantité vendue", align: "right", render: (r) => r.total_quantite },
-    { key: "chiffre_affaires", header: "CA", align: "right", render: (r) => fmt(r.chiffre_affaires) },
-    { key: "marge_totale", header: "Marge totale", align: "right", render: (r) => fmt(r.marge_totale) },
+    { key: "chiffre_affaires", header: "CA", align: "right", render: (r) => formatMontant(r.chiffre_affaires) },
+    { key: "marge_totale", header: "Marge totale", align: "right", render: (r) => formatMontant(r.marge_totale) },
   ];
 
   return (
@@ -158,9 +158,9 @@ export function PharmacieRapportsSection() {
             <>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 <KpiCard label="Quantités vendues" value={ventesQuery.data.totaux.total_quantite} />
-                <KpiCard label="CA total" value={fmt(ventesQuery.data.totaux.total_ventes)} />
-                <KpiCard label="Coût total" value={fmt(ventesQuery.data.totaux.total_achats)} />
-                <KpiCard label="Marge brute" value={fmt(ventesQuery.data.totaux.total_marge)} />
+                <KpiCard label="CA total" value={formatMontant(ventesQuery.data.totaux.total_ventes)} />
+                <KpiCard label="Coût total" value={formatMontant(ventesQuery.data.totaux.total_achats)} />
+                <KpiCard label="Marge brute" value={formatMontant(ventesQuery.data.totaux.total_marge)} />
                 <KpiCard label="Taux de marge" value={pct(ventesQuery.data.totaux.taux_marge)} />
               </div>
               <Card>
@@ -193,11 +193,11 @@ export function PharmacieRapportsSection() {
           {valorisationQuery.data && (
             <>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <KpiCard label="Valeur stock (achat)" value={fmt(valorisationQuery.data.totaux.valeur_achat_totale)} />
-                <KpiCard label="Valeur stock (vente)" value={fmt(valorisationQuery.data.totaux.valeur_vente_totale)} />
+                <KpiCard label="Valeur stock (achat)" value={formatMontant(valorisationQuery.data.totaux.valeur_achat_totale)} />
+                <KpiCard label="Valeur stock (vente)" value={formatMontant(valorisationQuery.data.totaux.valeur_vente_totale)} />
                 <KpiCard
                   label="Plus-value potentielle"
-                  value={fmt(valorisationQuery.data.totaux.plus_value_potentielle)}
+                  value={formatMontant(valorisationQuery.data.totaux.plus_value_potentielle)}
                 />
               </div>
               <Card>

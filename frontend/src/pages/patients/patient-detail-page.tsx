@@ -50,6 +50,7 @@ import { PatientVitalsPanel } from "@/pages/patients/patient-vitals-panel";
 import { INVOICE_STATUS_BADGE, INVOICE_STATUS_LABEL } from "@/pages/facturation/facturation-status";
 import { SPECIALTY_UI_REGISTRY } from "@/lib/specialty-registry";
 import type { Consultation, Paginated, Patient, QueueEntry, TimelineEvent } from "@/types/api";
+import { formatMontant } from "@/lib/format";
 
 type Tab = "synthese" | "clinique" | "facturation" | "infos";
 
@@ -408,7 +409,7 @@ export function PatientDetailPage() {
                     </div>
                     <div className="flex flex-wrap items-center gap-3">
                       <span className="font-tabular text-sm font-medium text-text">
-                        {invoice.montant_total.toLocaleString("fr-FR")} FCFA
+                        {formatMontant(invoice.montant_total)}
                       </span>
                       <Badge status={INVOICE_STATUS_BADGE[invoice.statut]} dot={false}>
                         {INVOICE_STATUS_LABEL[invoice.statut]}

@@ -16,6 +16,7 @@ import { formatDate } from "@/lib/datetime";
 import { cn } from "@/lib/utils";
 import { BUCKET_BADGE, BUCKET_COLOR_CLASS, BUCKET_LABEL } from "@/pages/creances/creances-status";
 import type { BalanceAgeeLigne, CreancesBucket, Patient } from "@/types/api";
+import { formatMontant } from "@/lib/format";
 
 const BUCKET_ORDER: CreancesBucket[] = ["0-30", "31-60", "61-90", "90+"];
 
@@ -99,12 +100,20 @@ export function CreancesPage() {
       sortable: true,
     },
     {
+      key: "solde",
+      header: "Solde restant",
+      align: "right",
+      accessor: (row) => soldePour(row),
+      render: (row) => formatMontant(soldePour(row)),
+      sortable: true,
+    },
+    {
       key: "solde_patient",
       hideBelow: "lg",
       header: "Part patient",
       align: "right",
       accessor: (row) => row.solde_patient,
-      render: (row) => Number(row.solde_patient).toLocaleString("fr-FR"),
+      render: (row) => formatMontant(row.solde_patient),
       sortable: true,
     },
     {
@@ -113,15 +122,7 @@ export function CreancesPage() {
       header: "Part assurance",
       align: "right",
       accessor: (row) => row.solde_assurance,
-      render: (row) => Number(row.solde_assurance).toLocaleString("fr-FR"),
-      sortable: true,
-    },
-    {
-      key: "solde",
-      header: "Solde restant",
-      align: "right",
-      accessor: (row) => soldePour(row),
-      render: (row) => Number(soldePour(row)).toLocaleString("fr-FR"),
+      render: (row) => formatMontant(row.solde_assurance),
       sortable: true,
     },
     {
@@ -185,7 +186,7 @@ export function CreancesPage() {
                   <span className={cn("font-heading font-tabular text-2xl font-semibold", BUCKET_COLOR_CLASS[bucket])}>
                     {balanceQuery.isLoading || !activeBuckets
                       ? "—"
-                      : Number(activeBuckets[bucket]).toLocaleString("fr-FR")}
+                      : formatMontant(activeBuckets[bucket])}
                   </span>
                 </div>
               </Card>

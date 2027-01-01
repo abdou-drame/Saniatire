@@ -342,7 +342,7 @@ function ServiceTariffDialog({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <Label>Montant</Label>
+              <Label>Montant (FCFA)</Label>
               <Input
                 type="number"
                 min={0}

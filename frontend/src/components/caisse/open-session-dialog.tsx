@@ -93,7 +93,7 @@ export function OpenSessionDialog({ open, onOpenChange }: OpenSessionDialogProps
               </Select>
             </div>
             <div>
-              <Label>Montant d'ouverture</Label>
+              <Label>Montant d'ouverture (FCFA)</Label>
               <input
                 type="number"
                 min={0}

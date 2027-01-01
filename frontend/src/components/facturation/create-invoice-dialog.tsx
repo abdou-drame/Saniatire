@@ -18,6 +18,7 @@ import { useSites } from "@/hooks/use-sites";
 import { apiErrorMessage } from "@/lib/api-error";
 import { fetchAllPages } from "@/lib/fetch-all";
 import type { Patient, PatientInsuranceCoverage } from "@/types/api";
+import { formatMontant } from "@/lib/format";
 
 function usePatientCoverages(patientId: number | undefined) {
   return useQuery({
@@ -194,7 +195,7 @@ export function CreateInvoiceDialog({ open, onOpenChange }: CreateInvoiceDialogP
                           </div>
                         </div>
                         <span className="font-tabular text-text">
-                          {Number(item.montant_total).toLocaleString("fr-FR")}
+                          {formatMontant(item.montant_total)}
                         </span>
                       </label>
                     ))}
@@ -204,7 +205,7 @@ export function CreateInvoiceDialog({ open, onOpenChange }: CreateInvoiceDialogP
                 {items.length > 0 && (
                   <p className="rounded-md border border-border-strong/50 bg-surface-hover/50 px-3 py-2 text-xs text-text-muted">
                     Total brut des prestations sélectionnées (hors répartition assurance, calculée par le serveur à
-                    la création) : <span className="font-tabular font-medium text-text">{rawSubtotal.toLocaleString("fr-FR")}</span>
+                    la création) : <span className="font-tabular font-medium text-text">{formatMontant(rawSubtotal)}</span>
                   </p>
                 )}
 

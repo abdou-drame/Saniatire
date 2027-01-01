@@ -149,7 +149,7 @@ export function ProductDialog({ open, onOpenChange, product, onCreated }: Produc
           </div>
 
           <div>
-            <Label htmlFor="product-prix">Prix de vente unitaire (optionnel)</Label>
+            <Label htmlFor="product-prix">Prix de vente unitaire en FCFA (optionnel)</Label>
             <Input
               id="product-prix"
               type="number"

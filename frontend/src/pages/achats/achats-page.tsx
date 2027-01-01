@@ -29,6 +29,7 @@ import { ApprovalRulesSection } from "@/pages/achats/approval-rules-section";
 import { FournisseursSection } from "@/pages/achats/fournisseurs-section";
 import { ORDER_STATUS_BADGE, ORDER_STATUS_LABEL, REQUEST_STATUS_BADGE, REQUEST_STATUS_LABEL } from "@/pages/achats/achats-status";
 import type { PurchaseOrder, PurchaseOrderApprovalStatut, PurchaseOrderItem, PurchaseRequest } from "@/types/api";
+import { formatMontant } from "@/lib/format";
 
 const APPROVAL_STATUS_LABEL: Record<PurchaseOrderApprovalStatut, string> = {
   en_attente: "En attente",
@@ -123,7 +124,7 @@ export function AchatsPage() {
       header: "Montant total",
       align: "right",
       accessor: (row) => row.montant_total,
-      render: (row) => Number(row.montant_total).toLocaleString("fr-FR"),
+      render: (row) => formatMontant(row.montant_total),
     },
     { key: "created_by", header: "Créée par", render: (row) => row.created_by_label ?? "—" },
     {
@@ -349,7 +350,7 @@ function PurchaseOrderDetail({ orderId }: { orderId: number }) {
                   <p className="text-text">Article #{item.id} · Produit #{item.product_id}</p>
                   <p className="text-xs text-text-muted">
                     Commandé : {item.quantite_commandee} · Reçu : {item.quantite_recue} · Prix unitaire :{" "}
-                    {Number(item.prix_unitaire).toLocaleString("fr-FR")}
+                    {formatMontant(item.prix_unitaire)}
                   </p>
                 </div>
                 {canReceive && (
@@ -374,7 +375,7 @@ function PurchaseOrderDetail({ orderId }: { orderId: number }) {
                 <div>
                   <p className="text-text">
                     Niveau {approval.level} · Rôle requis « {approval.role_name} » · Seuil{" "}
-                    {Number(approval.min_amount).toLocaleString("fr-FR")}
+                    {formatMontant(approval.min_amount)}
                   </p>
                   <p className="text-xs text-text-muted">
                     {approval.approved_by ? `Approuvé par utilisateur #${approval.approved_by}` : "Non approuvé"}

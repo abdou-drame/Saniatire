@@ -16,6 +16,7 @@ import { useCreateQuote } from "@/hooks/use-quotes";
 import { useSites } from "@/hooks/use-sites";
 import { apiErrorMessage } from "@/lib/api-error";
 import type { Patient } from "@/types/api";
+import { formatMontant } from "@/lib/format";
 
 export interface CreateQuoteDialogProps {
   open: boolean;
@@ -198,7 +199,7 @@ export function CreateQuoteDialog({ open, onOpenChange }: CreateQuoteDialogProps
                       />
                     </div>
                     <div className="col-span-2">
-                      <Label className="text-[11px]">Prix unitaire</Label>
+                      <Label className="text-[11px]">Prix unitaire (FCFA)</Label>
                       <input
                         type="number"
                         min={0}
@@ -226,7 +227,7 @@ export function CreateQuoteDialog({ open, onOpenChange }: CreateQuoteDialogProps
 
               <p className="rounded-md border border-border-strong/50 bg-surface-hover/50 px-3 py-2 text-xs text-text-muted">
                 Total du devis (répartition assurance calculée uniquement à la conversion en facture) :{" "}
-                <span className="font-tabular font-medium text-text">{draftTotal.toLocaleString("fr-FR")}</span>
+                <span className="font-tabular font-medium text-text">{formatMontant(draftTotal)}</span>
               </p>
             </div>
 

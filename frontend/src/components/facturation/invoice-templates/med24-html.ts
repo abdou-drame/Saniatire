@@ -41,7 +41,8 @@ export function generateMed24Html(data: InvoicePrintData): string {
   const agrement   = structure.registration_number ?? '';
   const ninea      = structure.tax_number ?? '';
   const taxNum     = ninea || agrement;
-  const currency   = structure.currency ?? 'FCFA';
+  // « XOF » est le code bancaire du franc CFA : le patient, lui, lit « FCFA ».
+  const currency   = !structure.currency || structure.currency === 'XOF' ? 'FCFA' : structure.currency;
   const logo       = structureLogoUrl(structure.logo_path);
 
   const totalPaid    = (invoice.payments ?? []).reduce((s, p) => s + Number(p.montant), 0);
