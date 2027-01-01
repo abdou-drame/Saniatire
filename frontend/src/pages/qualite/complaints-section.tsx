@@ -71,7 +71,7 @@ export function ComplaintsSection() {
 
   const columns: DataTableColumn<Complaint>[] = [
     { key: "id", hideBelow: "lg", header: "ID", align: "right", accessor: (row) => row.id },
-    { key: "motif", header: "Motif", accessor: (row) => row.motif },
+    { key: "motif", card: "title", header: "Motif", accessor: (row) => row.motif },
     { key: "service", header: "Service", render: (row) => row.service_concerne ?? "—" },
     {
       key: "origin",

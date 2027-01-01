@@ -55,7 +55,7 @@ export function TeleconsultationPage() {
 
   const columns: DataTableColumn<Teleconsultation>[] = [
     { key: "id", header: "ID", align: "right", accessor: (row) => row.id },
-    { key: "patient", header: "Patient", render: (row) => patientLabel(patientsDirectory, row.patient_id) },
+    { key: "patient", card: "title", header: "Patient", render: (row) => patientLabel(patientsDirectory, row.patient_id) },
     {
       key: "praticien",
       header: "Praticien",

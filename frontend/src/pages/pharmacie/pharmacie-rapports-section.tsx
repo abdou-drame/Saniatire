@@ -47,7 +47,7 @@ export function PharmacieRapportsSection() {
 
   const venteColumns: DataTableColumn<RapportVenteLigne>[] = [
     { key: "date", header: "Date", render: (r) => r.date },
-    { key: "nom_commercial", header: "Produit", render: (r) => r.nom_commercial ?? "—" },
+    { key: "nom_commercial", card: "title", header: "Produit", render: (r) => r.nom_commercial ?? "—" },
     { key: "dci", header: "DCI", render: (r) => r.dci ?? "—" },
     { key: "site", header: "Site", render: (r) => r.site ?? "—" },
     { key: "quantite", header: "Qté", align: "right", render: (r) => r.quantite },
@@ -57,7 +57,7 @@ export function PharmacieRapportsSection() {
   ];
 
   const valorisationColumns: DataTableColumn<RapportValorisationLigne>[] = [
-    { key: "nom_commercial", header: "Produit", render: (r) => r.nom_commercial },
+    { key: "nom_commercial", card: "title", header: "Produit", render: (r) => r.nom_commercial },
     { key: "dci", header: "DCI", render: (r) => r.dci ?? "—" },
     { key: "site_name", header: "Site", render: (r) => r.site_name ?? "—" },
     { key: "stock_total", header: "Stock", align: "right", render: (r) => r.stock_total },
@@ -68,7 +68,7 @@ export function PharmacieRapportsSection() {
   ];
 
   const topColumns: DataTableColumn<RapportTopProduitLigne>[] = [
-    { key: "nom_commercial", header: "Produit", render: (r) => r.nom_commercial },
+    { key: "nom_commercial", card: "title", header: "Produit", render: (r) => r.nom_commercial },
     { key: "dci", header: "DCI", render: (r) => r.dci ?? "—" },
     { key: "total_quantite", header: "Quantité vendue", align: "right", render: (r) => r.total_quantite },
     { key: "chiffre_affaires", header: "CA", align: "right", render: (r) => fmt(r.chiffre_affaires) },

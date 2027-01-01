@@ -79,7 +79,7 @@ export function PlatformAuditPage() {
         return structure ? structure.legal_name : `Structure #${row.structure_id}`;
       },
     },
-    { key: "description", header: "Action", render: (row) => row.description ?? "—" },
+    { key: "description", card: "title", header: "Action", render: (row) => row.description ?? "—" },
     { key: "subject", header: "Concerne", render: (row) => subjectLabel(row.subject_type, row.subject_id) },
     {
       key: "details",

@@ -82,6 +82,7 @@ export function ReferencementPage() {
     { key: "id", header: "ID", align: "right", accessor: (row) => row.id },
     {
       key: "patient",
+      card: "title",
       header: "Patient",
       render: (row) => {
         const patient = patientsDirectory.byId.get(row.patient_id);
@@ -104,7 +105,7 @@ export function ReferencementPage() {
 
   const receivedColumns: DataTableColumn<PatientReferral>[] = [
     { key: "id", header: "ID", align: "right", accessor: (row) => row.id },
-    { key: "patient", header: "Patient", render: (row) => `Patient #${row.patient_id}` },
+    { key: "patient", card: "title", header: "Patient", render: (row) => `Patient #${row.patient_id}` },
     {
       key: "origine",
       header: "Structure d'origine",

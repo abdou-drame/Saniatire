@@ -21,7 +21,7 @@ const COLUMNS: DataTableColumn<PlatformStructureUser>[] = [
           {row.first_name} {row.last_name}
         </p>
         {/* Sous lg, l'e-mail passe sous le nom au lieu d'occuper une colonne. */}
-        <p className="break-all text-xs text-text-muted lg:hidden">{row.email}</p>
+        <p className="hidden break-all text-xs text-text-muted md:block lg:hidden">{row.email}</p>
       </div>
     ),
   },

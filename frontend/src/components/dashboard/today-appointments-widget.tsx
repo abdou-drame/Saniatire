@@ -42,7 +42,7 @@ export function TodayAppointmentsWidget() {
 
   const columns: DataTableColumn<Appointment>[] = [
     { key: "starts_at", header: "Heure", accessor: (row) => formatTime(row.starts_at) },
-    { key: "patient", header: "Patient", accessor: (row) => patientLabel(row.patient_id) },
+    { key: "patient", card: "title", header: "Patient", accessor: (row) => patientLabel(row.patient_id) },
     { key: "practitioner", header: "Praticien", accessor: (row) => practitionerLabel(row.practitioner_id) },
     {
       key: "status",

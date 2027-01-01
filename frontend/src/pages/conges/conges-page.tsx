@@ -167,18 +167,15 @@ function ValidationSection() {
 
   const columns: DataTableColumn<LeaveRequest>[] = [
     // Approuver / Refuser doivent rester visibles sans défilement : sur
-    // tablette le commentaire, sur téléphone aussi le type et les dates,
-    // passent sous le nom du demandeur au lieu d'occuper une colonne.
+    // tablette, le commentaire passe sous le nom du demandeur au lieu
+    // d'occuper une colonne. Sur téléphone, la carte liste tout.
     {
       key: "requester",
       header: "Demandeur",
       render: (row) => (
         <div className="min-w-0">
           <p>{requesterLabel(row.user_id)}</p>
-          <p className="text-xs text-text-muted md:hidden">
-            {LEAVE_TYPE_LABEL[row.type]} · {formatDate(row.date_debut)} → {formatDate(row.date_fin)}
-          </p>
-          {row.commentaire && <p className="text-xs text-text-subtle lg:hidden">{row.commentaire}</p>}
+          {row.commentaire && <p className="hidden text-xs text-text-subtle md:block lg:hidden">{row.commentaire}</p>}
         </div>
       ),
     },

@@ -61,12 +61,13 @@ export function CaissePage() {
     },
     {
       key: "montant",
+      card: "title",
       header: "Montant",
       align: "right",
       accessor: (row) => Number(row.montant),
       render: (row) => (
         <span className={Number(row.montant) < 0 ? "text-danger" : ""}>
-          {Number(row.montant).toLocaleString("fr-FR")}
+          {Number(row.montant).toLocaleString("fr-FR")} FCFA
           {row.type === "remboursement" && " (remb.)"}
         </span>
       ),

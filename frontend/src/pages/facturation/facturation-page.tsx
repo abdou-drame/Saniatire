@@ -54,7 +54,7 @@ export function FacturationPage() {
 
   const invoiceColumns: DataTableColumn<Invoice>[] = [
     { key: "numero", header: "Numéro", accessor: (row) => row.numero },
-    { key: "patient", header: "Patient", render: (row) => patientLabel(row.patient) },
+    { key: "patient", card: "title", header: "Patient", render: (row) => patientLabel(row.patient) },
     { key: "site", hideBelow: "lg", header: "Site", render: (row) => row.site?.name ?? "—" },
     {
       key: "montant_total",
@@ -87,7 +87,7 @@ export function FacturationPage() {
 
   const quoteColumns: DataTableColumn<Quote>[] = [
     { key: "numero", header: "Numéro", accessor: (row) => row.numero },
-    { key: "patient", header: "Patient", render: (row) => patientLabel(row.patient) },
+    { key: "patient", card: "title", header: "Patient", render: (row) => patientLabel(row.patient) },
     { key: "site", header: "Site", render: (row) => row.site?.name ?? "—" },
     {
       key: "montant_total",

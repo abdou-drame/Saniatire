@@ -66,7 +66,7 @@ export function DirectionPage() {
 
   const comparisonColumns: DataTableColumn<SiteComparisonRow>[] = [
     { key: "rang", header: "Rang", align: "right", accessor: (r) => r.rang },
-    { key: "site_name", header: "Site", sortable: true, accessor: (r) => r.site_name },
+    { key: "site_name", card: "title", header: "Site", sortable: true, accessor: (r) => r.site_name },
     { key: "ca", header: "CA (encaissé)", align: "right", sortable: true, accessor: (r) => r.ca, render: (r) => formatFcfa(r.ca) },
     { key: "nombre_patients", header: "Patients", align: "right", sortable: true, accessor: (r) => r.nombre_patients },
     {
