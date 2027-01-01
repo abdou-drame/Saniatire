@@ -37,6 +37,23 @@ class StructureLogoTest extends TestCase
 
         // Le caissier n'a pas structures.view : le menu doit quand même avoir le logo.
         $this->actingAs($cashier->fresh())->getJson('/api/auth/me')->assertOk()->assertJsonPath('data.structure_logo_path', $path);
+        $this->get('/api/my-structure/logo')->assertOk()->assertHeader('Content-Type', 'image/png');
         $this->actingAs($outsider->fresh())->getJson('/api/auth/me')->assertOk()->assertJsonPath('data.structure_logo_path', null);
+        $this->getJson('/api/my-structure/logo')->assertNotFound();
+    }
+
+    public function test_only_uploaded_logos_are_served(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('autre/secret.txt', 'x');
+        $this->seed(RolePermissionSeeder::class);
+
+        $this->getJson('/api/my-structure/logo')->assertUnauthorized();
+
+        foreach (['autre/secret.txt', 'logos/../autre/secret.txt', 'logos/absent.png'] as $path) {
+            $user = User::factory()->for(Structure::factory()->create(['logo_path' => $path]))->create();
+            $user->assignRole('administrateur');
+            $this->actingAs($user)->getJson('/api/my-structure/logo')->assertNotFound();
+        }
     }
 }

@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Unlike Site/User/Patient, Structure has no structure_id column — it IS
@@ -102,6 +103,24 @@ class StructureController extends Controller implements HasMiddleware
         $structure->update(['logo_path' => $path]);
 
         return new StructureResource($structure);
+    }
+
+    /**
+     * Logo de la structure du compte connecté, pour le menu. Passe par l'API
+     * et non par /storage : le navigateur a besoin des en-têtes CORS pour
+     * recadrer l'image et l'adapter au mode sombre. Aucune permission
+     * requise, comme pour structure_logo_path dans /auth/me.
+     */
+    public function ownLogo(Request $request): StreamedResponse
+    {
+        $path = (string) Structure::query()->whereKey($request->user()->structure_id)->value('logo_path');
+
+        // logo_path est aussi modifiable comme simple texte : on ne sert que
+        // les fichiers déposés par uploadLogo().
+        abort_unless(preg_match('#^logos/[A-Za-z0-9_-]+\.[a-z]+$#', $path) === 1, 404);
+        abort_unless(Storage::disk('public')->exists($path), 404);
+
+        return Storage::disk('public')->response($path);
     }
 
     public function destroy(Request $request, Structure $structure): JsonResponse

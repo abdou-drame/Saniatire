@@ -275,6 +275,7 @@ Route::middleware(['auth:sanctum', 'tenant', 'two_factor', 'password_change', 's
     // PlatformStructureController::store() (guard `platform`) peut créer
     // une structure, voir bloc /platform/* ci-dessus. Faille fermée :
     // aucun rôle de structure ne doit pouvoir créer une structure.
+    Route::get('/my-structure/logo', [StructureController::class, 'ownLogo']);
     Route::apiResource('structures', StructureController::class)->except(['store']);
     Route::post('/structures/{structure}/logo', [StructureController::class, 'uploadLogo']);
     Route::apiResource('sites', SiteController::class);
