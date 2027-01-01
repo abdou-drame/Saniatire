@@ -9,6 +9,7 @@ import { PlatformProtectedRoute } from "@/components/platform/platform-protected
 import { PlatformLayout } from "@/components/platform/platform-layout";
 import { ProtectedRoute } from "@/components/protected-route";
 import { EmptyState } from "@/components/ui/empty-state";
+import { DIRECTION_ROLES, RECEPTION_ROLES } from "@/config/navigation";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { PatientAuthProvider } from "@/hooks/use-patient-auth";
 import { PrescriberAuthProvider } from "@/hooks/use-prescriber-auth";
@@ -87,10 +88,6 @@ import { PlatformStructureDetailPage } from "@/pages/platform/platform-structure
 import { PlatformAuditPage } from "@/pages/platform/platform-audit-page";
 import { PlatformPlansPage } from "@/pages/platform/platform-plans-page";
 import { PlatformStatsPage } from "@/pages/platform/platform-stats-page";
-
-const RECEPTION_ROLES = ["secretaire", "administrateur", "direction", "directeur_medical"];
-/** Mirrors the backend's dashboards.direction permission grants (RolePermissionSeeder). */
-const DIRECTION_ROLES = ["administrateur", "direction", "directeur_medical"];
 
 function DashboardRoute() {
   const { hasRole } = useAuth();

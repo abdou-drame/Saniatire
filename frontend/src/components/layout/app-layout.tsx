@@ -4,41 +4,28 @@ import { BRAND_NAME } from "@/components/brand/brand-logo";
 import { Sidebar, SidebarDrawer } from "@/components/layout/sidebar";
 import { SubscriptionBanner } from "@/components/layout/subscription-banner";
 import { Topbar } from "@/components/layout/topbar";
-import { navigationSections } from "@/config/navigation";
+import { buildNavigation, navigationLabel } from "@/config/navigation";
 import { roleLabel } from "@/config/role-labels";
 import { useAuth } from "@/hooks/use-auth";
 import { usePatientSearch } from "@/hooks/use-patient-search";
 
 function currentPageTitle(pathname: string): string {
   if (/^\/patients\/\d+/.test(pathname)) return "Dossier patient";
-  for (const section of navigationSections) {
-    const match = section.items.find((item) => item.href === pathname);
-    if (match) return match.label;
-  }
-  return BRAND_NAME;
+  return navigationLabel(pathname) ?? BRAND_NAME;
 }
 
 export function AppLayout() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, logout, hasModule } = useAuth();
+  const { user, logout, hasPermission, hasModule } = useAuth();
   const search = usePatientSearch();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
 
-  // Livraison B : entrées des modules coupés masquées (la liste vient de
-  // /auth/me, le backend refuse de toute façon leurs routes).
-  const sections = navigationSections
-    .map((section) => ({
-      ...section,
-      items: section.items.filter(
-        (item) =>
-          (!item.modules || item.modules.some(hasModule)) &&
-          (!item.roles || item.roles.some((role) => user?.roles.includes(role))),
-      ),
-    }))
-    .filter((section) => section.items.length > 0);
+  // Le menu ne montre que ce que le compte peut ouvrir (rôle, permission,
+  // module actif) ; l'API refuse de toute façon le reste.
+  const navigation = buildNavigation({ roles: user?.roles ?? [], hasPermission, hasModule });
 
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
@@ -65,8 +52,8 @@ export function AppLayout() {
 
   return (
     <div className="flex h-screen bg-bg">
-      <Sidebar sections={sections} />
-      <SidebarDrawer sections={sections} open={drawerOpen} onClose={closeDrawer} />
+      <Sidebar navigation={navigation} />
+      <SidebarDrawer navigation={navigation} open={drawerOpen} onClose={closeDrawer} />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar
           title={currentPageTitle(location.pathname)}
