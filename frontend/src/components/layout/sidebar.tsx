@@ -1,8 +1,7 @@
 import { ChevronDown, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { BRAND_NAME } from "@/components/brand/brand-logo";
-import { StructureMark } from "@/components/brand/structure-mark";
+import { SidebarIdentity } from "@/components/layout/sidebar-identity";
 import type { Navigation, NavItem, NavSection } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 
@@ -140,16 +139,7 @@ function SidebarContent({
 
   return (
     <div className="flex h-full flex-col">
-      <div className="glow-accent relative flex items-center gap-2.5 border-b border-border px-4 py-4">
-        <StructureMark name={structureName} logoPath={structureLogoPath} className="relative" />
-        {/* Marge à droite : place du bouton « Fermer » dans le tiroir. */}
-        <div className="relative min-w-0 pr-6 lg:pr-0">
-          <p className="line-clamp-2 text-balance break-words font-heading text-sm font-semibold leading-snug text-text">
-            {structureName || BRAND_NAME}
-          </p>
-          {structureName && <p className="text-xs text-text-muted">{BRAND_NAME}</p>}
-        </div>
-      </div>
+      <SidebarIdentity name={structureName} logoPath={structureLogoPath} />
 
       <nav aria-label="Navigation principale" className="flex-1 overflow-y-auto px-3 py-4">
         <SectionTitle>Au quotidien</SectionTitle>
