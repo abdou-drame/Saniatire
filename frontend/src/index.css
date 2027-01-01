@@ -11,7 +11,7 @@
   /* Text */
   --color-text: #f4f5f7;
   --color-text-muted: #9aa1b2;
-  --color-text-subtle: #5c6478;
+  --color-text-subtle: #858da1;
 
   /* Accent — blue (primary) */
   --color-accent: #3d7eff;
@@ -56,7 +56,7 @@ html.light {
   /* Text */
   --color-text: #111827;
   --color-text-muted: #4b5563;
-  --color-text-subtle: #9ca3af;
+  --color-text-subtle: #5f6980;
 
   /* Accent — blue */
   --color-accent: #2a5fd9;

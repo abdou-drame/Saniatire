@@ -187,7 +187,7 @@ export function CreatePurchaseOrderDialog({ open, onOpenChange }: CreatePurchase
                       />
                     </div>
                     <div className="col-span-3">
-                      <Label className="text-[11px]">Prix unitaire</Label>
+                      <Label className="text-[11px]">Prix unitaire (FCFA)</Label>
                       <input
                         type="number"
                         min={0}

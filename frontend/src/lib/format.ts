@@ -1,5 +1,14 @@
 export function formatFcfa(amount: number): string {
-  return `${amount.toLocaleString("fr-FR", { maximumFractionDigits: 0 })} FCFA`;
+  return `${amount.toLocaleString("fr-FR", { maximumFractionDigits: 0 })}\u00a0FCFA`;
+}
+
+/**
+ * Montant exact d'une facture, d'un paiement ou d'un prix : contrairement à
+ * formatFcfa (arrondi, pour les tableaux de bord), les décimales éventuelles
+ * restent visibles. L'espace insécable garde « FCFA » collé au nombre.
+ */
+export function formatMontant(amount: number | string): string {
+  return `${Number(amount).toLocaleString("fr-FR", { maximumFractionDigits: 2 })}\u00a0FCFA`;
 }
 
 export function formatNumber(value: number): string {

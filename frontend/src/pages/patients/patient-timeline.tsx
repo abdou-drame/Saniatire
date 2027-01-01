@@ -6,6 +6,7 @@ import { specialtyUiMeta } from "@/lib/specialty-registry";
 import { INVOICE_STATUS_BADGE, INVOICE_STATUS_LABEL } from "@/pages/facturation/facturation-status";
 import { EXAM_TYPE_LABEL } from "@/pages/imagerie/imaging-status";
 import type { Consultation, Hospitalization, ImagingOrder, InvoiceStatus, LabOrder, SurgicalProcedure, TimelineEvent } from "@/types/api";
+import { formatMontant } from "@/lib/format";
 
 interface InvoiceTimelineData {
   id: number;
@@ -181,11 +182,11 @@ function InvoiceEventDetails({ invoice }: { invoice: InvoiceTimelineData }) {
         {INVOICE_STATUS_LABEL[invoice.statut]}
       </Badge>
       <Badge status="neutral" dot={false}>
-        {Number(invoice.montant_total).toLocaleString("fr-FR")} FCFA
+        {formatMontant(invoice.montant_total)}
       </Badge>
       {invoice.montant_part_assurance > 0 && (
         <Badge status="neutral" dot={false}>
-          Assurance : {Number(invoice.montant_part_assurance).toLocaleString("fr-FR")}
+          Assurance : {formatMontant(invoice.montant_part_assurance)}
         </Badge>
       )}
     </div>

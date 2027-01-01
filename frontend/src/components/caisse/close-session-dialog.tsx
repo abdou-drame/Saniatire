@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { useCloseCashSession } from "@/hooks/use-cash-sessions";
 import { apiErrorMessage } from "@/lib/api-error";
 import type { CashSession } from "@/types/api";
+import { formatMontant } from "@/lib/format";
 
 export interface CloseSessionDialogProps {
   open: boolean;
@@ -81,7 +82,7 @@ export function CloseSessionDialog({ open, onOpenChange, session }: CloseSession
               <p className="text-xs text-text-muted">
                 Montant de clôture déclaré :{" "}
                 <span className="font-tabular text-text">
-                  {closed.montant_cloture !== null ? Number(closed.montant_cloture).toLocaleString("fr-FR") : "—"}
+                  {closed.montant_cloture !== null ? formatMontant(closed.montant_cloture) : "—"}
                 </span>
               </p>
               <div
@@ -95,7 +96,7 @@ export function CloseSessionDialog({ open, onOpenChange, session }: CloseSession
               >
                 {ecartLabel}
                 {ecart !== null && (
-                  <span className="ml-1 font-tabular">({Number(ecart).toLocaleString("fr-FR")})</span>
+                  <span className="ml-1 font-tabular">({formatMontant(ecart)})</span>
                 )}
               </div>
             </div>
@@ -105,11 +106,11 @@ export function CloseSessionDialog({ open, onOpenChange, session }: CloseSession
             <div className="rounded-md border border-border bg-surface-hover/50 px-3 py-2 text-xs text-text-muted">
               Montant d'ouverture :{" "}
               <span className="font-tabular text-text">
-                {Number(session.montant_ouverture).toLocaleString("fr-FR")}
+                {formatMontant(session.montant_ouverture)}
               </span>
             </div>
             <div>
-              <Label>Montant compté à la clôture</Label>
+              <Label>Montant compté à la clôture (FCFA)</Label>
               <input
                 type="number"
                 min={0}

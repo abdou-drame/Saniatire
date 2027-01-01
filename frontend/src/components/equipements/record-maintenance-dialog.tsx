@@ -108,7 +108,7 @@ export function RecordMaintenanceDialog({
               </Select>
             </div>
             <div>
-              <Label>Coût (optionnel)</Label>
+              <Label>Coût en FCFA (optionnel)</Label>
               <Input
                 type="number"
                 min={0}

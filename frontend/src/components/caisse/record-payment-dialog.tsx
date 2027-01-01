@@ -22,6 +22,7 @@ import { apiErrorMessage } from "@/lib/api-error";
 import { fetchAllPages } from "@/lib/fetch-all";
 import { MODE_PAIEMENT_LABEL, STATUT_MOBILE_MONEY_LABEL } from "@/pages/caisse/caisse-status";
 import type { Invoice, InvoiceStatus, ModePaiement, Patient, StatutMobileMoney } from "@/types/api";
+import { formatMontant } from "@/lib/format";
 
 export interface RecordPaymentDialogProps {
   open: boolean;
@@ -226,7 +227,7 @@ export function RecordPaymentDialog({ open, onOpenChange, presetInvoiceId }: Rec
                               <div>
                                 <p className="text-text">{inv.numero}</p>
                                 <p className="font-tabular text-xs text-text-muted">
-                                  {Number(inv.montant_total).toLocaleString("fr-FR")}
+                                  {formatMontant(inv.montant_total)}
                                 </p>
                               </div>
                               <Badge status={INVOICE_STATUS_BADGE[inv.statut]}>
@@ -262,24 +263,24 @@ export function RecordPaymentDialog({ open, onOpenChange, presetInvoiceId }: Rec
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-text-muted font-tabular">
-                      <span>Total : {Number(invoice.montant_total).toLocaleString("fr-FR")} FCFA</span>
+                      <span>Total : {formatMontant(invoice.montant_total)}</span>
                       {invoice.solde !== undefined && invoice.solde < Number(invoice.montant_total) && (
                         <span className="text-warning font-medium">
-                          Solde restant : {invoice.solde.toLocaleString("fr-FR")} FCFA
+                          Solde restant : {formatMontant(invoice.solde)}
                         </span>
                       )}
                     </div>
                     {Number(invoice.montant_part_assurance) > 0 && (
                       <div className="flex flex-wrap gap-x-4 text-xs text-text-muted font-tabular">
-                        <span>Patient : {Number(invoice.montant_part_patient).toLocaleString("fr-FR")} FCFA</span>
-                        <span>Assurance : {Number(invoice.montant_part_assurance).toLocaleString("fr-FR")} FCFA</span>
+                        <span>Patient : {formatMontant(invoice.montant_part_patient)}</span>
+                        <span>Assurance : {formatMontant(invoice.montant_part_assurance)}</span>
                       </div>
                     )}
                   </div>
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
-                      <Label>Montant encaissé</Label>
+                      <Label>Montant encaissé (FCFA)</Label>
                       <input
                         type="number"
                         min={0.01}

@@ -35,6 +35,7 @@ import { PharmacieAlertesSection } from "@/pages/pharmacie/pharmacie-alertes-sec
 import { PharmacieRapportsSection } from "@/pages/pharmacie/pharmacie-rapports-section";
 import { CATEGORIE_BADGE, CATEGORIE_LABEL } from "@/pages/pharmacie/pharmacie-status";
 import type { Product, ProductBatch, ProductCategorie, StockThreshold } from "@/types/api";
+import { formatMontant } from "@/lib/format";
 
 const CATEGORIE_OPTIONS: ProductCategorie[] = ["medicament", "consommable", "dispositif_medical"];
 
@@ -120,7 +121,7 @@ export function PharmaciePage() {
       align: "right",
       render: (row) =>
         row.prix_vente_unitaire != null
-          ? row.prix_vente_unitaire.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 2 })
+          ? formatMontant(row.prix_vente_unitaire)
           : "—",
     },
     {
@@ -353,10 +354,7 @@ export function PharmaciePage() {
                   <p className="text-xs text-text-subtle">Prix de vente unitaire</p>
                   <p className="text-text">
                     {productDetailQuery.data.prix_vente_unitaire != null
-                      ? productDetailQuery.data.prix_vente_unitaire.toLocaleString("fr-FR", {
-                          minimumFractionDigits: 0,
-                          maximumFractionDigits: 2,
-                        })
+                      ? formatMontant(productDetailQuery.data.prix_vente_unitaire)
                       : "—"}
                   </p>
                 </div>

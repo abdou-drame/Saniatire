@@ -17,6 +17,7 @@ import { apiErrorMessage } from "@/lib/api-error";
 import { formatDateTime } from "@/lib/datetime";
 import { CASH_SESSION_STATUS_BADGE, CASH_SESSION_STATUS_LABEL, MODE_PAIEMENT_LABEL } from "@/pages/caisse/caisse-status";
 import type { CashSession, Payment } from "@/types/api";
+import { formatMontant } from "@/lib/format";
 
 /**
  * Écran Caisse. Le backend est seul décideur de l'écart (ecart) calculé à la
@@ -67,7 +68,7 @@ export function CaissePage() {
       accessor: (row) => Number(row.montant),
       render: (row) => (
         <span className={Number(row.montant) < 0 ? "text-danger" : ""}>
-          {Number(row.montant).toLocaleString("fr-FR")} FCFA
+          {formatMontant(row.montant)}
           {row.type === "remboursement" && " (remb.)"}
         </span>
       ),
@@ -113,14 +114,14 @@ export function CaissePage() {
       header: "Montant ouverture",
       align: "right",
       accessor: (row) => row.montant_ouverture,
-      render: (row) => Number(row.montant_ouverture).toLocaleString("fr-FR"),
+      render: (row) => formatMontant(row.montant_ouverture),
     },
     {
       key: "montant_cloture",
       header: "Montant clôture",
       align: "right",
       accessor: (row) => row.montant_cloture ?? 0,
-      render: (row) => (row.montant_cloture !== null ? Number(row.montant_cloture).toLocaleString("fr-FR") : "—"),
+      render: (row) => (row.montant_cloture !== null ? formatMontant(row.montant_cloture) : "—"),
     },
     {
       key: "ecart",
@@ -131,7 +132,7 @@ export function CaissePage() {
         if (row.ecart === null) return "—";
         // Lecture purement cosmétique du signe renvoyé par le serveur — aucun recalcul.
         const tone = row.ecart > 0 ? "text-success" : row.ecart < 0 ? "text-danger" : "text-text-muted";
-        return <span className={`font-tabular ${tone}`}>{Number(row.ecart).toLocaleString("fr-FR")}</span>;
+        return <span className={`font-tabular ${tone}`}>{formatMontant(row.ecart)}</span>;
       },
     },
     {
@@ -195,7 +196,7 @@ export function CaissePage() {
                 <div>
                   <p className="text-xs text-text-subtle">Montant d'ouverture</p>
                   <p className="font-tabular text-sm text-text">
-                    {Number(session.montant_ouverture).toLocaleString("fr-FR")}
+                    {formatMontant(session.montant_ouverture)}
                   </p>
                 </div>
                 <Badge status={CASH_SESSION_STATUS_BADGE[session.statut]}>
