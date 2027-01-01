@@ -46,6 +46,8 @@ export interface AuthenticatedUser {
   permissions: string[];
   sites: Site[];
   structure_name?: string | null;
+  /** Logo envoyé depuis « Profil de la structure » ; absent tant qu'aucun n'est enregistré. */
+  structure_logo_path?: string | null;
   subscription?: SubscriptionStatus;
   /** Clés des modules actifs de la structure, calculées par le backend (ModuleCatalog). */
   modules?: string[];

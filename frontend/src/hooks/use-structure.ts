@@ -4,7 +4,7 @@ import { api } from "@/lib/api";
 import type { Structure } from "@/types/api";
 
 export function useUploadStructureLogo() {
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (file: File) => {
@@ -17,7 +17,13 @@ export function useUploadStructureLogo() {
       );
       return data.data;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["structure"] }),
+    onSuccess: () => {
+      // Nom et logo du menu viennent du compte connecté (/auth/me) : sans
+      // cela, ils ne changeraient qu'au prochain chargement de la page. Un
+      // échec ici n'annule pas l'enregistrement, qui a réussi.
+      refreshUser().catch(() => undefined);
+      return queryClient.invalidateQueries({ queryKey: ["structure"] });
+    },
   });
 }
 
@@ -62,13 +68,19 @@ export interface UpdateStructureInput {
 }
 
 export function useUpdateStructure() {
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (input: UpdateStructureInput) => {
       const { data } = await api.patch<{ data: Structure }>(`/structures/${user!.structure_id}`, input);
       return data.data;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["structure"] }),
+    onSuccess: () => {
+      // Nom et logo du menu viennent du compte connecté (/auth/me) : sans
+      // cela, ils ne changeraient qu'au prochain chargement de la page. Un
+      // échec ici n'annule pas l'enregistrement, qui a réussi.
+      refreshUser().catch(() => undefined);
+      return queryClient.invalidateQueries({ queryKey: ["structure"] });
+    },
   });
 }

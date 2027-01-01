@@ -27,6 +27,8 @@ export function AppLayout() {
   // module actif) ; l'API refuse de toute façon le reste.
   const navigation = buildNavigation({ roles: user?.roles ?? [], hasPermission, hasModule });
 
+  const identity = { structureName: user?.structure_name, structureLogoPath: user?.structure_logo_path };
+
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
   // Changement de page (lien du tiroir, recherche patient…) : tiroir fermé.
@@ -52,8 +54,8 @@ export function AppLayout() {
 
   return (
     <div className="flex h-screen bg-bg">
-      <Sidebar navigation={navigation} />
-      <SidebarDrawer navigation={navigation} open={drawerOpen} onClose={closeDrawer} />
+      <Sidebar navigation={navigation} {...identity} />
+      <SidebarDrawer navigation={navigation} {...identity} open={drawerOpen} onClose={closeDrawer} />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar
           title={currentPageTitle(location.pathname)}
